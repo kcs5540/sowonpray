@@ -4793,13 +4793,40 @@ function formatRelativeOrDate(dateStr) {
   const [showAllRecentMembers, setShowAllRecentMembers] = useState(false)
 
   const recentAffiliatedMembers = useMemo(() => {
-    return [...currentUserAffiliatedMembers].sort((a, b) => {
+    let baseList = currentUserAffiliatedMembers
+    // 총괄대표(master)의 '나의 인연 공덕 관리' 화면 표시에는 산하 독립 포교위원장 하위 신도까지 전체 계보를 통합 표시 (보시금 정산은 기존 currentUserAffiliatedMembers 유지)
+    if (
+      members &&
+      members.length > 0 &&
+      currentUser?.code &&
+      (currentUser.role === 'master' || currentUser.code === '33065540')
+    ) {
+      const rootCode = currentUser.code
+      const visited = new Set()
+      const queue = [rootCode]
+      while (queue.length > 0) {
+        const parentCode = queue.shift()
+        members.forEach((m) => {
+          if (
+            m.parent_code === parentCode &&
+            !visited.has(m.code) &&
+            m.code !== rootCode &&
+            m.role !== 'temple_admin'
+          ) {
+            visited.add(m.code)
+            queue.push(m.code)
+          }
+        })
+      }
+      baseList = members.filter((m) => visited.has(m.code))
+    }
+    return [...baseList].sort((a, b) => {
       const timeA = new Date(a.created_at || 0).getTime()
       const timeB = new Date(b.created_at || 0).getTime()
       if (timeB !== timeA) return timeB - timeA
       return String(b.code || '').localeCompare(String(a.code || ''))
     })
-  }, [currentUserAffiliatedMembers])
+  }, [currentUserAffiliatedMembers, members, currentUser])
 
   // 산하 인연 회원 실시간 검색 & 필터링
   const filteredAffiliatedMembers = useMemo(() => {
