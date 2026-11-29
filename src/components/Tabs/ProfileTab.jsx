@@ -1397,7 +1397,7 @@ export default function ProfileTab({
                             卍 부처님과 맺은 소중한 인연
                           </span>
                           <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] mt-0.5">
-                            나의 인연 공덕 관리 (전체 {recentAffiliatedMembers.length}명 / 직접 {recentAffiliatedMembers.filter((m) => m.parent_code === currentUser.code).length}명)
+                            나의 인연 공덕 관리 (직접 {recentAffiliatedMembers.filter((m) => m.parent_code === currentUser.code).length}명 / 전체 {recentAffiliatedMembers.length}명)
                           </h3>
                         </div>
                       </div>
@@ -1454,17 +1454,6 @@ export default function ProfileTab({
                             <div className="flex items-center gap-1 bg-[#FAF8F5] p-1 rounded-xl border border-[#E5DEC9] shrink-0">
                               <button
                                 type="button"
-                                onClick={() => setRecentMembersFilter('all')}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                                  recentMembersFilter === 'all'
-                                    ? 'bg-[#1B1815] text-[#F5D061] shadow-xs'
-                                    : 'text-[#7A6B58] hover:text-[#231F1C]'
-                                }`}
-                              >
-                                전체 ({recentAffiliatedMembers.length}명)
-                              </button>
-                              <button
-                                type="button"
                                 onClick={() => setRecentMembersFilter('direct')}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                                   recentMembersFilter === 'direct'
@@ -1473,6 +1462,17 @@ export default function ProfileTab({
                                 }`}
                               >
                                 직접 ({recentAffiliatedMembers.filter((m) => m.parent_code === currentUser.code).length}명)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setRecentMembersFilter('all')}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                  recentMembersFilter === 'all'
+                                    ? 'bg-[#1B1815] text-[#F5D061] shadow-xs'
+                                    : 'text-[#7A6B58] hover:text-[#231F1C]'
+                                }`}
+                              >
+                                전체 ({recentAffiliatedMembers.length}명)
                               </button>
                             </div>
                           </div>
