@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       const apiKey = (clientConfig.apiKey || process.env.SOLAPI_API_KEY || '').trim()
       const apiSecret = (clientConfig.apiSecret || process.env.SOLAPI_API_SECRET || '').trim()
       const sender = cleanPhone(
-        clientConfig.senderPhone || process.env.SOLAPI_SENDER_PHONE || '01049121083'
+        process.env.SOLAPI_SENDER_PHONE || clientConfig.senderPhone || '01033065540'
       )
 
       if (!apiKey || !apiSecret) {
