@@ -230,7 +230,7 @@ export async function notifyPrayerSubmission({
                 '#{소원문}': safeWish,
                 '#{축원일시}': getNextSasiScheduleText(),
               },
-              disableSms: false,
+              disableSms: true,
             },
           }
         : {}),
@@ -340,7 +340,7 @@ export async function notifySasiYebulCompletion({
             '#{소원문}': safeWish,
             '#{축원일시}': safeDate,
           },
-          disableSms: false,
+          disableSms: true,
         },
       },
     ],

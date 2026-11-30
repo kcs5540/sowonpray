@@ -91,9 +91,8 @@ export default async function handler(req, res) {
                 pfId: m.kakaoOptions.pfId || defaultPfId,
                 templateId: m.kakaoOptions.templateId,
                 variables: m.kakaoOptions.variables || {},
-                disableSms: m.kakaoOptions.disableSms === true,
+                disableSms: m.kakaoOptions.disableSms !== false,
               },
-              ...(m.text ? { text: m.text } : {}),
             }
           }
           return {
