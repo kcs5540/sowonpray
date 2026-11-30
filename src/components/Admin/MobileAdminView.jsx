@@ -1703,7 +1703,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                                 className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11.5px] flex items-center gap-1 cursor-default"
                                 title="이미 회향 알림톡 발송 완료 (중복 발송 방지)"
                               >
-                                ✅ 회향 완료 ({sentRecord.sentAt})
+                                ✅ 알림톡 발송 ({sentRecord.sentAt})
                               </span>
                             ) : canSendAlimtalk ? (
                               <button
