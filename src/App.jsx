@@ -1974,6 +1974,10 @@ function normalizeMemberHierarchy(m) {
   if (m.code === '58337177' || m.name === '김태관') {
     return { ...m, role: 'temple_admin', parent_code: '55570267' }
   }
+  // 부재웅: 소원사 관리자 (김철수 총괄대표 산하, 관제센터 관리자)
+  if (m.code === '42460142' || m.name === '부재웅') {
+    return { ...m, role: 'temple_admin', parent_code: '33065540' }
+  }
   if (m.role === 'temple_admin') {
     return { ...m, role: 'temple_admin', parent_code: null }
   }
@@ -2430,16 +2434,17 @@ function formatRelativeOrDate(dateStr) {
             })
           setMembers(finalMembers)
 
-          // Supabase 클라우드 DB 역할 동기화 (김철수, 양영문, 양형심, 김태관, 유광수, 오다혜, 임평종 제외한 전원 believer)
+          // Supabase 클라우드 DB 역할 동기화 (김철수, 양영문, 양형심, 김태관, 부재웅, 유광수, 오다혜, 임평종 제외한 전원 believer)
           try {
             await supabase
               .from('members')
               .update({ role: 'believer' })
-              .not('code', 'in', '("33065540","55570267","22662207","58337177","53872248","83855838","35651669")')
+              .not('code', 'in', '("33065540","55570267","22662207","58337177","42460142","53872248","83855838","35651669")')
             await supabase.from('members').update({ role: 'agent', parent_code: '33065540' }).in('code', ['53872248', '83855838', '35651669'])
             await supabase.from('members').update({ role: 'master', parent_code: '55570267' }).eq('code', '33065540')
             await supabase.from('members').update({ role: 'temple_admin', parent_code: null }).eq('code', '55570267')
             await supabase.from('members').update({ role: 'temple_admin', parent_code: '55570267' }).in('code', ['22662207', '58337177'])
+            await supabase.from('members').update({ role: 'temple_admin', parent_code: '33065540' }).eq('code', '42460142')
           } catch (syncErr) {
             console.log('Supabase role sync note:', syncErr)
           }
@@ -4811,7 +4816,7 @@ function formatRelativeOrDate(dateStr) {
             m.parent_code === parentCode &&
             !visited.has(m.code) &&
             m.code !== rootCode &&
-            m.role !== 'temple_admin'
+            (m.role !== 'temple_admin' || m.code === '42460142')
           ) {
             visited.add(m.code)
             queue.push(m.code)
