@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
+import { supabase } from '../../lib/supabase'
 
 export default function MobileAdminView({
   currentUser,
@@ -166,21 +167,55 @@ export default function MobileAdminView({
   })
   const [isBulkSendingAlimtalk, setIsBulkSendingAlimtalk] = useState(false)
 
+  // 💛 알림톡 발송 여부 확인 (Supabase DB `prayed_at` 서버 동기화 + localStorage 통합)
+  const getAlimtalkSentInfo = (p) => {
+    const pid = String(p?.id || p?.db_id || '')
+    const prayedAtStr = String(p?.prayed_at || '')
+    if (prayedAtStr.includes('알림톡 발송완료')) {
+      const m = prayedAtStr.match(/\(([^)]+)\)/)
+      return { sentAt: m ? m[1] : '완료' }
+    }
+    if (pid && sentAlimtalkMap[pid]) {
+      return sentAlimtalkMap[pid]
+    }
+    return null
+  }
+
   const markAlimtalkSent = (prayerId) => {
     if (!prayerId) return
+    const pid = String(prayerId)
     const timeStr = new Date().toLocaleTimeString('ko-KR', {
       timeZone: 'Asia/Seoul',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
     })
+    const dbStamp = `알림톡 발송완료 (${timeStr})`
+
     setSentAlimtalkMap((prev) => {
-      const next = { ...prev, [String(prayerId)]: { sentAt: timeStr } }
+      const next = { ...prev, [pid]: { sentAt: timeStr } }
       try {
         localStorage.setItem(ALIMTALK_SENT_STORAGE_KEY, JSON.stringify(next))
       } catch {}
       return next
     })
+
+    // React 상태 및 Supabase 서버 DB 즉시 동기화 (PC·모바일·스님 폰 100% 일치!)
+    if (typeof setPrayers === 'function') {
+      setPrayers((prev) =>
+        (prev || []).map((item) =>
+          String(item.id || item.db_id || '') === pid ? { ...item, prayed_at: dbStamp } : item
+        )
+      )
+    }
+    if (supabase) {
+      supabase
+        .from('prayers')
+        .update({ prayed_at: dbStamp })
+        .eq('id', pid)
+        .then(() => {})
+        .catch(() => {})
+    }
   }
 
   // 한국시간(KST) 기준 오늘 오전 11시 타임스탬프 계산
@@ -1565,13 +1600,12 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
             {/* 💛 오늘 오전 11시 소등된 미발송 신도 일괄 회향 알림톡 발송 바 */}
             {(() => {
               const unsentTargets = currentLanterns.filter((p) => {
-                const pid = String(p.id || p.db_id || '')
                 const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
                 return (
                   cPhone.length >= 9 &&
                   checkToday11AmExtinguished(p) &&
                   !reLitPhonesAfterToday11AM.has(cPhone) &&
-                  !sentAlimtalkMap[pid]
+                  !getAlimtalkSentInfo(p)
                 )
               })
               if (unsentTargets.length === 0) return null
@@ -1698,7 +1732,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                             <span className="text-amber-700 font-bold">
                               🕯️ 오늘 11시 회향 · 오늘 재점등 완료
                             </span>
-                          ) : sentAlimtalkMap[String(p.id || p.db_id || '')] ? (
+                          ) : getAlimtalkSentInfo(p) ? (
                             <span className="text-emerald-700 font-bold">
                               ✓ 오늘 11시 회향·소등 (알림톡 발송완료)
                             </span>
@@ -1726,7 +1760,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                         const catLabel = p.wish_category || '소원성취'
                         const smsBody = `[제주 소원사] ${cleanName} 불자님, 오늘 오전 10시 대웅전 사시예불에서 ${catLabel} 발원이 원만히 축원 회향되었습니다. 부처님의 자비 가피가 늘 함께하시기를 기원합니다. 🙏`
                         const prayerKey = String(p.id || p.db_id || '')
-                        const sentRecord = sentAlimtalkMap[prayerKey]
+                        const sentRecord = getAlimtalkSentInfo(p)
                         const isAlreadyReLitToday = reLitPhonesAfterToday11AM.has(cleanPhone)
                         const canSendAlimtalk = checkToday11AmExtinguished(p) && !isAlreadyReLitToday
                         return (
