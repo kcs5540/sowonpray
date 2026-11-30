@@ -1665,10 +1665,21 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                           <span className="text-[#8A6510] font-bold">대웅전 1년 인등 (365일 사시예불 축원)</span>
                         ) : p.wish_category?.includes('100일') || p.prayer_type === 'prayer_100d' ? (
                           <span className="text-[#8A6510] font-bold">100일 특별기도 (사시예불 축원)</span>
+                        ) : checkToday11AmExtinguished(p) ? (
+                          sentAlimtalkMap[String(p.id || p.db_id || '')] ? (
+                            <span className="text-emerald-700 font-bold">
+                              ✓ 오늘 11시 회향·소등 (알림톡 발송완료)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[#8A6510] font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                              오늘 11시 회향·소등 (알림톡 대기)
+                            </span>
+                          )
                         ) : isTodayPrayer ? (
-                          <span className="inline-flex items-center gap-1 text-[#8A6510] font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                            오늘 오전 10시 사시예불 축원 배정
+                          <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            점등 중 · 다음 오전 10시 사시예불 예정
                           </span>
                         ) : (
                           <span className="text-[#8C8273]">
