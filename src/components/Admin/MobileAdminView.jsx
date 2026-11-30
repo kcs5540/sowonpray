@@ -154,6 +154,59 @@ export default function MobileAdminView({
     }
   }
 
+  // 💛 사시예불 회향 알림톡 발송 이력 (중복 발송 원천 차단 · localStorage 영구 저장)
+  const ALIMTALK_SENT_STORAGE_KEY = 'sowonsa_sasi_alimtalk_sent_v1'
+  const [sentAlimtalkMap, setSentAlimtalkMap] = useState(() => {
+    try {
+      const raw = localStorage.getItem(ALIMTALK_SENT_STORAGE_KEY)
+      return raw ? JSON.parse(raw) : {}
+    } catch {
+      return {}
+    }
+  })
+  const [isBulkSendingAlimtalk, setIsBulkSendingAlimtalk] = useState(false)
+
+  const markAlimtalkSent = (prayerId) => {
+    if (!prayerId) return
+    const timeStr = new Date().toLocaleTimeString('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+    setSentAlimtalkMap((prev) => {
+      const next = { ...prev, [String(prayerId)]: { sentAt: timeStr } }
+      try {
+        localStorage.setItem(ALIMTALK_SENT_STORAGE_KEY, JSON.stringify(next))
+      } catch {}
+      return next
+    })
+  }
+
+  // 한국시간(KST) 기준 "오늘 오전 11시 소등(어제 11:00 ~ 오늘 10:59 접수)" 판별 헬퍼
+  const checkToday11AmExtinguished = (p) => {
+    const cat = String(p?.wish_category || '')
+    const type = String(p?.prayer_type || '')
+    if (cat.includes('인등') || type === 'indeung_1yr' || cat.includes('100일') || type === 'prayer_100d') {
+      return false
+    }
+    if (!p?.created_at) return false
+    const pTime = new Date(p.created_at).getTime()
+    if (isNaN(pTime)) return false
+
+    const kstDateStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date())
+    const today11AM = new Date(`${kstDateStr}T11:00:00+09:00`).getTime()
+    const yesterday11AM = today11AM - 24 * 60 * 60 * 1000
+    const nowMs = Date.now()
+
+    return nowMs >= today11AM && pTime >= yesterday11AM && pTime < today11AM
+  }
+
   // ============================================================================
   // [김철수 대표님 불사 운영 표준 철학 정립]
   // 1. 1일 소원등만 무료 불사 (상담/입금 불필요, 24시간 후 자동 회향 -> 3번 탭 직행)
@@ -1486,6 +1539,66 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
               </div>
             )}
 
+            {/* 💛 오늘 오전 11시 소등된 미발송 신도 일괄 회향 알림톡 발송 바 */}
+            {(() => {
+              const unsentTargets = currentLanterns.filter((p) => {
+                const pid = String(p.id || p.db_id || '')
+                const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
+                return cPhone.length >= 9 && checkToday11AmExtinguished(p) && !sentAlimtalkMap[pid]
+              })
+              if (unsentTargets.length === 0) return null
+              return (
+                <button
+                  type="button"
+                  disabled={isBulkSendingAlimtalk}
+                  onClick={async () => {
+                    if (
+                      !window.confirm(
+                        `오늘 오전 11시 소등(회향)된 미발송 불자님 ${unsentTargets.length}명께 공식 카카오 '사시예불 축원 회향 안내' 알림톡을 일괄 발송하시겠습니까?`
+                      )
+                    ) {
+                      return
+                    }
+                    setIsBulkSendingAlimtalk(true)
+                    let okCount = 0
+                    let errCount = 0
+                    for (const target of unsentTargets) {
+                      const pid = String(target.id || target.db_id || '')
+                      const cPhone = String(target.believer_phone || '').replace(/[^0-9]/g, '')
+                      const cName = String(target.believer_name || '불자')
+                        .replace(/\s*\((?:기원)?대상\s*:[^)]*\)/gi, '')
+                        .trim()
+                      const res = await notifySasiYebulCompletion({
+                        believerName: cName,
+                        believerPhone: cPhone,
+                        category: target.wish_category || '소원성취',
+                        wishText: target.wish_text || '',
+                      })
+                      if (res?.mode === 'live') {
+                        markAlimtalkSent(pid)
+                        okCount++
+                      } else {
+                        errCount++
+                      }
+                    }
+                    setIsBulkSendingAlimtalk(false)
+                    if (errCount === 0) {
+                      showToast(`💛 총 ${okCount}명 불자님께 카카오 회향 알림톡 일괄 발송 완료!`)
+                    } else {
+                      showToast(`⚠️ ${okCount}명 발송 완료 / ${errCount}명 실패 (솔라피 잔액·설정 확인)`)
+                    }
+                  }}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] disabled:opacity-60 text-[#191919] border border-[#E5CE00] shadow-xs flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-black active:scale-[0.99] transition cursor-pointer"
+                >
+                  <span>
+                    {isBulkSendingAlimtalk
+                      ? '💛 카카오 회향 알림톡 일괄 발송 중...'
+                      : `💛 오늘 11시 소등 미발송 ${unsentTargets.length}명 일괄 회향 알림톡 보내기`}
+                  </span>
+                </button>
+              )
+            })()}
+
             {currentLanterns.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-2xl border border-[#E5DCB9] text-[#7A6B58] text-xs space-y-2 shadow-xs">
                 <Flame className="w-7 h-7 mx-auto text-amber-600" />
@@ -1569,32 +1682,45 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                           .trim()
                         const catLabel = p.wish_category || '소원성취'
                         const smsBody = `[제주 소원사] ${cleanName} 불자님, 오늘 오전 10시 대웅전 사시예불에서 ${catLabel} 발원이 원만히 축원 회향되었습니다. 부처님의 자비 가피가 늘 함께하시기를 기원합니다. 🙏`
+                        const prayerKey = String(p.id || p.db_id || '')
+                        const sentRecord = sentAlimtalkMap[prayerKey]
+                        const canSendAlimtalk = checkToday11AmExtinguished(p)
                         return (
                           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-                            <button
-                              type="button"
-                              onClick={async (e) => {
-                                e.stopPropagation()
-                                if (!window.confirm(`[${cleanName}] 불자님(${cleanPhone})께 공식 카카오 '사시예불 축원 회향 안내' 알림톡을 발송하시겠습니까?`)) return
-                                const res = await notifySasiYebulCompletion({
-                                  believerName: cleanName,
-                                  believerPhone: cleanPhone,
-                                  category: catLabel,
-                                  wishText: p.wish_text || '',
-                                })
-                                if (res?.mode === 'live') {
-                                  showToast(`💛 [${cleanName}] 불자님께 카카오 회향 알림톡 발송 완료!`)
-                                } else if (res?.mode === 'error') {
-                                  showToast(`⚠️ 알림톡 발송 오류: ${res.error || '솔라피 설정 확인 필요'}`)
-                                } else {
-                                  showToast(`📋 전산 기록 완료 (Vercel에 SOLAPI API 키 등록 시 실제 카톡 발송)`)
-                                }
-                              }}
-                              className="px-2 py-1 rounded-md bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-extrabold text-[11.5px] flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95 transition"
-                              title="솔라피 공식 카카오 알림톡(사시예불 축원 회향 안내) 즉시 발송"
-                            >
-                              💛 알림톡 회향
-                            </button>
+                            {sentRecord ? (
+                              <span
+                                className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11.5px] flex items-center gap-1 cursor-default"
+                                title="이미 회향 알림톡 발송 완료 (중복 발송 방지)"
+                              >
+                                ✅ 회향 완료 ({sentRecord.sentAt})
+                              </span>
+                            ) : canSendAlimtalk ? (
+                              <button
+                                type="button"
+                                onClick={async (e) => {
+                                  e.stopPropagation()
+                                  if (!window.confirm(`[${cleanName}] 불자님(${cleanPhone})께 공식 카카오 '사시예불 축원 회향 안내' 알림톡을 발송하시겠습니까?`)) return
+                                  const res = await notifySasiYebulCompletion({
+                                    believerName: cleanName,
+                                    believerPhone: cleanPhone,
+                                    category: catLabel,
+                                    wishText: p.wish_text || '',
+                                  })
+                                  if (res?.mode === 'live') {
+                                    markAlimtalkSent(prayerKey)
+                                    showToast(`💛 [${cleanName}] 불자님께 카카오 회향 알림톡 발송 완료!`)
+                                  } else if (res?.mode === 'error') {
+                                    showToast(`⚠️ 알림톡 발송 오류: ${res.error || '솔라피 설정 확인 필요'}`)
+                                  } else {
+                                    showToast(`📋 전산 기록 완료 (Vercel에 SOLAPI API 키 등록 시 실제 카톡 발송)`)
+                                  }
+                                }}
+                                className="px-2 py-1 rounded-md bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-extrabold text-[11.5px] flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95 transition"
+                                title="오늘 11시 소등된 신도님께 공식 카카오 회향 알림톡 발송"
+                              >
+                                💛 알림톡 회향
+                              </button>
+                            ) : null}
                             <a
                               href={`sms:${cleanPhone}?body=${encodeURIComponent(smsBody)}`}
                               className="text-sky-700 hover:underline flex items-center gap-1 font-bold text-xs"
