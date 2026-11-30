@@ -183,6 +183,35 @@ export default function MobileAdminView({
     })
   }
 
+  // 한국시간(KST) 기준 오늘 오전 11시 타임스탬프 계산
+  const getToday11AmMs = () => {
+    const kstDateStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date())
+    return new Date(`${kstDateStr}T11:00:00+09:00`).getTime()
+  }
+
+  // 오늘 오전 11시 이후 이미 소원등을 다시 켠(재점등 완료) 불자 전화번호 목록
+  const reLitPhonesAfterToday11AM = useMemo(() => {
+    const today11AM = getToday11AmMs()
+    const set = new Set()
+    ;(prayers || []).forEach((p) => {
+      const cat = String(p?.wish_category || '')
+      const type = String(p?.prayer_type || '')
+      if (cat.includes('인등') || type === 'indeung_1yr' || cat.includes('100일') || type === 'prayer_100d') return
+      if (!p?.created_at) return
+      const pTime = new Date(p.created_at).getTime()
+      if (!isNaN(pTime) && pTime >= today11AM) {
+        const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
+        if (cPhone.length >= 9) set.add(cPhone)
+      }
+    })
+    return set
+  }, [prayers])
+
   // 한국시간(KST) 기준 "오늘 오전 11시 소등(어제 11:00 ~ 오늘 10:59 접수)" 판별 헬퍼
   const checkToday11AmExtinguished = (p) => {
     const cat = String(p?.wish_category || '')
@@ -194,13 +223,7 @@ export default function MobileAdminView({
     const pTime = new Date(p.created_at).getTime()
     if (isNaN(pTime)) return false
 
-    const kstDateStr = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Seoul',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date())
-    const today11AM = new Date(`${kstDateStr}T11:00:00+09:00`).getTime()
+    const today11AM = getToday11AmMs()
     const yesterday11AM = today11AM - 24 * 60 * 60 * 1000
     const nowMs = Date.now()
 
@@ -1544,7 +1567,12 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
               const unsentTargets = currentLanterns.filter((p) => {
                 const pid = String(p.id || p.db_id || '')
                 const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
-                return cPhone.length >= 9 && checkToday11AmExtinguished(p) && !sentAlimtalkMap[pid]
+                return (
+                  cPhone.length >= 9 &&
+                  checkToday11AmExtinguished(p) &&
+                  !reLitPhonesAfterToday11AM.has(cPhone) &&
+                  !sentAlimtalkMap[pid]
+                )
               })
               if (unsentTargets.length === 0) return null
               return (
@@ -1666,7 +1694,11 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                         ) : p.wish_category?.includes('100일') || p.prayer_type === 'prayer_100d' ? (
                           <span className="text-[#8A6510] font-bold">100일 특별기도 (사시예불 축원)</span>
                         ) : checkToday11AmExtinguished(p) ? (
-                          sentAlimtalkMap[String(p.id || p.db_id || '')] ? (
+                          reLitPhonesAfterToday11AM.has(cleanPhone) ? (
+                            <span className="text-amber-700 font-bold">
+                              🕯️ 오늘 11시 회향 · 오늘 재점등 완료
+                            </span>
+                          ) : sentAlimtalkMap[String(p.id || p.db_id || '')] ? (
                             <span className="text-emerald-700 font-bold">
                               ✓ 오늘 11시 회향·소등 (알림톡 발송완료)
                             </span>
@@ -1695,7 +1727,8 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                         const smsBody = `[제주 소원사] ${cleanName} 불자님, 오늘 오전 10시 대웅전 사시예불에서 ${catLabel} 발원이 원만히 축원 회향되었습니다. 부처님의 자비 가피가 늘 함께하시기를 기원합니다. 🙏`
                         const prayerKey = String(p.id || p.db_id || '')
                         const sentRecord = sentAlimtalkMap[prayerKey]
-                        const canSendAlimtalk = checkToday11AmExtinguished(p)
+                        const isAlreadyReLitToday = reLitPhonesAfterToday11AM.has(cleanPhone)
+                        const canSendAlimtalk = checkToday11AmExtinguished(p) && !isAlreadyReLitToday
                         return (
                           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                             {sentRecord ? (
@@ -1704,6 +1737,13 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                                 title="이미 회향 알림톡 발송 완료 (중복 발송 방지)"
                               >
                                 ✅ 알림톡 발송 ({sentRecord.sentAt})
+                              </span>
+                            ) : isAlreadyReLitToday && checkToday11AmExtinguished(p) ? (
+                              <span
+                                className="px-2 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11.5px] flex items-center gap-1 cursor-default"
+                                title="오늘 11시 이후 이미 새 소원등을 켜셔서 회향 알림톡에서 자동 제외됨"
+                              >
+                                🕯️ 재점등 완료
                               </span>
                             ) : canSendAlimtalk ? (
                               <button
