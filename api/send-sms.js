@@ -35,8 +35,9 @@ export default async function handler(req, res) {
         to: cleanPhone(m.to),
         text: String(m.text || '').trim(),
         subject: String(m.subject || '[제주 소원사]').trim(),
+        kakaoOptions: m.kakaoOptions || null,
       }))
-      .filter((m) => m.to.length >= 9 && m.text.length > 0)
+      .filter((m) => m.to.length >= 9 && (m.text.length > 0 || (m.kakaoOptions && m.kakaoOptions.templateId)))
 
     if (validMessages.length === 0) {
       return res.status(200).json({
@@ -74,13 +75,34 @@ export default async function handler(req, res) {
         .digest('hex')
       const authHeader = `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`
 
+      const defaultPfId = (
+        clientConfig.pfId ||
+        process.env.SOLAPI_PFID ||
+        'KA01PF261127105922320s87rUpNyDoU'
+      ).trim()
+
       const solapiPayload = {
-        messages: validMessages.map((m) => ({
-          to: m.to,
-          from: sender,
-          text: m.text,
-          ...(Buffer.byteLength(m.text, 'utf8') > 90 ? { subject: m.subject } : {}),
-        })),
+        messages: validMessages.map((m) => {
+          if (m.kakaoOptions && m.kakaoOptions.templateId) {
+            return {
+              to: m.to,
+              from: sender,
+              kakaoOptions: {
+                pfId: m.kakaoOptions.pfId || defaultPfId,
+                templateId: m.kakaoOptions.templateId,
+                variables: m.kakaoOptions.variables || {},
+                disableSms: m.kakaoOptions.disableSms === true,
+              },
+              ...(m.text ? { text: m.text } : {}),
+            }
+          }
+          return {
+            to: m.to,
+            from: sender,
+            text: m.text,
+            ...(Buffer.byteLength(m.text, 'utf8') > 90 ? { subject: m.subject } : {}),
+          }
+        }),
       }
 
       const response = await fetch('https://api.solapi.com/messages/v4/send-many', {

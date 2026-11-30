@@ -23,6 +23,7 @@ import {
   Printer,
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
+import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
 
 export default function MobileAdminView({
   currentUser,
@@ -1569,7 +1570,31 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                         const catLabel = p.wish_category || '소원성취'
                         const smsBody = `[제주 소원사] ${cleanName} 불자님, 오늘 오전 10시 대웅전 사시예불에서 ${catLabel} 발원이 원만히 축원 회향되었습니다. 부처님의 자비 가피가 늘 함께하시기를 기원합니다. 🙏`
                         return (
-                          <div className="flex items-center gap-2.5 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                            <button
+                              type="button"
+                              onClick={async (e) => {
+                                e.stopPropagation()
+                                if (!window.confirm(`[${cleanName}] 불자님(${cleanPhone})께 공식 카카오 '사시예불 축원 회향 안내' 알림톡을 발송하시겠습니까?`)) return
+                                const res = await notifySasiYebulCompletion({
+                                  believerName: cleanName,
+                                  believerPhone: cleanPhone,
+                                  category: catLabel,
+                                  wishText: p.wish_text || '',
+                                })
+                                if (res?.mode === 'live') {
+                                  showToast(`💛 [${cleanName}] 불자님께 카카오 회향 알림톡 발송 완료!`)
+                                } else if (res?.mode === 'error') {
+                                  showToast(`⚠️ 알림톡 발송 오류: ${res.error || '솔라피 설정 확인 필요'}`)
+                                } else {
+                                  showToast(`📋 전산 기록 완료 (Vercel에 SOLAPI API 키 등록 시 실제 카톡 발송)`)
+                                }
+                              }}
+                              className="px-2 py-1 rounded-md bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-extrabold text-[11.5px] flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95 transition"
+                              title="솔라피 공식 카카오 알림톡(사시예불 축원 회향 안내) 즉시 발송"
+                            >
+                              💛 알림톡 회향
+                            </button>
                             <a
                               href={`sms:${cleanPhone}?body=${encodeURIComponent(smsBody)}`}
                               className="text-sky-700 hover:underline flex items-center gap-1 font-bold text-xs"

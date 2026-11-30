@@ -9,6 +9,44 @@
 const SMS_CONFIG_KEY = 'sowonsa_sms_config_v1'
 const SMS_LOGS_KEY = 'sowonsa_sms_logs_v1'
 
+// 제주 소원사 솔라피 공식 카카오 알림톡 ID (2026-11-30 승인 완료)
+export const SOLAPI_KAKAO_PFID = 'KA01PF261127105922320s87rUpNyDoU'
+export const SOLAPI_TEMPLATES = {
+  LANTERN_RECEIVED: 'KA01TP261127111902590sUGyce6J7Gy', // 소원등 접수 완료 안내
+  SASI_COMPLETED: 'KA01TP261127113458675gdV5fPOfocQ',   // 사시예불 축원 회향 안내
+}
+
+function getNextSasiScheduleText() {
+  const now = new Date()
+  const kstHour = Number(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul',
+      hour: 'numeric',
+      hour12: false,
+    }).format(now)
+  )
+  return kstHour < 10 ? '오늘 오전 10시 사시예불' : '내일 오전 10시 사시예불'
+}
+
+function getTodaySasiDateText() {
+  const now = new Date()
+  const formatted = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(now)
+  return `${formatted} 오전 10시 사시예불`
+}
+
+function cleanBelieverName(rawName) {
+  return (
+    String(rawName || '불자')
+      .replace(/\s*\((?:기원)?대상\s*:[^)]*\)/gi, '')
+      .trim() || '불자'
+  )
+}
+
 export const DEFAULT_SMS_CONFIG = {
   provider: 'solapi', // 'solapi' | 'aligo'
   adminPhone: '010-4912-1083', // 종무소 알림 수신 휴대폰 번호 (쉼표로 복수 등록 가능)
@@ -167,17 +205,35 @@ export async function notifyPrayerSubmission({
     })
   }
 
-  // (2) 신청 신도님 휴대폰으로 접수 완료 & 축원/계좌 안내 문자 발송
+  // (2) 신청 신도님 휴대폰으로 접수 완료 안내 발송 (무료 소원등은 공식 카카오 알림톡 우선 발송!)
   if (config.autoNotifyBeliever && believerPhone) {
+    const cleanName = cleanBelieverName(believerName)
+    const safeCategory = String(category || '소원성취').trim()
+    const safeWish = String(wishText || '가정의 평안과 소원성취를 발원합니다.').trim().slice(0, 90)
     const believerMsg = isPaidPrayer
-      ? `[제주 소원사]\n${believerName} 불자님, [${category}] 신청이 종무소에 정식 접수되었습니다.\n매일 오전 10시 대웅전 사시예불에 스님께서 정성껏 축원 올립니다.\n\n▶ 무통장 시주 계좌\n농협 301-0324-0024-41\n(예금주: 제주소원사)\n▶ 종무소: 064-805-2007 · 010-4912-1083`
-      : `[제주 소원사]\n${believerName} 불자님, 대웅전 소원등(${category})이 밝게 점등되었습니다.\n매일 오전 10시 대웅전 사시예불에서 가정의 평안과 소원성취를 정성껏 축원합니다.\n\n▶ 종무소: 064-805-2007 · 010-4912-1083`
+      ? `[제주 소원사]\n${cleanName} 불자님, [${safeCategory}] 신청이 종무소에 정식 접수되었습니다.\n매일 오전 10시 대웅전 사시예불에 스님께서 정성껏 축원 올립니다.\n\n▶ 무통장 시주 계좌\n농협 301-0324-0024-41\n(예금주: 제주소원사)\n▶ 종무소: 064-805-2007 · 010-4912-1083`
+      : `[제주 소원사] 소원등 접수 완료 안내\n${cleanName}님, 신청하신 대웅전 소원등 축원 접수가 정상 완료되었습니다.\n■ 축원 분야: ${safeCategory}\n■ 발원 내용: ${safeWish}\n■ 축원 일정: ${getNextSasiScheduleText()}`
 
     messages.push({
       to: believerPhone,
       subject: '[제주 소원사 접수 완료 안내]',
       text: believerMsg,
-      recipientLabel: `신청신도(${believerName})`,
+      recipientLabel: `신청신도(${cleanName})`,
+      ...(!isPaidPrayer
+        ? {
+            kakaoOptions: {
+              pfId: SOLAPI_KAKAO_PFID,
+              templateId: SOLAPI_TEMPLATES.LANTERN_RECEIVED,
+              variables: {
+                '#{이름}': cleanName,
+                '#{분야}': safeCategory,
+                '#{소원문}': safeWish,
+                '#{축원일시}': getNextSasiScheduleText(),
+              },
+              disableSms: false,
+            },
+          }
+        : {}),
     })
   }
 
@@ -249,4 +305,45 @@ export async function notifyVisitReservation({
   }
 
   return dispatchSmsBatch(messages, '방문·공양 예약알림')
+}
+
+/**
+ * 4. 사시예불 축원 회향 완료 시 신도님 휴대폰으로 공식 카카오 알림톡 발송
+ */
+export async function notifySasiYebulCompletion({
+  believerName,
+  believerPhone,
+  category,
+  wishText,
+  chugwonDateText,
+}) {
+  const cleanName = cleanBelieverName(believerName)
+  const safeCategory = String(category || '소원성취').trim()
+  const safeWish = String(wishText || '가정의 평안과 소원성취를 발원합니다.').trim().slice(0, 90)
+  const safeDate = String(chugwonDateText || getTodaySasiDateText()).trim()
+
+  const fallbackText = `[제주 소원사] 사시예불 축원 회향 안내\n${cleanName}님, 신청하신 소원등의 제주 소원사 대웅전 사시예불 축원이 정성껏 회향(완료)되었습니다.\n■ 축원 분야: ${safeCategory}\n■ 발원 내용: ${safeWish}\n■ 축원 일시: ${safeDate}\n종무소 문의: 064-805-2007 / 010-4912-1083`
+
+  return dispatchSmsBatch(
+    [
+      {
+        to: believerPhone,
+        subject: '[제주 소원사 사시예불 축원 회향 안내]',
+        text: fallbackText,
+        recipientLabel: `축원회향(${cleanName})`,
+        kakaoOptions: {
+          pfId: SOLAPI_KAKAO_PFID,
+          templateId: SOLAPI_TEMPLATES.SASI_COMPLETED,
+          variables: {
+            '#{이름}': cleanName,
+            '#{분야}': safeCategory,
+            '#{소원문}': safeWish,
+            '#{축원일시}': safeDate,
+          },
+          disableSms: false,
+        },
+      },
+    ],
+    '사시예불 축원회향 알림톡'
+  )
 }
