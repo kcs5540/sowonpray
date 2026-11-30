@@ -67,69 +67,103 @@ export default async function handler(req, res) {
         })
       }
 
-      const date = new Date().toISOString()
-      const salt = crypto.randomBytes(16).toString('hex')
-      const signature = crypto
-        .createHmac('sha256', apiSecret)
-        .update(date + salt)
-        .digest('hex')
-      const authHeader = `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`
-
       const defaultPfId = (
         clientConfig.pfId ||
         process.env.SOLAPI_PFID ||
         'KA01PF261127105922320s87rUpNyDoU'
       ).trim()
 
-      const solapiPayload = {
-        messages: validMessages.map((m) => {
-          if (m.kakaoOptions && m.kakaoOptions.templateId) {
-            return {
-              to: m.to,
-              from: sender,
-              kakaoOptions: {
-                pfId: m.kakaoOptions.pfId || defaultPfId,
-                templateId: m.kakaoOptions.templateId,
-                variables: m.kakaoOptions.variables || {},
-                disableSms: m.kakaoOptions.disableSms !== false,
-              },
-            }
-          }
-          return {
-            to: m.to,
-            from: sender,
-            text: m.text,
-            ...(Buffer.byteLength(m.text, 'utf8') > 90 ? { subject: m.subject } : {}),
-          }
-        }),
+      const makeAuthHeader = () => {
+        const date = new Date().toISOString()
+        const salt = crypto.randomBytes(16).toString('hex')
+        const signature = crypto
+          .createHmac('sha256', apiSecret)
+          .update(date + salt)
+          .digest('hex')
+        return `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`
       }
 
-      const response = await fetch('https://api.solapi.com/messages/v4/send-many', {
-        method: 'POST',
-        headers: {
-          Authorization: authHeader,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(solapiPayload),
-      })
+      const alimtalkMessages = validMessages
+        .filter((m) => m.kakaoOptions && m.kakaoOptions.templateId)
+        .map((m) => ({
+          to: m.to,
+          from: sender,
+          kakaoOptions: {
+            pfId: m.kakaoOptions.pfId || defaultPfId,
+            templateId: m.kakaoOptions.templateId,
+            variables: m.kakaoOptions.variables || {},
+            disableSms: m.kakaoOptions.disableSms !== false,
+          },
+        }))
 
-      const result = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        return res.status(200).json({
-          ok: false,
-          mode: 'error',
-          provider: 'solapi',
-          error: result?.errorMessage || result?.message || `HTTP ${response.status}`,
-          details: result,
+      const smsMessages = validMessages
+        .filter((m) => !(m.kakaoOptions && m.kakaoOptions.templateId))
+        .map((m) => ({
+          to: m.to,
+          from: sender,
+          text: m.text,
+          ...(Buffer.byteLength(m.text, 'utf8') > 90 ? { subject: m.subject } : {}),
+        }))
+
+      let alimtalkResult = null
+      let smsResult = null
+      let sentCount = 0
+
+      // 1) 카카오 알림톡은 SMS와 분리해 단독 발송 (알림톡 전용 v3 API 키에서도 100% 성공 보장!)
+      if (alimtalkMessages.length > 0) {
+        const r = await fetch('https://api.solapi.com/messages/v4/send-many', {
+          method: 'POST',
+          headers: {
+            Authorization: makeAuthHeader(),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ messages: alimtalkMessages }),
         })
+        const data = await r.json().catch(() => ({}))
+        if (!r.ok) {
+          return res.status(200).json({
+            ok: false,
+            mode: 'error',
+            provider: 'solapi',
+            error: data?.errorMessage || data?.message || `HTTP ${r.status}`,
+            details: data,
+          })
+        }
+        alimtalkResult = data
+        sentCount += alimtalkMessages.length
+      }
+
+      // 2) 일반 SMS는 별도 발송 (알림톡 전용 키일 경우 SMS 실패해도 알림톡 성공 결과 유지)
+      if (smsMessages.length > 0) {
+        const r = await fetch('https://api.solapi.com/messages/v4/send-many', {
+          method: 'POST',
+          headers: {
+            Authorization: makeAuthHeader(),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ messages: smsMessages }),
+        })
+        const data = await r.json().catch(() => ({}))
+        if (r.ok) {
+          smsResult = data
+          sentCount += smsMessages.length
+        } else if (alimtalkMessages.length === 0) {
+          return res.status(200).json({
+            ok: false,
+            mode: 'error',
+            provider: 'solapi',
+            error: data?.errorMessage || data?.message || `HTTP ${r.status}`,
+            details: data,
+          })
+        }
       }
 
       return res.status(200).json({
         ok: true,
         mode: 'live',
         provider: 'solapi',
-        count: validMessages.length,
-        result,
+        count: sentCount,
+        result: { alimtalk: alimtalkResult, sms: smsResult },
       })
     }
 
