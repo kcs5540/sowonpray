@@ -64,9 +64,9 @@ export default function MobileAdminView({
     const lines = [
       `卍 제주 소원사 대웅전 사시예불 축원 명부`,
       `📅 ${dateLabel} 오전 10시 사시예불`,
-      `🕯️ 모바일 법당 소원등 총 ${todayLanterns.length}위`,
+      `🕯️ 모바일 법당 소원등 총 ${printableLanterns.length}위`,
       ``,
-      ...todayLanterns.map((p, idx) => {
+      ...printableLanterns.map((p, idx) => {
         const cat = p.wish_category || '소원성취'
         const wish = (p.wish_text || '가정평안 및 소원성취 발원').trim()
         const pPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
@@ -113,7 +113,7 @@ export default function MobileAdminView({
       document.body.removeChild(ta)
     }
     setCopiedKakaoRoster(true)
-    showToast(`오늘 축원 명부(${todayLanterns.length}위)가 카톡 전달용으로 복사되었습니다.`)
+    showToast(`축원 명부(${printableLanterns.length}위)가 카톡 전달용으로 복사되었습니다.`)
     setTimeout(() => setCopiedKakaoRoster(false), 2000)
   }
   const [memberSort, setMemberSort] = useState('recent') // 'recent' | 'name' | 'family' | 'merit'
@@ -270,20 +270,25 @@ export default function MobileAdminView({
     }
   }
 
-  // 한국시간(KST) 기준 오늘 오전 11시 타임스탬프 계산
-  const getToday11AmMs = () => {
+  // 한국시간(KST) 기준 오늘 특정 시각(09:00 / 11:00 등) 타임스탬프 계산
+  const getTodayKstHourMs = (hour = 9) => {
     const kstDateStr = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Seoul',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     }).format(new Date())
-    return new Date(`${kstDateStr}T11:00:00+09:00`).getTime()
+    const hh = String(hour).padStart(2, '0')
+    return new Date(`${kstDateStr}T${hh}:00:00+09:00`).getTime()
   }
 
-  // 오늘 오전 11시 이후 이미 소원등을 다시 켠(재점등 완료) 불자 전화번호 목록
+  const getToday9AmMs = () => getTodayKstHourMs(9)
+  const getToday11AmMs = () => getTodayKstHourMs(11)
+  const isAfterToday11AM = Date.now() >= getToday11AmMs()
+
+  // 오늘 오전 09:00 마감 이후 이미 새 소원등을 켠(내일 예불 배정 완료) 불자 전화번호 목록
   const reLitPhonesAfterToday11AM = useMemo(() => {
-    const today11AM = getToday11AmMs()
+    const today9AM = getToday9AmMs()
     const set = new Set()
     ;(prayers || []).forEach((p) => {
       const cat = String(p?.wish_category || '')
@@ -291,7 +296,7 @@ export default function MobileAdminView({
       if (cat.includes('인등') || type === 'indeung_1yr' || cat.includes('100일') || type === 'prayer_100d') return
       if (!p?.created_at) return
       const pTime = new Date(p.created_at).getTime()
-      if (!isNaN(pTime) && pTime >= today11AM) {
+      if (!isNaN(pTime) && pTime >= today9AM) {
         const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
         if (cPhone.length >= 9) set.add(cPhone)
       }
@@ -299,7 +304,9 @@ export default function MobileAdminView({
     return set
   }, [prayers])
 
-  // 한국시간(KST) 기준 "오늘 오전 11시 소등(어제 11:00 ~ 오늘 10:59 접수)" 판별 헬퍼
+  // 한국시간(KST) 기준 "오늘 오전 11시 회향·소등(어제 09:00 ~ 오늘 08:59 접수분)" 판별 헬퍼
+  // - 신도 화면(App.jsx computeSasiSchedule)의 오전 09:00 마감 기준과 100% 동일!
+  // - 오늘 09:00 이후 접수분은 내일 오전 10시 사시예불 대상이므로 오늘 11시에 소등되지 않음 (누락 0%)
   const checkToday11AmExtinguished = (p) => {
     const cat = String(p?.wish_category || '')
     const type = String(p?.prayer_type || '')
@@ -310,11 +317,12 @@ export default function MobileAdminView({
     const pTime = new Date(p.created_at).getTime()
     if (isNaN(pTime)) return false
 
+    const today9AM = getToday9AmMs()
+    const yesterday9AM = today9AM - 24 * 60 * 60 * 1000
     const today11AM = getToday11AmMs()
-    const yesterday11AM = today11AM - 24 * 60 * 60 * 1000
     const nowMs = Date.now()
 
-    return nowMs >= today11AM && pTime >= yesterday11AM && pTime < today11AM
+    return nowMs >= today11AM && pTime >= yesterday9AM && pTime < today9AM
   }
 
   // ============================================================================
@@ -560,38 +568,53 @@ export default function MobileAdminView({
     }
   }
 
-  // 오늘 축원 대상 1일 소원등 선별 (인등 중복 배제 및 동일 불자님 중복 신청 정밀 디둡)
-  const todayLanterns = useMemo(() => {
-    const now = Date.now()
-    const seen = new Set()
-    const list = []
-
-    regularLanterns.forEach((p) => {
-      let pTime = now
-      if (p.created_at) {
-        const parsed = new Date(p.created_at).getTime()
-        if (!isNaN(parsed)) pTime = parsed
-      }
-      const diffMs = Math.max(0, now - pTime)
-      // 당일 및 최근 48시간 이내 접수된 유효 1일 소원등
-      if (diffMs <= 48 * 60 * 60 * 1000) {
-        // 동일 불자님(이름+전화번호+발원분야) 중복 카드 단일화
+  // 사시예불 09:00 마감 기준 정밀 분류 (신도 화면 App.jsx와 100% 동일 주기)
+  // - todaySasiRoster: 어제 09:00 ~ 오늘 08:59 접수 (오늘 10시 사시예불 대상 -> 11시 회향·소등)
+  // - nextSasiRoster: 오늘 09:00 ~ 현재 접수 (내일 10시 사시예불 대상 -> 현재 점등 중)
+  const { todaySasiRoster, nextSasiRoster } = useMemo(() => {
+    const today9AM = getToday9AmMs()
+    const yesterday9AM = today9AM - 24 * 60 * 60 * 1000
+    const dedup = (arr) => {
+      const seen = new Set()
+      return arr.filter((p) => {
         const key = `${p.believer_name}_${(p.believer_phone || '').replace(/[^0-9]/g, '')}_${p.wish_category}`
-        if (!seen.has(key)) {
-          seen.add(key)
-          list.push(p)
-        }
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+    }
+
+    const todayBatch = []
+    const nextBatch = []
+    regularLanterns.forEach((p) => {
+      if (!p?.created_at) return
+      const pTime = new Date(p.created_at).getTime()
+      if (isNaN(pTime)) return
+      if (pTime >= today9AM) {
+        nextBatch.push(p)
+      } else if (pTime >= yesterday9AM && pTime < today9AM) {
+        todayBatch.push(p)
       }
     })
 
-    return list
+    return {
+      todaySasiRoster: dedup(todayBatch),
+      nextSasiRoster: dedup(nextBatch),
+    }
   }, [regularLanterns])
 
-  // 현재 필터링된 소원등 목록
+  // 현재 시간 기준 주 축원 명부 (오전 11시 전: 오늘 10시 예불 명부 / 오전 11시 후: 내일 10시 예불 점등 중)
+  const todayLanterns = isAfterToday11AM ? nextSasiRoster : todaySasiRoster
+
+  // 현재 필터링된 소원등 목록 ('today' | 'extinguished' | 'all')
   const currentLanterns = useMemo(() => {
     if (lanternFilter === 'today') return todayLanterns
+    if (lanternFilter === 'extinguished') return todaySasiRoster
     return regularLanterns
-  }, [lanternFilter, todayLanterns, regularLanterns])
+  }, [lanternFilter, todayLanterns, todaySasiRoster, regularLanterns])
+
+  // 출력·카톡 복사 대상 명부 (선택된 탭 기준: 'extinguished' 선택 시 오늘 회향 명부 재출력 가능)
+  const printableLanterns = lanternFilter === 'extinguished' ? todaySasiRoster : todayLanterns
 
   // 3. 신도 검색 및 다각도 정렬 목록 (최근등록순 / 이름순 / 가족많은순 / 정진공덕순)
   const sortedAndSearchedMembers = useMemo(() => {
@@ -1009,7 +1032,7 @@ export default function MobileAdminView({
               <span className="truncate">소원등</span>
             </div>
             <div className="text-[13px] sm:text-sm font-black leading-tight mt-0.5 text-amber-800">
-              오늘 {todayLanterns.length}위
+              {isAfterToday11AM ? '점등' : '오늘'} {todayLanterns.length}위
             </div>
           </button>
 
@@ -1600,42 +1623,68 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
         {/* ============================================================== */}
         {activeTab === 'lanterns' && (
           <div className="space-y-3">
-            {/* 소원등 하위메뉴 2분할 세그먼트 바 (오늘 축원 명부 우선 배치 & 전체) */}
-            <div className="bg-[#EDE9E1] p-1.5 rounded-xl grid grid-cols-2 gap-1.5 text-[13px] sm:text-sm font-bold">
+            {/* 소원등 하위메뉴 3분할 세그먼트 바 (09:00 마감 · 10:00 예불 · 11:00 회향 정밀 연동) */}
+            <div className="bg-[#EDE9E1] p-1.5 rounded-xl grid grid-cols-3 gap-1 text-[12px] sm:text-[13px] font-bold">
               <button
                 type="button"
                 onClick={() => setLanternFilter('today')}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   lanternFilter === 'today'
                     ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
                     : 'text-[#5C5446] hover:bg-white/60 font-bold'
                 }`}
               >
-                <Flame className={`w-3.5 h-3.5 ${lanternFilter === 'today' ? 'text-amber-400' : 'text-[#8C8375]'}`} />
-                <span>오늘 축원 명부</span>
-                <span className={`text-xs sm:text-[13px] font-black ${lanternFilter === 'today' ? 'text-amber-300' : 'text-[#8C8375]'}`}>
+                <Flame className={`w-3.5 h-3.5 shrink-0 ${lanternFilter === 'today' ? 'text-amber-400' : 'text-[#8C8375]'}`} />
+                <span>{isAfterToday11AM ? '내일 축원' : '오늘 축원'}</span>
+                <span className={`text-[11.5px] font-black ${lanternFilter === 'today' ? 'text-amber-300' : 'text-[#8C8375]'}`}>
                   ({todayLanterns.length})
                 </span>
               </button>
 
               <button
                 type="button"
+                onClick={() => setLanternFilter('extinguished')}
+                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
+                  lanternFilter === 'extinguished'
+                    ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
+                    : 'text-[#5C5446] hover:bg-white/60 font-bold'
+                }`}
+              >
+                <span>오늘 회향</span>
+                <span className={`text-[11.5px] font-black ${lanternFilter === 'extinguished' ? 'text-[#F5D061]' : 'text-[#8C8375]'}`}>
+                  ({todaySasiRoster.length})
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setLanternFilter('all')}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   lanternFilter === 'all'
                     ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
                     : 'text-[#5C5446] hover:bg-white/60 font-bold'
                 }`}
               >
                 <span>전체</span>
-                <span className={`text-xs sm:text-[13px] font-black ${lanternFilter === 'all' ? 'text-[#F5D061]' : 'text-[#8C8375]'}`}>
+                <span className={`text-[11.5px] font-black ${lanternFilter === 'all' ? 'text-[#F5D061]' : 'text-[#8C8375]'}`}>
                   ({regularLanterns.length})
                 </span>
               </button>
             </div>
 
-            {/* 오늘 축원 명부 A4 격식 출력 버튼 + 스님 카톡 전달용 복사 버튼 */}
-            {lanternFilter === 'today' && (
+            {/* 09:00 마감 기준 안내 한 줄 */}
+            <p className="text-[11px] text-[#7A6B58] px-1">
+              {lanternFilter === 'extinguished'
+                ? '※ 어제 09:00 ~ 오늘 08:59 접수분 (오늘 오전 10시 사시예불 대상 · 11시 회향 알림톡 발송)'
+                : lanternFilter === 'today'
+                ? isAfterToday11AM
+                  ? '※ 오늘 오전 09:00 이후 접수분 (내일 오전 10시 사시예불 축원 예정 · 점등 중)'
+                  : '※ 어제 09:00 ~ 오늘 08:59 마감 기준 (오늘 오전 10시 사시예불 축원 명부)'
+                : '※ 누적 전체 소원등 이력 (매일 오전 09:00 마감 · 10:00 사시예불 · 11:00 회향)'}
+            </p>
+
+            {/* 축원 명부 A4 격식 출력 버튼 + 스님 카톡 전달용 복사 버튼 */}
+            {(lanternFilter === 'today' || lanternFilter === 'extinguished') && (
               <div className="flex items-stretch gap-2">
                 <button
                   type="button"
@@ -1643,7 +1692,11 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#2A2218] via-[#1E1914] to-[#2A2218] hover:brightness-110 text-[#F5D061] border border-[#D4AF37]/60 shadow-sm flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-extrabold active:scale-[0.99] transition cursor-pointer"
                 >
                   <Printer className="w-4 h-4 text-[#F5D061] shrink-0" />
-                  <span className="truncate">오늘 축원 명부 출력 (표지+{todayLanterns.length}위)</span>
+                  <span className="truncate">
+                    {lanternFilter === 'extinguished' || !isAfterToday11AM
+                      ? `오늘 축원 명부 출력 (표지+${printableLanterns.length}위)`
+                      : `내일 축원 명부 출력 (현재 ${printableLanterns.length}위)`}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -1758,14 +1811,13 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                 const phone = p.believer_phone || ''
                 const cleanPhone = phone.replace(/[^0-9]/g, '')
 
-                // 당일 유효 축원 대상인지 확인 (최근 36시간 이내)
-                let isTodayPrayer = lanternFilter === 'today'
-                if (!isTodayPrayer && p.created_at) {
-                  const pTime = new Date(p.created_at).getTime()
-                  if (!isNaN(pTime)) {
-                    isTodayPrayer = (Date.now() - pTime) <= 36 * 60 * 60 * 1000
-                  }
-                }
+                // 현재 점등 유효 여부 (오늘 09:00 이후 접수 = 내일 예불 점등 중 / 11시 전 어제 09:00~오늘 08:59 = 오늘 예불 점등 중)
+                const pTimeMs = p.created_at ? new Date(p.created_at).getTime() : NaN
+                const today9AM = getToday9AmMs()
+                const yesterday9AM = today9AM - 24 * 60 * 60 * 1000
+                const isNextSasiLit = !isNaN(pTimeMs) && pTimeMs >= today9AM
+                const isTodaySasiLit = !isNaN(pTimeMs) && !isAfterToday11AM && pTimeMs >= yesterday9AM && pTimeMs < today9AM
+                const isTodayPrayer = isNextSasiLit || isTodaySasiLit
 
                 // 신도 장부 연동 사주 간지·생년월일 표기 (있는 경우에만 표시)
                 const matchedMember = (members || []).find((m) => {
@@ -2689,7 +2741,7 @@ ${m.name} 불자님, 안녕하십니까.`
       <TodayChugwonPrintModal
         isOpen={isChugwonPrintOpen}
         onClose={() => setIsChugwonPrintOpen(false)}
-        todayLanterns={todayLanterns}
+        todayLanterns={printableLanterns}
         members={members}
       />
     </div>
