@@ -417,12 +417,19 @@ function OrganizationTreeView({
         node.code.includes(searchQuery))
 
     // 역할별 배지 라벨 및 스타일 (대외적으로 김철수 총괄도 '포교위원장'으로 동등하게 표기)
-    const getRoleBadge = (role) => {
+    const getRoleBadge = (targetNode) => {
+      const role = targetNode?.role
       switch (role) {
         case 'master':
           return { label: '포교위원장', bg: 'bg-[#C59B27] text-[#120F0D]' }
         case 'temple_admin':
-          return { label: '창건주 · 신도회장', bg: 'bg-[#8A6510] text-white' }
+          if (targetNode?.code === '55570267' || targetNode?.name === '양영문') {
+            return { label: '창건주 · 신도회장', bg: 'bg-[#8A6510] text-white' }
+          }
+          if (targetNode?.code === '22662207' || targetNode?.name === '양형심') {
+            return { label: '종무소 사무장', bg: 'bg-[#8A6510] text-white' }
+          }
+          return { label: '관리자', bg: 'bg-[#8A6510] text-white' }
         case 'agent':
         case 'committee_head':
           return { label: '포교위원장', bg: 'bg-emerald-700 text-white' }
@@ -433,7 +440,7 @@ function OrganizationTreeView({
           return { label: '신도', bg: 'bg-[#2E2822] text-[#D8CFBF]' }
       }
     }
-    const roleBadge = getRoleBadge(node.role)
+    const roleBadge = getRoleBadge(node)
 
     return (
       <div key={node.code} className="select-none text-left">
@@ -7752,12 +7759,12 @@ function formatRelativeOrDate(dateStr) {
                       {currentUser.name}
                       {currentUser.dharma_name ? ` (${currentUser.dharma_name})` : ''}
                     </strong>
-                    {currentUser.code === '22662207' || currentUser.name === '양형심'
-                      ? ' 사무장님'
-                      : currentUser.code === '58337177' || currentUser.name === '김태관'
-                      ? ' 관리자님'
-                      : currentUser.role === 'temple_admin'
+                    {currentUser.code === '55570267' || currentUser.name === '양영문'
                       ? ' 신도회장님'
+                      : currentUser.code === '22662207' || currentUser.name === '양형심'
+                      ? ' 사무장님'
+                      : currentUser.role === 'temple_admin'
+                      ? ' 관리자님'
                       : currentUser.role === 'master'
                       ? ' 총괄위원장님'
                       : currentUser.role === 'agent'

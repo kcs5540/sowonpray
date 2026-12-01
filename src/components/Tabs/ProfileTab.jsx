@@ -475,12 +475,12 @@ export default function ProfileTab({
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[10.5px] px-2.5 py-1 rounded-full bg-[#C59B27]/25 text-[#F5D061] border border-[#F5D061]/50 font-bold whitespace-nowrap shadow-sm">
-                        {currentUser.code === '22662207' || currentUser.name === '양형심'
-                          ? '종무소 사무장'
-                          : currentUser.code === '58337177' || currentUser.name === '김태관'
-                          ? '종무소 관리자'
-                          : currentUser.role === 'temple_admin'
+                        {currentUser.code === '55570267' || currentUser.name === '양영문'
                           ? '창건주 · 신도회장'
+                          : currentUser.code === '22662207' || currentUser.name === '양형심'
+                          ? '종무소 사무장'
+                          : currentUser.role === 'temple_admin'
+                          ? '종무소 관리자'
                           : currentUser.role === 'master'
                           ? '총괄위원장'
                           : currentUser.role === 'agent'
@@ -503,22 +503,22 @@ export default function ProfileTab({
                   <div className="pt-0.5 relative z-10">
                     <h2 className="font-serif-kr text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-baseline gap-1.5 flex-wrap">
                       <span>{currentUser.name}</span>
-                      {currentUser.code === '22662207' || currentUser.name === '양형심' ? (
+                      {currentUser.code === '55570267' || currentUser.name === '양영문' ? (
+                        <span className="text-base sm:text-lg text-[#F5D061] font-bold">(창건주) 회장님</span>
+                      ) : currentUser.code === '22662207' || currentUser.name === '양형심' ? (
                         <>
                           {currentUser.dharma_name && (
                             <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
                           )}
                           <span className="text-base sm:text-lg text-[#F5D061] font-bold">사무장님</span>
                         </>
-                      ) : currentUser.code === '58337177' || currentUser.name === '김태관' ? (
+                      ) : currentUser.role === 'temple_admin' ? (
                         <>
                           {currentUser.dharma_name && (
                             <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
                           )}
                           <span className="text-base sm:text-lg text-[#F5D061] font-bold">관리자님</span>
                         </>
-                      ) : currentUser.role === 'temple_admin' ? (
-                        <span className="text-base sm:text-lg text-[#F5D061] font-bold">(창건주) 회장님</span>
                       ) : currentUser.dharma_name ? (
                         <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
                       ) : null}

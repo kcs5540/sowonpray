@@ -206,7 +206,13 @@ export default function AdminERPView(props) {
           <div className="flex items-center gap-2 shrink-0">
             {isMasterOrTempleAdmin && (
               <span className="text-xs px-2.5 py-1 rounded-lg bg-[#2C241C] text-[#F5D061] border border-[#C59B27]/50 font-bold hidden md:inline">
-                {isTempleAdmin ? '🏛️ 양영문 창건주 본부' : '👑 김철수 총괄대표 (마스터)'}
+                {isTempleAdmin
+                  ? (currentUser?.code === '55570267' || currentUser?.name === '양영문'
+                      ? '🏛️ 양영문 창건주 본부'
+                      : currentUser?.code === '22662207' || currentUser?.name === '양형심'
+                      ? '🏛️ 종무소 사무장'
+                      : `🏛️ ${currentUser?.name || '소원사'} 관리자`)
+                  : '👑 김철수 총괄대표 (마스터)'}
               </span>
             )}
             <button
