@@ -164,32 +164,41 @@ export default function TodayChugwonPrintModal({
           @media print {
             @page {
               size: A4 portrait;
-              margin: 10mm 12mm !important;
+              margin: 0 !important;
+            }
+            #printable-sasi-sheet,
+            #printable-sasi-sheet * {
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
             }
             #printable-sasi-sheet {
               width: 100% !important;
               max-width: 100% !important;
               box-sizing: border-box !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
             }
             .chugwon-cover-page {
               page-break-after: always !important;
               break-after: page !important;
-              min-height: 254mm !important;
-              height: 254mm !important;
+              min-height: 297mm !important;
+              height: 297mm !important;
               width: 100% !important;
+              padding: 14mm 14mm !important;
               box-sizing: border-box !important;
               overflow: hidden !important;
             }
             .chugwon-roster-page {
               page-break-before: auto !important;
               width: 100% !important;
+              padding: 12mm 14mm !important;
               box-sizing: border-box !important;
             }
             .chugwon-roster-table {
               width: 100% !important;
               table-layout: fixed !important;
+            }
+            .chugwon-roster-table tr {
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
             }
           }
         `}
