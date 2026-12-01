@@ -798,8 +798,8 @@ export default function MobileAdminView({
     showToast(`방문 예약이 [${statusLabels[newStatus] || newStatus}] 상태로 DB에 저장되었습니다.`)
   }
 
-  // 3등급 현장 관제 개인정보 보호 모드 (신도장부 이름·전화번호 중간 마스킹 및 수정·번호복사 제한)
-  const isLevel3PrivacyMode = getAdminLevel(currentUser) === 3
+  // 3등급 개인정보 마스킹 모드 (현재 소수 내부 직원 운영 단계라 비활성화 — 향후 외부 봉사자 확대 시 true 전환 가능)
+  const isLevel3PrivacyMode = false
 
   // 신도 상세 정보 모달 열기 (1·2등급 전용)
   const handleOpenEditModal = (m) => {
