@@ -99,13 +99,18 @@ export default function TodayChugwonPrintModal({
   const [textScale, setTextScale] = useState('normal') // 'normal' | 'large' | 'xlarge'
 
   useEffect(() => {
+    const prevTitle = document.title
     if (isOpen) {
       document.body.classList.add('print-sasi-open')
+      const d = new Date()
+      const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+      document.title = `제주소원사_사시예불_축원명부_${ymd}`
     } else {
       document.body.classList.remove('print-sasi-open')
     }
     return () => {
       document.body.classList.remove('print-sasi-open')
+      document.title = prevTitle
     }
   }, [isOpen])
 
@@ -211,7 +216,12 @@ export default function TodayChugwonPrintModal({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => {
+                  const d = new Date()
+                  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+                  document.title = `제주소원사_사시예불_축원명부_${ymd}`
+                  window.print()
+                }}
                 className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5D061] to-[#D4AF37] text-[#1B1815] font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow hover:brightness-105 active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-4 h-4" />
