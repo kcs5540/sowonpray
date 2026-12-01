@@ -1760,6 +1760,33 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   }
                 }
 
+                // 신도 장부 연동 사주 간지·생년월일 표기 (있는 경우에만 표시)
+                const matchedMember = (members || []).find((m) => {
+                  if (!m) return false
+                  if (p.member_code && m.code === p.member_code) return true
+                  const mPhone = String(m.phone || '').replace(/[^0-9]/g, '')
+                  return cleanPhone.length >= 8 && mPhone && mPhone.slice(-8) === cleanPhone.slice(-8)
+                })
+                const rawBirth = String(p.birth_date || matchedMember?.birth_date || '').trim()
+                let sajuBadgeText = ''
+                if (rawBirth) {
+                  const { ganji, animal } = computeZodiacAndGanji(rawBirth)
+                  const bDigits = rawBirth.replace(/[^0-9]/g, '')
+                  const fBirth =
+                    bDigits.length === 8
+                      ? `${bDigits.slice(0, 4)}.${bDigits.slice(4, 6)}.${bDigits.slice(6, 8)}`
+                      : rawBirth.replace(/-/g, '.')
+                  const cal = String(p.lunar_solar || matchedMember?.lunar_solar || '').trim()
+                  const gender = String(matchedMember?.gender || '').trim()
+                  sajuBadgeText = [
+                    ganji ? `${ganji}생${animal ? `(${animal}띠)` : ''}` : '',
+                    `${cal ? `${cal} ` : ''}${fBirth}`,
+                    gender,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                }
+
                 return (
                   <div
                     key={p.id || p.db_id}
@@ -1767,10 +1794,15 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   >
                     {/* 상단: 신청자 성함 + 접수 날짜 명기 + 기원 카테고리 배지 */}
                     <div className="flex items-center justify-between gap-2 border-b border-[#F5EFE6] pb-1.5">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span className="text-[15px] sm:text-base font-black text-[#2E2214] truncate">
                           🕯️ {p.believer_name}
                         </span>
+                        {sajuBadgeText && (
+                          <span className="text-[11px] text-[#7A5608] font-bold px-1.5 py-0.2 rounded bg-[#FAF4E3] border border-[#E5D399] shrink-0">
+                            {sajuBadgeText}
+                          </span>
+                        )}
                         {p.created_at && (
                           <span className="text-[11px] text-[#8C7D6B] font-mono shrink-0 px-1.5 py-0.2 rounded bg-[#F7F4EE] border border-[#EAE3D2]">
                             {formatLanternDate(p.created_at)}
