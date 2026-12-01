@@ -82,11 +82,16 @@ export default function MobileAdminView({
           const { ganji, animal } = computeZodiacAndGanji(rawBirth)
           const cal = String(p.lunar_solar || matched?.lunar_solar || '').trim()
           const gender = String(matched?.gender || '').trim()
+          const bDigits = rawBirth.replace(/[^0-9]/g, '')
+          const fBirth =
+            bDigits.length === 8
+              ? `${bDigits.slice(0, 4)}.${bDigits.slice(4, 6)}.${bDigits.slice(6, 8)}`
+              : rawBirth.replace(/-/g, '.')
           const ganjiLabel = ganji ? (ganji.endsWith('생') ? ganji : `${ganji}생`) : ''
           const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
           const sp = [
+            `${cal ? `${cal} ` : ''}${fBirth}`,
             ganjiLabel ? `${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}` : '',
-            `${cal ? `${cal} ` : ''}${rawBirth}`,
             gender,
           ].filter(Boolean)
           if (sp.length > 0) sajuSuffix = `\n   (${sp.join(' · ')})`
@@ -1783,8 +1788,8 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   const ganjiLabel = ganji ? (ganji.endsWith('생') ? ganji : `${ganji}생`) : ''
                   const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
                   sajuBadgeText = [
-                    ganjiLabel ? `${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}` : '',
                     `${cal ? `${cal} ` : ''}${fBirth}`,
+                    ganjiLabel ? `${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}` : '',
                     gender,
                   ]
                     .filter(Boolean)

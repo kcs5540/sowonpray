@@ -74,14 +74,14 @@ function getBelieverSajuText(prayer, members = []) {
       ? `${cleanDigits.slice(0, 4)}.${cleanDigits.slice(4, 6)}.${cleanDigits.slice(6, 8)}`
       : rawBirth.replace(/-/g, '.')
   const parts = []
+  if (formattedBirth) {
+    const cal = lunarSolar ? `${lunarSolar} ` : ''
+    parts.push(`${cal}${formattedBirth}`)
+  }
   if (ganji) {
     const ganjiLabel = ganji.endsWith('생') ? ganji : `${ganji}생`
     const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
     parts.push(`${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}`)
-  }
-  if (formattedBirth) {
-    const cal = lunarSolar ? `${lunarSolar} ` : ''
-    parts.push(`${cal}${formattedBirth}`)
   }
   if (gender) parts.push(gender)
 
