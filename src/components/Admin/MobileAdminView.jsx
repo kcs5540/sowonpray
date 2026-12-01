@@ -25,6 +25,13 @@ import {
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
 import { supabase } from '../../lib/supabase'
+import {
+  ADMIN_LEVEL_LABELS,
+  getAdminLevel,
+  isSuperAdmin,
+  formatMemberDisplay,
+  getMemberDisplayTitle,
+} from '../../lib/memberDisplay'
 
 export default function MobileAdminView({
   currentUser,
@@ -98,10 +105,28 @@ export default function MobileAdminView({
   const [editingMember, setEditingMember] = useState(null)
   const [editName, setEditName] = useState('')
   const [editDharmaName, setEditDharmaName] = useState('')
+  const [editDisplayTitle, setEditDisplayTitle] = useState('')
+  const [editAdminLevel, setEditAdminLevel] = useState(0)
+  const [editAlimtalkOptIn, setEditAlimtalkOptIn] = useState(true)
+  const [editGender, setEditGender] = useState('')
+  const [editBelieverGrade, setEditBelieverGrade] = useState('일반')
   const [editPhone, setEditPhone] = useState('')
   const [editAddress, setEditAddress] = useState('')
   const [editMemo, setEditMemo] = useState('')
+  const [editAdminMemo, setEditAdminMemo] = useState('')
   const [isSavingMember, setIsSavingMember] = useState(false)
+
+  // 알림톡 수신 거부 신도 판별 맵 (전화번호 숫자만 기준)
+  const alimtalkOptOutPhones = useMemo(() => {
+    const set = new Set()
+    ;(members || []).forEach((m) => {
+      if (m?.alimtalk_opt_in === false) {
+        const cPhone = String(m.phone || '').replace(/[^0-9]/g, '')
+        if (cPhone.length >= 9) set.add(cPhone)
+      }
+    })
+    return set
+  }, [members])
 
   // 도량 공지사항 실시간 관리 상태
   const [isNoticeFormOpen, setIsNoticeFormOpen] = useState(false)
@@ -725,9 +750,15 @@ export default function MobileAdminView({
     setEditingMember(m)
     setEditName(m.name || '')
     setEditDharmaName(m.dharma_name || '')
+    setEditDisplayTitle(getMemberDisplayTitle(m))
+    setEditAdminLevel(getAdminLevel(m))
+    setEditAlimtalkOptIn(m.alimtalk_opt_in !== false)
+    setEditGender(m.gender || '')
+    setEditBelieverGrade(m.believer_grade || '일반')
     setEditPhone(m.phone || '')
     setEditAddress(m.address || '')
     setEditMemo(m.family_memo || '')
+    setEditAdminMemo(m.admin_memo || '')
   }
 
   // 신도 정보 수정 저장 (로컬 상태 + Supabase 실시간 동기화)
@@ -748,10 +779,20 @@ export default function MobileAdminView({
     const updatedData = {
       name: editName.trim(),
       dharma_name: editDharmaName.trim(),
+      display_title: editDisplayTitle.trim() || null,
+      alimtalk_opt_in: Boolean(editAlimtalkOptIn),
+      gender: editGender || null,
+      believer_grade: editBelieverGrade || '일반',
       phone: formattedPhone,
       address: editAddress.trim(),
       family_memo: editMemo.trim(),
+      admin_memo: editAdminMemo.trim() || null,
       updated_at: new Date().toISOString(),
+    }
+
+    // 오직 1등급 최고 관리자만 타인의 관리자 등급(admin_level) 변경 가능
+    if (isSuperAdmin(currentUser)) {
+      updatedData.admin_level = Number(editAdminLevel) || 0
     }
 
     // 로컬 상태 즉시 동기화
@@ -781,7 +822,7 @@ export default function MobileAdminView({
 
     setIsSavingMember(false)
     setEditingMember(null)
-    showToast(`[${updatedData.name}] 불자님 정보가 성공적으로 저장되었습니다.`)
+    showToast(`[${updatedData.name}] 신도 정보가 성공적으로 저장되었습니다.`)
   }
 
   // 현장 신규 신도 등록
@@ -891,16 +932,12 @@ export default function MobileAdminView({
               </span>
             </div>
             <p className="text-[10.5px] text-[#D6CEC2] truncate">
-              {currentUser?.name || '관리자'}
-              {currentUser?.code === '55570267' || currentUser?.name === '양영문'
-                ? ' (창건주 · 신도회장)'
-                : currentUser?.code === '22662207' || currentUser?.name === '양형심'
-                ? ' (종무소 사무장)'
-                : currentUser?.code === '58337177' || currentUser?.name === '김태관'
-                ? ' (종무소 관리자)'
-                : currentUser?.role === 'master'
-                ? ' (총괄대표)'
-                : ''}
+              {formatMemberDisplay(currentUser, { withHonorific: false }) || '관리자'}
+              {getAdminLevel(currentUser) > 0 && (
+                <span className="ml-1.5 text-[9.5px] px-1.5 py-0.2 rounded bg-[#C59B27]/25 text-[#F5D061] border border-[#C59B27]/40 font-bold">
+                  {getAdminLevel(currentUser)}등급
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -1612,6 +1649,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                 const cPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
                 return (
                   cPhone.length >= 9 &&
+                  !alimtalkOptOutPhones.has(cPhone) &&
                   checkToday11AmExtinguished(p) &&
                   !reLitPhonesAfterToday11AM.has(cPhone) &&
                   !getAlimtalkSentInfo(p)
@@ -1771,10 +1809,18 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                         const prayerKey = String(p.id || p.db_id || '')
                         const sentRecord = getAlimtalkSentInfo(p)
                         const isAlreadyReLitToday = reLitPhonesAfterToday11AM.has(cleanPhone)
-                        const canSendAlimtalk = checkToday11AmExtinguished(p) && !isAlreadyReLitToday
+                        const isOptedOut = alimtalkOptOutPhones.has(cleanPhone)
+                        const canSendAlimtalk = checkToday11AmExtinguished(p) && !isAlreadyReLitToday && !isOptedOut
                         return (
                           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-                            {sentRecord ? (
+                            {isOptedOut ? (
+                              <span
+                                className="px-2 py-1 rounded-md bg-neutral-100 text-neutral-500 border border-neutral-200 font-bold text-[11px] flex items-center gap-1 cursor-default"
+                                title="신도 알림톡 수신 거부 설정됨"
+                              >
+                                🔕 알림톡 거부
+                              </span>
+                            ) : sentRecord ? (
                               <span
                                 className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11.5px] flex items-center gap-1 cursor-default"
                                 title="이미 회향 알림톡 발송 완료 (중복 발송 방지)"
@@ -1936,11 +1982,21 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                     >
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-bold text-[#2E2214] hover:text-[#C59B27] transition">
-                          {m.name}
+                          {formatMemberDisplay(m, { withHonorific: false })}
                         </span>
-                        {m.dharma_name && (
-                          <span className="text-[10.5px] font-bold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.2 rounded border border-[#E5D399]">
-                            {m.dharma_name}
+                        {getAdminLevel(m) > 0 && (
+                          <span className="text-[10px] font-extrabold text-[#1C140A] bg-[#F5D061] px-1.5 py-0.2 rounded border border-[#C59B27]">
+                            관리 {getAdminLevel(m)}등급
+                          </span>
+                        )}
+                        {m.believer_grade && m.believer_grade !== '일반' && (
+                          <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                            {m.believer_grade}
+                          </span>
+                        )}
+                        {m.alimtalk_opt_in === false && (
+                          <span className="text-[10px] font-bold text-neutral-500 bg-neutral-100 px-1.5 py-0.2 rounded border border-neutral-200" title="알림톡 수신 거부">
+                            🔕
                           </span>
                         )}
                         <span className="text-[10.5px] text-[#8C7D6B] font-mono">#{m.code}</span>
@@ -2278,11 +2334,97 @@ ${m.name} 불자님, 안녕하십니까.`
                     type="text"
                     value={editDharmaName}
                     onChange={(e) => setEditDharmaName(e.target.value)}
-                    placeholder="예: 보현행, 주몽"
+                    placeholder="예: 보현행, 혜인"
                     className="w-full bg-[#FAF8F5] border border-[#DDD3BF] rounded-xl px-3 py-2 text-[#8A6510] focus:border-[#C59B27] focus:outline-none font-bold"
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-[#524436] font-bold mb-1">
+                  화면 표시 직책 <span className="text-[10px] font-normal text-[#8C7D6B]">(비우면 일반 ‘불자님’ 표시)</span>
+                </label>
+                <input
+                  type="text"
+                  value={editDisplayTitle}
+                  onChange={(e) => setEditDisplayTitle(e.target.value)}
+                  placeholder="예: 창건주 · 신도회장, 종무소 사무장 (일반 신도는 비움)"
+                  className="w-full bg-[#FAF8F5] border border-[#DDD3BF] rounded-xl px-3 py-2 text-[#2E2214] focus:border-[#C59B27] focus:outline-none"
+                />
+                <p className="text-[10px] text-[#8C7D6B] mt-1">
+                  미리보기:{' '}
+                  <span className="font-bold text-[#2E2214]">
+                    {formatMemberDisplay(
+                      { name: editName || '홍길동', dharma_name: editDharmaName, display_title: editDisplayTitle },
+                      { withHonorific: true }
+                    )}
+                  </span>
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[#524436] font-bold mb-1">성별 (축원 호칭)</label>
+                  <select
+                    value={editGender}
+                    onChange={(e) => setEditGender(e.target.value)}
+                    className="w-full bg-[#FAF8F5] border border-[#DDD3BF] rounded-xl px-3 py-2 text-[#2E2214] focus:border-[#C59B27] focus:outline-none"
+                  >
+                    <option value="">미지정</option>
+                    <option value="건명">건명 (남)</option>
+                    <option value="곤명">곤명 (여)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[#524436] font-bold mb-1">신도 등급</label>
+                  <select
+                    value={editBelieverGrade}
+                    onChange={(e) => setEditBelieverGrade(e.target.value)}
+                    className="w-full bg-[#FAF8F5] border border-[#DDD3BF] rounded-xl px-3 py-2 text-[#2E2214] focus:border-[#C59B27] focus:outline-none"
+                  >
+                    <option value="일반">일반</option>
+                    <option value="정진신도">정진신도</option>
+                    <option value="인등봉안">인등봉안</option>
+                    <option value="위패봉안">위패봉안</option>
+                    <option value="VIP">VIP</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* 관리자 권한 등급 (1등급 최고 관리자만 변경 가능) */}
+              <div className="p-2.5 rounded-xl bg-[#FAF6EC] border border-[#E5D399] space-y-1.5">
+                <label className="block text-[#524436] font-bold">
+                  관리자 권한 등급 <span className="text-[10px] font-normal text-[#8A6510]">(직책과 무관 · 기능 접근 권한만 제어)</span>
+                </label>
+                {isSuperAdmin(currentUser) ? (
+                  <select
+                    value={editAdminLevel}
+                    onChange={(e) => setEditAdminLevel(Number(e.target.value))}
+                    className="w-full bg-white border border-[#C59B27] rounded-xl px-3 py-2 text-[#2E2214] font-bold focus:outline-none"
+                  >
+                    <option value={0}>{ADMIN_LEVEL_LABELS[0]}</option>
+                    <option value={3}>{ADMIN_LEVEL_LABELS[3]}</option>
+                    <option value={2}>{ADMIN_LEVEL_LABELS[2]}</option>
+                    <option value={1}>{ADMIN_LEVEL_LABELS[1]}</option>
+                  </select>
+                ) : (
+                  <div className="px-3 py-2 rounded-xl bg-white/70 border border-[#E5DCB9] text-[#524436] font-bold flex items-center justify-between">
+                    <span>{ADMIN_LEVEL_LABELS[editAdminLevel] || ADMIN_LEVEL_LABELS[0]}</span>
+                    <span className="text-[10px] text-[#8C7D6B] font-normal">1등급만 변경 가능</span>
+                  </div>
+                )}
+              </div>
+
+              <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#DDD3BF] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editAlimtalkOptIn}
+                  onChange={(e) => setEditAlimtalkOptIn(e.target.checked)}
+                  className="w-4 h-4 accent-[#C59B27] rounded cursor-pointer"
+                />
+                <span className="font-bold text-[#2E2214]">카카오 알림톡 수신 동의</span>
+                <span className="text-[10px] text-[#8C7D6B] ml-auto">해제 시 회향 알림톡 제외</span>
+              </label>
 
               <div>
                 <label className="block text-[#524436] font-bold mb-1">연락처 (휴대전화) *</label>
@@ -2308,13 +2450,24 @@ ${m.name} 불자님, 안녕하십니까.`
               </div>
 
               <div>
-                <label className="block text-[#524436] font-bold mb-1">관리자 상담 메모 / 특이사항</label>
+                <label className="block text-[#524436] font-bold mb-1">가족/신행 메모 (일반)</label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={editMemo}
                   onChange={(e) => setEditMemo(e.target.value)}
-                  placeholder="예: 서귀포 거주, 자녀 수능 백일기도 중, 초파일 인등 신청 희망 등"
+                  placeholder="예: 자녀 수능 백일기도 중, 초파일 인등 신청 희망 등"
                   className="w-full bg-[#FAF8F5] border border-[#DDD3BF] rounded-xl p-2.5 text-[#2E2214] focus:border-[#C59B27] focus:outline-none font-serif-kr resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[#8A6510] font-bold mb-1">종무소 내부 비공개 메모 (신도 미노출)</label>
+                <textarea
+                  rows={2}
+                  value={editAdminMemo}
+                  onChange={(e) => setEditAdminMemo(e.target.value)}
+                  placeholder="종무소 내부 상담 기록 및 특이사항 (신도 화면에 절대 노출되지 않음)"
+                  className="w-full bg-[#FFFDF7] border border-[#E5D399] rounded-xl p-2.5 text-[#2E2214] focus:border-[#C59B27] focus:outline-none font-serif-kr resize-none"
                 />
               </div>
 

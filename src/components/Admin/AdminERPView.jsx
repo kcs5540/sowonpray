@@ -33,6 +33,7 @@ import {
   IndeungNameplatePrintModal,
   SasiPrayerPrintModal,
 } from '../PrintModals'
+import { formatMemberDisplay, getAdminLevel } from '../../lib/memberDisplay'
 import { computeZodiacAndGanji, formatPhone11 } from '../../lib/supabase'
 
 // 🏛️ [독립형 종무행정 ERP 풀스크린 데스크톱 모드 전산센터]
@@ -206,15 +207,7 @@ export default function AdminERPView(props) {
           <div className="flex items-center gap-2 shrink-0">
             {isMasterOrTempleAdmin && (
               <span className="text-xs px-2.5 py-1 rounded-lg bg-[#2C241C] text-[#F5D061] border border-[#C59B27]/50 font-bold hidden md:inline">
-                {isTempleAdmin
-                  ? (currentUser?.code === '55570267' || currentUser?.name === '양영문'
-                      ? '🏛️ 양영문 창건주 본부'
-                      : currentUser?.code === '22662207' || currentUser?.name === '양형심'
-                      ? '🏛️ 종무소 사무장'
-                      : currentUser?.code === '58337177' || currentUser?.name === '김태관'
-                      ? '🏛️ 종무소 관리자'
-                      : `🏛️ ${currentUser?.name || '제주 소원사'}`)
-                  : '👑 김철수 총괄대표 (마스터)'}
+                {`🏛️ ${formatMemberDisplay(currentUser, { withHonorific: false }) || '제주 소원사'} (${getAdminLevel(currentUser)}등급)`}
               </span>
             )}
             <button

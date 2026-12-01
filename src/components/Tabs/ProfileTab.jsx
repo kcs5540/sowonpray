@@ -14,6 +14,13 @@ import {
 import { extractPhone8Code, formatPhone11 } from '../../lib/supabase'
 import { MERIT_RULES, getDailyMeritInfo, getTodayKey, getKoreaTime } from '../../lib/meritSystem'
 import { fetchSiteVisitStats, SOURCE_LABELS } from '../../lib/visitTracker'
+import {
+  canAccessMobileAdmin,
+  getAdminLevel,
+  formatMemberDisplay,
+  getMemberBadgeLabel,
+  getMemberDisplayTitle,
+} from '../../lib/memberDisplay'
 
 export default function ProfileTab({
   handleKakaoAuthLogin,
@@ -427,8 +434,8 @@ export default function ProfileTab({
             ) : (
               /* [B] 로그인 상태일 때: 제주 소원사 VIP 모바일 신도증 & 고품격 신행 카드 */
               <>
-                {/* 📱 관리자 전용: 모바일 관제창 바로가기 배너 */}
-                {(isMaster || isMasterOrTempleAdmin || currentUser?.role === 'master' || currentUser?.role === 'temple_admin') && setShowMobileAdmin && (
+                {/* 📱 관리자 전용 (1·2·3등급): 모바일 관제창 바로가기 배너 */}
+                {canAccessMobileAdmin(currentUser) && setShowMobileAdmin && (
                   <button
                     type="button"
                     onClick={() => setShowMobileAdmin(true)}
@@ -441,7 +448,9 @@ export default function ProfileTab({
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-serif-kr font-black text-sm text-[#F5D061]">소원사 모바일 관제창</span>
-                          <span className="text-[10px] bg-red-600 text-white font-bold px-1.5 py-0.2 rounded-full animate-pulse">관리자전용</span>
+                          <span className="text-[10px] bg-red-600 text-white font-bold px-1.5 py-0.2 rounded-full animate-pulse">
+                            관리 {getAdminLevel(currentUser)}등급
+                          </span>
                         </div>
                         <p className="text-[11px] text-[#E0D2C0]">불사·49재 상담, 방문 예약, 신도 간편 조회</p>
                       </div>
@@ -475,21 +484,7 @@ export default function ProfileTab({
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[10.5px] px-2.5 py-1 rounded-full bg-[#C59B27]/25 text-[#F5D061] border border-[#F5D061]/50 font-bold whitespace-nowrap shadow-sm">
-                        {currentUser.code === '55570267' || currentUser.name === '양영문'
-                          ? '창건주 · 신도회장'
-                          : currentUser.code === '22662207' || currentUser.name === '양형심'
-                          ? '종무소 사무장'
-                          : currentUser.code === '58337177' || currentUser.name === '김태관'
-                          ? '종무소 관리자'
-                          : currentUser.code === '42460142' || currentUser.name === '부재웅'
-                          ? '일반신도'
-                          : currentUser.role === 'temple_admin'
-                          ? '일반신도'
-                          : currentUser.role === 'master'
-                          ? '총괄위원장'
-                          : currentUser.role === 'agent'
-                          ? '포교위원장'
-                          : '일반신도'}
+                        {getMemberBadgeLabel(currentUser)}
                       </span>
                       <button
                         type="button"
@@ -503,33 +498,31 @@ export default function ProfileTab({
                     </div>
                   </div>
 
-                  {/* 2행: 신도 성함 & 법명 (어르신도 한눈에 보이는 큼직하고 기품 있는 서체) */}
+                  {/* 2행: 신도 성함 (법명, 직책) — 전 화면 통일 규격 */}
                   <div className="pt-0.5 relative z-10">
-                    <h2 className="font-serif-kr text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-baseline gap-1.5 flex-wrap">
-                      <span>{currentUser.name}</span>
-                      {currentUser.code === '55570267' || currentUser.name === '양영문' ? (
-                        <span className="text-base sm:text-lg text-[#F5D061] font-bold">(창건주) 회장님</span>
-                      ) : currentUser.code === '22662207' || currentUser.name === '양형심' ? (
-                        <>
-                          {currentUser.dharma_name && (
-                            <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
+                    {(() => {
+                      const dharma = String(currentUser.dharma_name || '').trim()
+                      const title = getMemberDisplayTitle(currentUser)
+                      const parts = []
+                      if (dharma) parts.push(dharma)
+                      if (title && title !== dharma) parts.push(title)
+                      return (
+                        <h2
+                          className="font-serif-kr text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-baseline gap-1.5 flex-wrap"
+                          title={formatMemberDisplay(currentUser, { withHonorific: true })}
+                        >
+                          <span>{currentUser.name}</span>
+                          {parts.length > 0 && (
+                            <span className="text-base sm:text-lg text-[#F5D061] font-bold">
+                              ({parts.join(', ')})
+                            </span>
                           )}
-                          <span className="text-base sm:text-lg text-[#F5D061] font-bold">사무장님</span>
-                        </>
-                      ) : currentUser.code === '58337177' || currentUser.name === '김태관' ? (
-                        <>
-                          {currentUser.dharma_name && (
-                            <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
+                          {!title && (
+                            <span className="text-sm sm:text-base text-[#D4AF37] font-semibold">불자님</span>
                           )}
-                          <span className="text-base sm:text-lg text-[#F5D061] font-bold">관리자님</span>
-                        </>
-                      ) : currentUser.dharma_name ? (
-                        <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
-                      ) : null}
-                      {!(currentUser.code === '55570267' || currentUser.name === '양영문' || currentUser.code === '22662207' || currentUser.name === '양형심' || currentUser.code === '58337177' || currentUser.name === '김태관') && (
-                        <span className="text-sm sm:text-base text-[#D4AF37] font-semibold">불자님</span>
-                      )}
-                    </h2>
+                        </h2>
+                      )
+                    })()}
                     <div className="flex items-center gap-2 text-xs text-[#BFB6AA] mt-1.5">
                       <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-mono text-[11px] text-[#F5D061]">
                         신도번호 {currentUser.code}

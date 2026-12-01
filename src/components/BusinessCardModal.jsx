@@ -14,20 +14,11 @@ import {
 } from 'lucide-react'
 import QRCode from 'qrcode'
 import html2canvas from 'html2canvas'
+import { getBusinessCardRoleText } from '../lib/memberDisplay'
 
-// 🪪 [소원사 모바일 전자명함 직함 산정 헬퍼]
+// 🪪 [소원사 모바일 전자명함 직함 산정 헬퍼 — DB display_title 기반]
 export function getMemberCardRoleTitle(m) {
-  if (!m) return '소원사 포교사'
-  if (m.code === '33065540' || m.code === '55400267') return '소원사 총괄대표 / 총괄위원장 (50% 총괄판권)'
-  if (m.code === '55570267' || m.name === '양영문') return '소원사 창건주 / 신도회장'
-  if (m.code === '22662207' || m.name === '양형심') return '소원사 종무소 사무장'
-  if (m.code === '58337177' || m.name === '김태관') return '소원사 종무소 관리자'
-  if (m.role === 'master') return '소원사 총괄대표'
-  if (m.role === 'temple_admin') return '소원사 정진 불자 / 인연 추천인'
-  if (m.role === 'committee_head') return '소원사 포교위원장'
-  if (m.role === 'committee_member') return '소원사 포교사'
-  if (m.role === 'agent') return '소원사 공덕 포교사'
-  return '소원사 정진 불자 / 인연 추천인'
+  return getBusinessCardRoleText(m)
 }
 
 export default function BusinessCardModal({

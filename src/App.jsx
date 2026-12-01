@@ -63,6 +63,14 @@ import {
 } from 'lucide-react'
 import QRCode from 'qrcode'
 import html2canvas from 'html2canvas'
+import {
+  canAccessMobileAdmin,
+  canAccessPcErp,
+  isSuperAdmin,
+  formatMemberDisplay,
+  getMemberBadgeLabel,
+  getMemberDisplayTitle,
+} from './lib/memberDisplay'
 import BusinessCardModal from './components/BusinessCardModal'
 import MobileCardTab from './components/Tabs/MobileCardTab'
 import LanternTab from './components/Tabs/LanternTab'
@@ -416,23 +424,16 @@ function OrganizationTreeView({
         (node.dharma_name && node.dharma_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
         node.code.includes(searchQuery))
 
-    // 역할별 배지 라벨 및 스타일 (대외적으로 김철수 총괄도 '포교위원장'으로 동등하게 표기)
+    // 역할/직책별 배지 라벨 및 스타일 (DB display_title 우선, 없으면 포교/일반 신분 표시)
     const getRoleBadge = (targetNode) => {
+      const customTitle = getMemberDisplayTitle(targetNode)
+      if (customTitle) {
+        return { label: customTitle, bg: 'bg-[#8A6510] text-white' }
+      }
       const role = targetNode?.role
       switch (role) {
         case 'master':
           return { label: '포교위원장', bg: 'bg-[#C59B27] text-[#120F0D]' }
-        case 'temple_admin':
-          if (targetNode?.code === '55570267' || targetNode?.name === '양영문') {
-            return { label: '창건주 · 신도회장', bg: 'bg-[#8A6510] text-white' }
-          }
-          if (targetNode?.code === '22662207' || targetNode?.name === '양형심') {
-            return { label: '종무소 사무장', bg: 'bg-[#8A6510] text-white' }
-          }
-          if (targetNode?.code === '58337177' || targetNode?.name === '김태관') {
-            return { label: '종무소 관리자', bg: 'bg-[#8A6510] text-white' }
-          }
-          return { label: '신도', bg: 'bg-[#2E2822] text-[#D8CFBF]' }
         case 'agent':
         case 'committee_head':
           return { label: '포교위원장', bg: 'bg-emerald-700 text-white' }
@@ -440,7 +441,7 @@ function OrganizationTreeView({
           return { label: '포교위원', bg: 'bg-teal-700 text-white' }
         case 'believer':
         default:
-          return { label: '신도', bg: 'bg-[#2E2822] text-[#D8CFBF]' }
+          return { label: getMemberBadgeLabel(targetNode), bg: 'bg-[#2E2822] text-[#D8CFBF]' }
       }
     }
     const roleBadge = getRoleBadge(node)
@@ -1964,57 +1965,21 @@ export default function App() {
     }
   }, [])
 
-// [소원사 공인 직책 및 계보 규격]
-// - 양영문: 최상위 신도회장 (temple_admin, parent_code: null)
-// - 포교위원장 4명: 김철수 (master), 유광수 (agent), 오다혜 (agent), 임평종 (agent)
-// - 나머지 전원: 일반신도 (believer), 4대 포교위원장 산하로 균등/랜덤 배정
-const CHAIRMEN_CODES = ['33065540', '53872248', '83855838', '35651669']
-
+// [소원사 DB 원장 존중 규격 v2]
+// - role, admin_level, display_title, parent_code 등 모든 신도 속성은 Supabase DB 값을 100% 존중합니다.
+// - 프론트엔드에서 특정 인물의 역할·직책을 임의로 덮어쓰지 않습니다.
 function normalizeMemberHierarchy(m) {
   if (!m) return m
-  // 양영문: 최상위 신도회장
-  if (m.code === '55570267' || m.name === '양영문') {
-    return { ...m, role: 'temple_admin', parent_code: null }
+  const role = m.role || 'believer'
+  // 최상위 사찰 원장 계정(parent_code가 명시적으로 null인 temple_admin)은 그대로 유지
+  if (role === 'temple_admin' && !m.parent_code) {
+    return { ...m, role, parent_code: null }
   }
-  // 양형심: 종무소 사무장 (사찰 행정 및 관제센터 관리자)
-  if (m.code === '22662207' || m.name === '양형심') {
-    return { ...m, role: 'temple_admin', parent_code: '55570267' }
+  return {
+    ...m,
+    role,
+    parent_code: m.parent_code || '33065540',
   }
-  // 김태관: 소원사 종무소 관리자 (사찰 행정 및 관제센터 관리자)
-  if (m.code === '58337177' || m.name === '김태관') {
-    return { ...m, role: 'temple_admin', parent_code: '55570267' }
-  }
-  // 부재웅: 소원사 관리자 (김철수 총괄대표 산하, 관제센터 관리자)
-  if (m.code === '42460142' || m.name === '부재웅') {
-    return { ...m, role: 'temple_admin', parent_code: '33065540' }
-  }
-  if (m.role === 'temple_admin') {
-    return { ...m, role: 'temple_admin', parent_code: null }
-  }
-  // 김철수: 전국 포교위원장 (총괄대표)
-  if (m.code === '33065540' || m.name === '김철수' || m.role === 'master') {
-    return { ...m, role: 'master', parent_code: '55570267' }
-  }
-  // 유광수: 포교위원장
-  if (m.code === '53872248' || m.name === '유광수') {
-    return { ...m, role: 'agent', parent_code: '33065540' }
-  }
-  // 오다혜: 포교위원장
-  if (m.code === '83855838' || m.name === '오다혜') {
-    return { ...m, role: 'agent', parent_code: '33065540' }
-  }
-  // 임평종: 포교위원장
-  if (m.code === '35651669' || m.name === '임평종') {
-    return { ...m, role: 'agent', parent_code: '33065540' }
-  }
-
-  // 일반신도: DB에 이미 지정된 parent_code가 있으면 절대 임의 변경하지 않고 100% 보존
-  let parentCode = m.parent_code
-  if (!parentCode) {
-    parentCode = '33065540' // 기본 상위 추천인: 김철수 총괄대표
-  }
-
-  return { ...m, role: m.role || 'believer', parent_code: parentCode }
 }
 
 // 상대 시간 또는 일자 포맷터 (예: '오늘 17:19', '어제 14:30', '2026.10.30')
@@ -2443,21 +2408,7 @@ function formatRelativeOrDate(dateStr) {
               return true
             })
           setMembers(finalMembers)
-
-          // Supabase 클라우드 DB 역할 동기화 (김철수, 양영문, 양형심, 김태관, 부재웅, 유광수, 오다혜, 임평종 제외한 전원 believer)
-          try {
-            await supabase
-              .from('members')
-              .update({ role: 'believer' })
-              .not('code', 'in', '("33065540","55570267","22662207","58337177","42460142","53872248","83855838","35651669")')
-            await supabase.from('members').update({ role: 'agent', parent_code: '33065540' }).in('code', ['53872248', '83855838', '35651669'])
-            await supabase.from('members').update({ role: 'master', parent_code: '55570267' }).eq('code', '33065540')
-            await supabase.from('members').update({ role: 'temple_admin', parent_code: null }).eq('code', '55570267')
-            await supabase.from('members').update({ role: 'temple_admin', parent_code: '55570267' }).in('code', ['22662207', '58337177'])
-            await supabase.from('members').update({ role: 'temple_admin', parent_code: '33065540' }).eq('code', '42460142')
-          } catch (syncErr) {
-            console.log('Supabase role sync note:', syncErr)
-          }
+          // 🌟 v2 아키텍처: DB 원장(role / admin_level / display_title)을 프론트엔드 로드 시 절대 강제 덮어쓰지 않습니다.
         }
         const { data: cloudPrayers } = await supabase
           .from('prayers')
@@ -4826,7 +4777,7 @@ function formatRelativeOrDate(dateStr) {
             m.parent_code === parentCode &&
             !visited.has(m.code) &&
             m.code !== rootCode &&
-            (m.role !== 'temple_admin' || m.code === '42460142')
+            m.role !== 'temple_admin'
           ) {
             visited.add(m.code)
             queue.push(m.code)
@@ -7497,19 +7448,24 @@ function formatRelativeOrDate(dateStr) {
     showToast('💾 QR코드 이미지가 저장되었습니다. 카카오톡이나 인쇄물에 활용해 보세요.')
   }
 
-  // 권한 체크 헬퍼
+  // 권한 체크 헬퍼 (v2: admin_level 1·2·3등급 기반)
+  // - 3등급: 모바일 관제 센터만 접근 (canMobileAdmin)
+  // - 2등급: 모바일 관제 센터 + PC 종무소 ERP 전산 (canPcErp)
+  // - 1등급: 전체 권한 + 타인 관리자 등급 부여/해제 (isSuperAdmin)
+  const canMobileAdmin = canAccessMobileAdmin(currentUser)
+  const canPcErp = canAccessPcErp(currentUser)
   const isAgentOrAbove =
+    canPcErp ||
     currentUser?.role === 'agent' ||
     currentUser?.role === 'committee_head' ||
     currentUser?.role === 'committee_member' ||
     currentUser?.role === 'temple_admin' ||
     currentUser?.role === 'master'
 
-  // 김철수 총괄대표(master) 및 양영문 창건주·신도회장 사찰 최고대표(temple_admin) 총괄전산 및 관제 권한
-  const isMaster = currentUser?.role === 'master'
-  const isTempleAdmin = currentUser?.role === 'temple_admin'
-  const isMasterOrTempleAdmin = isMaster || isTempleAdmin
-  const isAdmin = isMasterOrTempleAdmin
+  const isMaster = isSuperAdmin(currentUser) || currentUser?.role === 'master'
+  const isTempleAdmin = canPcErp && !isMaster
+  const isMasterOrTempleAdmin = canPcErp
+  const isAdmin = canPcErp
 
   // =========================================================================
   // 📜 [전국 사찰 B2B 모바일법당 제안서 전용 뷰 분기]
@@ -7671,8 +7627,8 @@ function formatRelativeOrDate(dateStr) {
 
   return (
     <div className={`min-h-screen bg-[#12100E] flex justify-center selection:bg-[#C59B27] selection:text-white w-full max-w-full overflow-x-clip ${activeTab === 'admin' ? 'p-0 sm:p-4' : ''}`}>
-      {/* 📱 스마트폰 전용 모바일 종무 관제창 (상담, 방문예약, 신도조회 1초 처리) */}
-      {showMobileAdmin && (
+      {/* 📱 스마트폰 전용 모바일 종무 관제창 (1·2·3등급 전용) */}
+      {showMobileAdmin && canMobileAdmin && (
         <Suspense fallback={<AdminLoadingFallback />}>
         <MobileAdminView
           currentUser={currentUser}
@@ -7759,20 +7715,8 @@ function formatRelativeOrDate(dateStr) {
                   <UserCheck className="w-3.5 h-3.5 text-[#F5D061] shrink-0" />
                   <span className="truncate text-[11.5px]">
                     <strong className="text-[#F5D061]">
-                      {currentUser.name}
-                      {currentUser.dharma_name ? ` (${currentUser.dharma_name})` : ''}
-                    </strong>
-                    {currentUser.code === '55570267' || currentUser.name === '양영문'
-                      ? ' 신도회장님'
-                      : currentUser.code === '22662207' || currentUser.name === '양형심'
-                      ? ' 사무장님'
-                      : currentUser.code === '58337177' || currentUser.name === '김태관'
-                      ? ' 관리자님'
-                      : currentUser.role === 'master'
-                      ? ' 총괄위원장님'
-                      : currentUser.role === 'agent'
-                      ? ' 포교위원장님'
-                      : ' 불자님'}{' '}
+                      {formatMemberDisplay(currentUser, { withHonorific: true })}
+                    </strong>{' '}
                     접속중
                   </span>
                 </div>
