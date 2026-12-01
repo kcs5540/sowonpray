@@ -754,7 +754,20 @@ export default function LanternTab({
               </div>
 
               <button
-                type="submit"
+                type={isLanternLit ? 'button' : 'submit'}
+                onClick={
+                  isLanternLit
+                    ? () => {
+                        playMoktakSound()
+                        const topEl = document.getElementById('lantern-top-view')
+                        if (topEl) {
+                          topEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        } else {
+                          window.scrollTo({ top: 0, behavior: 'smooth' })
+                        }
+                      }
+                    : undefined
+                }
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#C59B27] to-[#AA8010] text-[#1B1815] font-bold text-xs sm:text-sm shadow-md hover:brightness-105 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <Flame className="w-4 h-4 fill-current shrink-0" />
