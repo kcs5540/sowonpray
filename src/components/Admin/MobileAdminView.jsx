@@ -31,6 +31,9 @@ import {
   isSuperAdmin,
   formatMemberDisplay,
   getMemberDisplayTitle,
+  maskNameForPrivacy,
+  maskPhoneForPrivacy,
+  maskCodeForPrivacy,
 } from '../../lib/memberDisplay'
 
 export default function MobileAdminView({
@@ -795,8 +798,15 @@ export default function MobileAdminView({
     showToast(`방문 예약이 [${statusLabels[newStatus] || newStatus}] 상태로 DB에 저장되었습니다.`)
   }
 
-  // 신도 상세 정보 모달 열기
+  // 3등급 현장 관제 개인정보 보호 모드 (신도장부 이름·전화번호 중간 마스킹 및 수정·번호복사 제한)
+  const isLevel3PrivacyMode = getAdminLevel(currentUser) === 3
+
+  // 신도 상세 정보 모달 열기 (1·2등급 전용)
   const handleOpenEditModal = (m) => {
+    if (isLevel3PrivacyMode) {
+      showToast('신도 상세 정보 수정은 1·2등급 관리자 전용 기능입니다.')
+      return
+    }
     setEditingMember(m)
     setEditName(m.name || '')
     setEditDharmaName(m.dharma_name || '')
@@ -2009,6 +2019,11 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
         {/* ============================================================== */}
         {activeTab === 'members' && (
           <div className="space-y-3">
+            {isLevel3PrivacyMode && (
+              <div className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-900 font-bold">
+                🔒 3등급 개인정보 보호 모드 — 성함·연락처 중간 마스킹 적용 (수정·번호복사는 1·2등급 전용)
+              </div>
+            )}
             {/* 상단 검색창 및 신규등록 버튼 */}
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
@@ -2087,19 +2102,26 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
               {sortedAndSearchedMembers.map((m) => {
                 const phone = m.phone || ''
                 const cleanPhone = phone.replace(/[^0-9]/g, '')
+                const displayMember = isLevel3PrivacyMode
+                  ? { ...m, name: maskNameForPrivacy(m.name) }
+                  : m
+                const displayPhone = isLevel3PrivacyMode ? maskPhoneForPrivacy(phone) : phone
+                const displayCode = isLevel3PrivacyMode ? maskCodeForPrivacy(m.code) : m.code
                 return (
                   <div
                     key={m.code || m.id}
                     className="p-3.5 rounded-xl bg-white border border-[#E8DEC8] flex items-center justify-between gap-2 shadow-xs"
                   >
                     <div
-                      onClick={() => handleOpenEditModal(m)}
-                      className="min-w-0 flex-1 cursor-pointer active:opacity-75 transition"
-                      title="신도 상세 정보 확인 및 수정"
+                      onClick={() => {
+                        if (!isLevel3PrivacyMode) handleOpenEditModal(m)
+                      }}
+                      className={`min-w-0 flex-1 ${isLevel3PrivacyMode ? 'cursor-default' : 'cursor-pointer active:opacity-75 transition'}`}
+                      title={isLevel3PrivacyMode ? '3등급 개인정보 보호 열람 전용' : '신도 상세 정보 확인 및 수정'}
                     >
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-bold text-[#2E2214] hover:text-[#C59B27] transition">
-                          {formatMemberDisplay(m, { withHonorific: false })}
+                        <span className={`text-sm font-bold text-[#2E2214] ${isLevel3PrivacyMode ? '' : 'hover:text-[#C59B27] transition'}`}>
+                          {formatMemberDisplay(displayMember, { withHonorific: false })}
                         </span>
                         {getAdminLevel(m) > 0 && (
                           <span className="text-[10px] font-extrabold text-[#1C140A] bg-[#F5D061] px-1.5 py-0.2 rounded border border-[#C59B27]">
@@ -2116,14 +2138,16 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                             🔕
                           </span>
                         )}
-                        <span className="text-[10.5px] text-[#8C7D6B] font-mono">#{m.code}</span>
-                        <span className="text-[9.5px] text-[#9A7618] font-bold bg-[#FAF5EB] px-1.5 py-0.2 rounded border border-[#E8DEC8] flex items-center gap-0.5 shadow-2xs">
-                          <Edit3 className="w-2.5 h-2.5" />
-                          수정
-                        </span>
+                        <span className="text-[10.5px] text-[#8C7D6B] font-mono">#{displayCode}</span>
+                        {!isLevel3PrivacyMode && (
+                          <span className="text-[9.5px] text-[#9A7618] font-bold bg-[#FAF5EB] px-1.5 py-0.2 rounded border border-[#E8DEC8] flex items-center gap-0.5 shadow-2xs">
+                            <Edit3 className="w-2.5 h-2.5" />
+                            수정
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[11px] text-[#7A6B58] flex-wrap">
-                        <span className="font-medium text-[#40362C]">{phone}</span>
+                        <span className="font-medium text-[#40362C]">{displayPhone}</span>
                         {Number(m.believers_count) > 0 && (
                           <span className="text-sky-800 bg-sky-50 px-1.5 py-0.2 rounded border border-sky-200 font-bold text-[10px]">
                             인연신도 {m.believers_count}명
@@ -2138,7 +2162,8 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                       {renderMemberActivityOrMemo(m.family_memo)}
                     </div>
 
-                    {/* 원터치 3대 액션: 통화 / 문자 / 번호복사 */}
+                    {/* 원터치 3대 액션: 통화 / 문자 / 번호복사 (1·2등급 전용 — 3등급 개인정보 보호) */}
+                    {!isLevel3PrivacyMode && (
                     <div className="flex items-center gap-1 shrink-0">
                       {cleanPhone && (
                         <a
@@ -2174,6 +2199,7 @@ ${m.name} 불자님, 안녕하십니까.`
                         )}
                       </button>
                     </div>
+                    )}
                   </div>
                 )
               })}

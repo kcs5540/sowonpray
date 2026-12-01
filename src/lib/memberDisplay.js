@@ -97,3 +97,33 @@ export function getBusinessCardRoleText(member) {
   if (member.role === 'committee_member') return '소원사 포교사'
   return '소원사 정진 불자 / 인연 추천인'
 }
+
+/** 3등급 개인정보 보호용 성함 중간 마스킹 (권대건 -> 권*건, 수인 -> 수*) */
+export function maskNameForPrivacy(name) {
+  const chars = Array.from(String(name || '').trim())
+  if (chars.length <= 1) return chars.join('')
+  if (chars.length === 2) return `${chars[0]}*`
+  return `${chars[0]}${'*'.repeat(chars.length - 2)}${chars[chars.length - 1]}`
+}
+
+/** 3등급 개인정보 보호용 전화번호 중간 마스킹 (010-8888-5614 -> 010-****-5614) */
+export function maskPhoneForPrivacy(phone) {
+  const digits = String(phone || '').replace(/[^0-9]/g, '')
+  if (digits.length === 11) {
+    return `${digits.slice(0, 3)}-****-${digits.slice(7)}`
+  }
+  if (digits.length === 10) {
+    return `${digits.slice(0, 3)}-***-${digits.slice(6)}`
+  }
+  if (digits.length >= 4) {
+    return `***-${digits.slice(-4)}`
+  }
+  return String(phone || '')
+}
+
+/** 3등급 개인정보 보호용 신도코드 마스킹 (88885614 -> ****5614) */
+export function maskCodeForPrivacy(code) {
+  const s = String(code || '').trim()
+  if (s.length <= 4) return s
+  return `${'*'.repeat(s.length - 4)}${s.slice(-4)}`
+}
