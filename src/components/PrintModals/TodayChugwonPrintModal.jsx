@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Printer, X, FileText } from 'lucide-react'
+import { computeZodiacAndGanji } from '../../lib/supabase'
 
 // 요일 한글 변환
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -44,11 +45,46 @@ function formatShortReceiptDate(dateStr) {
   return `${m}/${day} ${h}:${min}`
 }
 
+// 불자 사주 간지·생년월일·건명/곤명 추출 헬퍼 (있는 경우에만 표시)
+function getBelieverSajuText(prayer, members = []) {
+  if (!prayer) return ''
+  const pPhone = String(prayer.believer_phone || '').replace(/[^0-9]/g, '')
+  const pCode = String(prayer.member_code || prayer.believer_code || '').trim()
+
+  const matchedMember = (members || []).find((m) => {
+    if (!m) return false
+    if (pCode && m.code === pCode) return true
+    if (pPhone.length >= 8) {
+      const mPhone = String(m.phone || '').replace(/[^0-9]/g, '')
+      if (mPhone && (mPhone === pPhone || mPhone.slice(-8) === pPhone.slice(-8))) return true
+    }
+    return false
+  })
+
+  const rawBirth = String(prayer.birth_date || matchedMember?.birth_date || '').trim()
+  const lunarSolar = String(prayer.lunar_solar || matchedMember?.lunar_solar || '').trim()
+  const gender = String(matchedMember?.gender || '').trim()
+
+  if (!rawBirth) return ''
+
+  const { ganji, animal } = computeZodiacAndGanji(rawBirth)
+  const parts = []
+  if (ganji) parts.push(`${ganji}생${animal ? `(${animal}띠)` : ''}`)
+  if (rawBirth) {
+    const cal = lunarSolar ? `${lunarSolar} ` : ''
+    parts.push(`${cal}${rawBirth}`)
+  }
+  if (gender) parts.push(gender)
+
+  return parts.join(' · ')
+}
+
 // 📿 [대웅전 사시예불 오늘 축원 명부 — 표지 + 명부 A4 공식 출력 모달]
 export default function TodayChugwonPrintModal({
   isOpen = false,
   onClose,
   todayLanterns = [],
+  members = [],
 }) {
   const [includeCover, setIncludeCover] = useState(true)
   const [textScale, setTextScale] = useState('normal') // 'normal' | 'large' | 'xlarge'
@@ -363,7 +399,9 @@ export default function TodayChugwonPrintModal({
                   </tr>
                 </thead>
                 <tbody>
-                  {todayLanterns.map((p, idx) => (
+                  {todayLanterns.map((p, idx) => {
+                    const sajuText = getBelieverSajuText(p, members)
+                    return (
                     <tr
                       key={p.id || p.db_id || idx}
                       className={`border-b border-[#D5CCBC] align-top ${
@@ -377,6 +415,11 @@ export default function TodayChugwonPrintModal({
                         <div className={`font-black text-[#111111] leading-snug break-keep ${rosterSize.name}`}>
                           {p.believer_name || '불자'}
                         </div>
+                        {sajuText && (
+                          <div className={`text-[#6E4F0A] font-bold mt-0.5 leading-snug break-keep ${rosterSize.badge}`}>
+                            {sajuText}
+                          </div>
+                        )}
                         {p.created_at && (
                           <div className={`text-[#7A6F60] font-mono mt-0.5 ${rosterSize.date}`}>
                             접수 {formatShortReceiptDate(p.created_at)}
@@ -395,7 +438,8 @@ export default function TodayChugwonPrintModal({
                         <div className={`${rosterSize.box} border-[1.5px] border-[#5C5244] rounded-xs mx-auto`} />
                       </td>
                     </tr>
-                  ))}
+                    )
+                  })}
                 </tbody>
               </table>
             )}

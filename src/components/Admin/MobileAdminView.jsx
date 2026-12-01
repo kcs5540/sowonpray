@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
-import { supabase } from '../../lib/supabase'
+import { supabase, computeZodiacAndGanji } from '../../lib/supabase'
 import {
   ADMIN_LEVEL_LABELS,
   getAdminLevel,
@@ -69,7 +69,27 @@ export default function MobileAdminView({
       ...todayLanterns.map((p, idx) => {
         const cat = p.wish_category || '소원성취'
         const wish = (p.wish_text || '가정평안 및 소원성취 발원').trim()
-        return `${idx + 1}. ${p.believer_name || '불자'} [${cat}]\n   “${wish}”`
+        const pPhone = String(p.believer_phone || '').replace(/[^0-9]/g, '')
+        const matched = (members || []).find((m) => {
+          if (!m) return false
+          if (p.member_code && m.code === p.member_code) return true
+          const mPhone = String(m.phone || '').replace(/[^0-9]/g, '')
+          return pPhone.length >= 8 && mPhone && mPhone.slice(-8) === pPhone.slice(-8)
+        })
+        const rawBirth = String(p.birth_date || matched?.birth_date || '').trim()
+        let sajuSuffix = ''
+        if (rawBirth) {
+          const { ganji, animal } = computeZodiacAndGanji(rawBirth)
+          const cal = String(p.lunar_solar || matched?.lunar_solar || '').trim()
+          const gender = String(matched?.gender || '').trim()
+          const sp = [
+            ganji ? `${ganji}생${animal ? `(${animal}띠)` : ''}` : '',
+            `${cal ? `${cal} ` : ''}${rawBirth}`,
+            gender,
+          ].filter(Boolean)
+          if (sp.length > 0) sajuSuffix = `\n   (${sp.join(' · ')})`
+        }
+        return `${idx + 1}. ${p.believer_name || '불자'} [${cat}]${sajuSuffix}\n   “${wish}”`
       }),
       ``,
       `🙏 대웅전 법당 주지스님께 삼가 올림`,
@@ -2625,6 +2645,7 @@ ${m.name} 불자님, 안녕하십니까.`
         isOpen={isChugwonPrintOpen}
         onClose={() => setIsChugwonPrintOpen(false)}
         todayLanterns={todayLanterns}
+        members={members}
       />
     </div>
   )
