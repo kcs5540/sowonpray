@@ -2159,6 +2159,63 @@ function formatRelativeOrDate(dateStr) {
     return members.find((m) => m.code === currentUserCode) || null
   }, [members, currentUserCode])
 
+  // 📊 [장기 활성 신도(MAU) & 최초 유입 경로(utm_source) 자동 DB 기록]
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const existingUtm = localStorage.getItem('sowonpray_utm_source_v1')
+      if (!existingUtm) {
+        const params = new URLSearchParams(window.location.search)
+        const utmParam = (params.get('utm_source') || '').trim().toLowerCase()
+        const refParam = params.get('ref')
+        const refUrl = (document.referrer || '').toLowerCase()
+        let detected = utmParam
+        if (!detected) {
+          if (refUrl.includes('youtube.com') || refUrl.includes('youtu.be')) detected = 'youtube_shorts'
+          else if (refUrl.includes('blog.naver.com') || refUrl.includes('m.blog.naver.com')) detected = 'naver_blog'
+          else if (refUrl.includes('naver.com')) detected = 'naver_search'
+          else if (refUrl.includes('instagram.com')) detected = 'insta_reels'
+          else if (refUrl.includes('threads.net')) detected = 'threads'
+          else if (refUrl.includes('kakao') || /KAKAOTALK/i.test(navigator.userAgent || '')) detected = 'kakao'
+          else if (refParam) detected = 'referral_link'
+          else detected = 'direct'
+        }
+        localStorage.setItem('sowonpray_utm_source_v1', detected)
+      }
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (!supabase || !currentUser?.code) return
+    const throttleKey = `sowonpray_last_active_${currentUser.code}`
+    const lastPing = Number(sessionStorage.getItem(throttleKey) || 0)
+    const nowMs = Date.now()
+    // 10분당 최대 1회만 갱신 (DB 부하 방지 + 정확한 실시간 활성 신도 기록)
+    if (nowMs - lastPing < 10 * 60 * 1000) return
+
+    sessionStorage.setItem(throttleKey, String(nowMs))
+    const nowIso = new Date(nowMs).toISOString()
+    const payload = { last_active_at: nowIso }
+
+    if (!currentUser.utm_source) {
+      try {
+        const savedUtm = localStorage.getItem('sowonpray_utm_source_v1')
+        if (savedUtm) payload.utm_source = savedUtm
+      } catch {}
+    }
+
+    supabase
+      .from('members')
+      .update(payload)
+      .eq('code', currentUser.code)
+      .then(() => {
+        setMembers((prev) =>
+          (prev || []).map((m) => (m.code === currentUser.code ? { ...m, ...payload } : m))
+        )
+      })
+      .catch(() => {})
+  }, [currentUser?.code, currentUser?.utm_source])
+
   // 관리자/위원장 목록 필터링 (양영문 신도회장, 김철수·유광수·오다혜·임평종 포교위원장)
   const agents = useMemo(() => {
     return members.filter(
