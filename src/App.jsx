@@ -2166,7 +2166,7 @@ function formatRelativeOrDate(dateStr) {
       const existingUtm = localStorage.getItem('sowonpray_utm_source_v1')
       if (!existingUtm) {
         const params = new URLSearchParams(window.location.search)
-        const utmParam = (params.get('utm_source') || '').trim().toLowerCase()
+        const utmParam = (params.get('utm_source') || params.get('src') || '').trim().toLowerCase()
         const refParam = params.get('ref')
         const refUrl = (document.referrer || '').toLowerCase()
         let detected = utmParam
