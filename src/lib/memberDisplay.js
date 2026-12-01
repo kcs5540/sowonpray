@@ -57,11 +57,11 @@ export function getMemberDisplayTitle(member) {
 }
 
 /**
- * 표준 화면 이름 포맷: 이름 (법명, 직책)
- * - 법명 O, 직책 O -> "김철수 (보현행, 총괄대표)"
- * - 법명 O, 직책 X -> "송천수 (혜인)" (+ withHonorific 시 " 불자님")
- * - 법명 X, 직책 O -> "김태관 (종무소 관리자)"
- * - 법명 X, 직책 X -> "부재웅" (+ withHonorific 시 " 불자님")
+ * 표준 화면 이름 포맷: 이름(법명) 직책
+ * - 법명 O, 직책 O -> "김철수(보현행) 총괄대표"
+ * - 법명 O, 직책 X -> "송천수(혜인) 불자님" (withHonorific: false 시 "송천수(혜인)")
+ * - 법명 X, 직책 O -> "양영문 회장" / "부재웅 종무소 관리자"
+ * - 법명 X, 직책 X -> "홍길동 불자님" (withHonorific: false 시 "홍길동")
  */
 export function formatMemberDisplay(member, { withHonorific = true } = {}) {
   if (!member) return ''
@@ -69,14 +69,11 @@ export function formatMemberDisplay(member, { withHonorific = true } = {}) {
   const dharma = String(member.dharma_name || '').trim()
   const title = getMemberDisplayTitle(member)
 
-  const parts = []
-  if (dharma) parts.push(dharma)
-  if (title && title !== dharma) parts.push(title)
-
-  const paren = parts.length > 0 ? ` (${parts.join(', ')})` : ''
-  if (!withHonorific) return `${name}${paren}`
-  // 직책이 없는 일반 신도는 뒤에 '불자님' 자연스럽게 부착
-  return title ? `${name}${paren}` : `${name}${paren} 불자님`
+  const base = dharma ? `${name}(${dharma})` : name
+  if (title && title !== dharma) {
+    return `${base} ${title}`
+  }
+  return withHonorific ? `${base} 불자님` : base
 }
 
 /** 신도증/계보도 상단 배지 라벨 (직책이 있으면 직책 우선, 없으면 포교/일반 신분) */

@@ -498,26 +498,26 @@ export default function ProfileTab({
                     </div>
                   </div>
 
-                  {/* 2행: 신도 성함 (법명, 직책) — 전 화면 통일 규격 */}
+                  {/* 2행: 신도 성함(법명) 직책 — 전 화면 통일 규격 */}
                   <div className="pt-0.5 relative z-10">
                     {(() => {
                       const dharma = String(currentUser.dharma_name || '').trim()
                       const title = getMemberDisplayTitle(currentUser)
-                      const parts = []
-                      if (dharma) parts.push(dharma)
-                      if (title && title !== dharma) parts.push(title)
+                      const showTitle = title && title !== dharma
                       return (
                         <h2
                           className="font-serif-kr text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-baseline gap-1.5 flex-wrap"
                           title={formatMemberDisplay(currentUser, { withHonorific: true })}
                         >
-                          <span>{currentUser.name}</span>
-                          {parts.length > 0 && (
-                            <span className="text-base sm:text-lg text-[#F5D061] font-bold">
-                              ({parts.join(', ')})
-                            </span>
-                          )}
-                          {!title && (
+                          <span>
+                            {currentUser.name}
+                            {dharma && (
+                              <span className="text-lg sm:text-xl text-[#F5D061] font-bold">({dharma})</span>
+                            )}
+                          </span>
+                          {showTitle ? (
+                            <span className="text-base sm:text-lg text-[#F5D061] font-bold">{title}</span>
+                          ) : (
                             <span className="text-sm sm:text-base text-[#D4AF37] font-semibold">불자님</span>
                           )}
                         </h2>
