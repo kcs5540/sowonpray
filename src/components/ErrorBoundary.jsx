@@ -12,6 +12,18 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('소원사 시스템 안전망(ErrorBoundary) 오류 포착:', error, errorInfo)
+    const msg = String(error?.message || error || '')
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk')
+    if (isChunkError && typeof window !== 'undefined') {
+      const lastReload = Number(sessionStorage.getItem('sowonpray_chunk_reload_at') || 0)
+      if (Date.now() - lastReload > 15000) {
+        sessionStorage.setItem('sowonpray_chunk_reload_at', String(Date.now()))
+        window.location.reload()
+      }
+    }
   }
 
   handleReload = (e) => {
@@ -89,7 +101,7 @@ export default class ErrorBoundary extends React.Component {
             </div>
 
             <p className="text-[10.5px] text-[#8C8071]">
-              문의: 제주 소원사 종무소 (010-4912-1083 / 064-799-1083)
+              문의: 제주 소원사 종무소 (064-805-2007 / 010-4912-1083)
             </p>
           </div>
         </div>

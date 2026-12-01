@@ -4,6 +4,18 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import './index.css'
 
+// 새 배포 직후 구버전 탭에서 동적 청크 로드 실패 시 오류창 대신 자동 최신화
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault()
+    const lastReload = Number(sessionStorage.getItem('sowonpray_chunk_reload_at') || 0)
+    if (Date.now() - lastReload > 15000) {
+      sessionStorage.setItem('sowonpray_chunk_reload_at', String(Date.now()))
+      window.location.reload()
+    }
+  })
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>

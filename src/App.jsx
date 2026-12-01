@@ -88,10 +88,29 @@ import {
   notifyPrayerCancellation,
   notifyVisitReservation,
 } from './lib/smsNotifier'
-// 관리자 전용 화면은 필요할 때만 불러옵니다 (일반 신도 앱 첫 로딩 경량화)
-const AdminERPView = lazy(() => import('./components/Admin/AdminERPView'))
-const MobileAdminView = lazy(() => import('./components/Admin/MobileAdminView'))
-const ProposalView = lazy(() => import('./components/Proposal/ProposalView'))
+// 관리자 전용 화면은 필요할 때만 불러옵니다 (배포 직후 구버전 캐시로 청크 로드 실패 시 1회 자동 새로고침 복구)
+const lazyWithRetry = (importFn) =>
+  lazy(() =>
+    importFn().catch((err) => {
+      const msg = String(err?.message || err || '')
+      const isChunkError =
+        msg.includes('Failed to fetch dynamically imported module') ||
+        msg.includes('Importing a module script failed') ||
+        msg.includes('Loading chunk')
+      if (isChunkError && typeof window !== 'undefined') {
+        const lastReload = Number(sessionStorage.getItem('sowonpray_chunk_reload_at') || 0)
+        if (Date.now() - lastReload > 15000) {
+          sessionStorage.setItem('sowonpray_chunk_reload_at', String(Date.now()))
+          window.location.reload()
+          return new Promise(() => {})
+        }
+      }
+      throw err
+    })
+  )
+const AdminERPView = lazyWithRetry(() => import('./components/Admin/AdminERPView'))
+const MobileAdminView = lazyWithRetry(() => import('./components/Admin/MobileAdminView'))
+const ProposalView = lazyWithRetry(() => import('./components/Proposal/ProposalView'))
 const AdminLoadingFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-[#12100E] text-[#F5D061] text-sm font-semibold">
     관리 화면을 불러오는 중입니다...
