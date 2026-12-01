@@ -48,7 +48,7 @@ export function detectTrafficSource() {
       if (rawParam.includes('band')) return 'naver_band'
       if (rawParam.includes('naver')) return 'naver_search'
       if (rawParam.includes('thread')) return 'threads'
-      if (rawParam.includes('insta')) return 'instagram'
+      if (rawParam.includes('insta') || rawParam === 'ig') return 'instagram'
       if (rawParam.includes('youtu') || rawParam === 'yt') return 'youtube'
       if (rawParam.includes('kakao')) return 'kakao'
       if (rawParam === 'sms' || rawParam.includes('msg') || rawParam.includes('text')) return 'sms'
@@ -131,11 +131,24 @@ export async function fetchSiteVisitStats() {
       p_temple_id: templeId,
     })
     if (error || !data) return null
+    const rawSources = Array.isArray(data.top_sources) ? data.top_sources : []
+    // 기존 DB에 'ig' / 'insta' 등으로 나뉘어 기록된 인스타 유입을 'instagram'으로 통합 합산
+    const mergedMap = new Map()
+    rawSources.forEach((item) => {
+      const rawKey = String(item?.source || 'other').trim().toLowerCase()
+      const normalizedKey = rawKey === 'ig' || rawKey.includes('insta') ? 'instagram' : rawKey
+      const cnt = Number(item?.count) || 0
+      mergedMap.set(normalizedKey, (mergedMap.get(normalizedKey) || 0) + cnt)
+    })
+    const mergedTopSources = Array.from(mergedMap.entries())
+      .map(([source, count]) => ({ source, count }))
+      .sort((a, b) => b.count - a.count)
+
     return {
       todayCount: Number(data.today_count) || 0,
       weekCount: Number(data.week_count) || 0,
       totalCount: Number(data.total_count) || 0,
-      topSources: Array.isArray(data.top_sources) ? data.top_sources : [],
+      topSources: mergedTopSources,
     }
   } catch {
     return null
