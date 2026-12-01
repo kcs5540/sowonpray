@@ -211,7 +211,9 @@ export default function AdminERPView(props) {
                       ? '🏛️ 양영문 창건주 본부'
                       : currentUser?.code === '22662207' || currentUser?.name === '양형심'
                       ? '🏛️ 종무소 사무장'
-                      : `🏛️ ${currentUser?.name || '소원사'} 관리자`)
+                      : currentUser?.code === '58337177' || currentUser?.name === '김태관'
+                      ? '🏛️ 종무소 관리자'
+                      : `🏛️ ${currentUser?.name || '제주 소원사'}`)
                   : '👑 김철수 총괄대표 (마스터)'}
               </span>
             )}

@@ -479,8 +479,12 @@ export default function ProfileTab({
                           ? '창건주 · 신도회장'
                           : currentUser.code === '22662207' || currentUser.name === '양형심'
                           ? '종무소 사무장'
-                          : currentUser.role === 'temple_admin'
+                          : currentUser.code === '58337177' || currentUser.name === '김태관'
                           ? '종무소 관리자'
+                          : currentUser.code === '42460142' || currentUser.name === '부재웅'
+                          ? '일반신도'
+                          : currentUser.role === 'temple_admin'
+                          ? '일반신도'
                           : currentUser.role === 'master'
                           ? '총괄위원장'
                           : currentUser.role === 'agent'
@@ -512,7 +516,7 @@ export default function ProfileTab({
                           )}
                           <span className="text-base sm:text-lg text-[#F5D061] font-bold">사무장님</span>
                         </>
-                      ) : currentUser.role === 'temple_admin' ? (
+                      ) : currentUser.code === '58337177' || currentUser.name === '김태관' ? (
                         <>
                           {currentUser.dharma_name && (
                             <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
@@ -522,7 +526,7 @@ export default function ProfileTab({
                       ) : currentUser.dharma_name ? (
                         <span className="text-base sm:text-lg text-[#F5D061] font-bold">({currentUser.dharma_name})</span>
                       ) : null}
-                      {!(currentUser.code === '22662207' || currentUser.name === '양형심' || currentUser.role === 'temple_admin') && (
+                      {!(currentUser.code === '55570267' || currentUser.name === '양영문' || currentUser.code === '22662207' || currentUser.name === '양형심' || currentUser.code === '58337177' || currentUser.name === '김태관') && (
                         <span className="text-sm sm:text-base text-[#D4AF37] font-semibold">불자님</span>
                       )}
                     </h2>

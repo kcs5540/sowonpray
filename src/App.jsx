@@ -429,7 +429,10 @@ function OrganizationTreeView({
           if (targetNode?.code === '22662207' || targetNode?.name === '양형심') {
             return { label: '종무소 사무장', bg: 'bg-[#8A6510] text-white' }
           }
-          return { label: '관리자', bg: 'bg-[#8A6510] text-white' }
+          if (targetNode?.code === '58337177' || targetNode?.name === '김태관') {
+            return { label: '종무소 관리자', bg: 'bg-[#8A6510] text-white' }
+          }
+          return { label: '신도', bg: 'bg-[#2E2822] text-[#D8CFBF]' }
         case 'agent':
         case 'committee_head':
           return { label: '포교위원장', bg: 'bg-emerald-700 text-white' }
@@ -7763,7 +7766,7 @@ function formatRelativeOrDate(dateStr) {
                       ? ' 신도회장님'
                       : currentUser.code === '22662207' || currentUser.name === '양형심'
                       ? ' 사무장님'
-                      : currentUser.role === 'temple_admin'
+                      : currentUser.code === '58337177' || currentUser.name === '김태관'
                       ? ' 관리자님'
                       : currentUser.role === 'master'
                       ? ' 총괄위원장님'
