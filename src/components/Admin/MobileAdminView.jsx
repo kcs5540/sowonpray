@@ -1801,32 +1801,30 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                     key={p.id || p.db_id}
                     className="rounded-2xl p-3.5 bg-white border border-[#E8DEC8] space-y-2 shadow-xs"
                   >
-                    {/* 상단: 1줄(좌: 성함 / 우: 기원 분야), 2줄(좌: 사주 간지 / 우: 접수 날짜) */}
+                    {/* 상단: 1줄(좌: 성함 / 우: 접수 날짜), 2줄(좌: 사주 간지 / 우: 기원 분야) */}
                     <div className="border-b border-[#F5EFE6] pb-1.5 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[15px] sm:text-base font-black text-[#2E2214] truncate">
                           🕯️ {p.believer_name}
                         </span>
-                        <span className="text-[11.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] shrink-0">
-                          {p.wish_category || '가족건강'}
-                        </span>
+                        {p.created_at && (
+                          <span className="text-[11px] text-[#8C7D6B] font-mono shrink-0 px-1.5 py-0.2 rounded bg-[#F7F4EE] border border-[#EAE3D2]">
+                            {formatLanternDate(p.created_at)}
+                          </span>
+                        )}
                       </div>
-                      {(sajuBadgeText || p.created_at) && (
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            {sajuBadgeText && (
-                              <span className="inline-block text-[11px] text-[#7A5608] font-bold px-1.5 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399]">
-                                {sajuBadgeText}
-                              </span>
-                            )}
-                          </div>
-                          {p.created_at && (
-                            <span className="text-[11px] text-[#8C7D6B] font-mono shrink-0 ml-auto px-1.5 py-0.2 rounded bg-[#F7F4EE] border border-[#EAE3D2]">
-                              {formatLanternDate(p.created_at)}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          {sajuBadgeText && (
+                            <span className="inline-block text-[11px] text-[#7A5608] font-bold px-1.5 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399]">
+                              {sajuBadgeText}
                             </span>
                           )}
                         </div>
-                      )}
+                        <span className="text-[11.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] shrink-0 ml-auto">
+                          {p.wish_category || '가족건강'}
+                        </span>
+                      </div>
                     </div>
 
                     {/* 발원문 내용 */}
