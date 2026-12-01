@@ -4549,16 +4549,16 @@ function formatRelativeOrDate(dateStr) {
       members.forEach((m) => {
         // activeAgent의 하위로 등록된 인연 회원만 수집 (상위 추천인 및 양영문 회장님 절대 미포함)
         if (m.parent_code === parentCode && !downlineCodes.has(m.code) && m.code !== rootCode && m.role !== 'temple_admin') {
-          // 타 포교위원장(agent/master/CHAIRMEN_CODES)의 산하 신도는 해당 위원장의 고유 실적이므로 제외
+          // 타 포교위원장(agent/master/committee_head)의 산하 신도는 해당 위원장의 고유 실적이므로 제외
           if (parentCode !== rootCode) {
             const parentMember = members.find((p) => p.code === parentCode)
-            if (parentMember && (parentMember.role === 'agent' || parentMember.role === 'master' || CHAIRMEN_CODES.includes(parentMember.code))) {
+            if (parentMember && (parentMember.role === 'agent' || parentMember.role === 'master' || parentMember.role === 'committee_head')) {
               return
             }
           }
           downlineCodes.add(m.code)
-          // 직속 위원(agent/master/CHAIRMEN_CODES)의 하위 회원은 해당 위원장의 고유 실적이므로 더 깊이 탐색(queue.push)하지 않음!
-          const isAgentOrChairman = m.role === 'agent' || m.role === 'master' || CHAIRMEN_CODES.includes(m.code)
+          // 직속 위원(agent/master/committee_head)의 하위 회원은 해당 위원장의 고유 실적이므로 더 깊이 탐색(queue.push)하지 않음!
+          const isAgentOrChairman = m.role === 'agent' || m.role === 'master' || m.role === 'committee_head'
           if (!isAgentOrChairman) {
             queue.push(m.code)
           }
@@ -4583,16 +4583,16 @@ function formatRelativeOrDate(dateStr) {
       const parentCode = queue.shift()
       members.forEach((m) => {
         if (m.parent_code === parentCode && !downlineCodes.has(m.code) && m.code !== rootCode && m.role !== 'temple_admin') {
-          // 타 포교위원장(agent/master/CHAIRMEN_CODES)의 산하 신도는 해당 위원장의 고유 실적이므로 탐색 제외
+          // 타 포교위원장(agent/master/committee_head)의 산하 신도는 해당 위원장의 고유 실적이므로 탐색 제외
           if (parentCode !== rootCode) {
             const parentMember = members.find((p) => p.code === parentCode)
-            if (parentMember && (parentMember.role === 'agent' || parentMember.role === 'master' || CHAIRMEN_CODES.includes(parentMember.code))) {
+            if (parentMember && (parentMember.role === 'agent' || parentMember.role === 'master' || parentMember.role === 'committee_head')) {
               return
             }
           }
           downlineCodes.add(m.code)
-          // 직속 위원(agent/master/CHAIRMEN_CODES)의 하위 신도는 해당 위원장의 고유 실적이므로 더 이상 하위 큐에 추가하지 않음
-          const isAgentOrChairman = m.role === 'agent' || m.role === 'master' || CHAIRMEN_CODES.includes(m.code)
+          // 직속 위원(agent/master/committee_head)의 하위 신도는 해당 위원장의 고유 실적이므로 더 이상 하위 큐에 추가하지 않음
+          const isAgentOrChairman = m.role === 'agent' || m.role === 'master' || m.role === 'committee_head'
           if (!isAgentOrChairman) {
             queue.push(m.code)
           }
