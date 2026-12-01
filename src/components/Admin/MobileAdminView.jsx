@@ -1796,21 +1796,25 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                     key={p.id || p.db_id}
                     className="rounded-2xl p-3.5 bg-white border border-[#E8DEC8] space-y-2 shadow-xs"
                   >
-                    {/* 상단: 신청자 성함 + 접수 날짜 명기 + 기원 카테고리 배지 */}
-                    <div className="flex items-center justify-between gap-2 border-b border-[#F5EFE6] pb-1.5">
-                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <span className="text-[15px] sm:text-base font-black text-[#2E2214] truncate">
-                          🕯️ {p.believer_name}
-                        </span>
+                    {/* 상단: 1줄(성함 + 접수날짜 / 우측 기원 카테고리), 2줄(사주 간지 배지) */}
+                    <div className="flex items-start justify-between gap-2 border-b border-[#F5EFE6] pb-1.5">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                          <span className="text-[15px] sm:text-base font-black text-[#2E2214] truncate">
+                            🕯️ {p.believer_name}
+                          </span>
+                          {p.created_at && (
+                            <span className="text-[11px] text-[#8C7D6B] font-mono shrink-0 px-1.5 py-0.2 rounded bg-[#F7F4EE] border border-[#EAE3D2]">
+                              {formatLanternDate(p.created_at)}
+                            </span>
+                          )}
+                        </div>
                         {sajuBadgeText && (
-                          <span className="text-[11px] text-[#7A5608] font-bold px-1.5 py-0.2 rounded bg-[#FAF4E3] border border-[#E5D399] shrink-0">
-                            {sajuBadgeText}
-                          </span>
-                        )}
-                        {p.created_at && (
-                          <span className="text-[11px] text-[#8C7D6B] font-mono shrink-0 px-1.5 py-0.2 rounded bg-[#F7F4EE] border border-[#EAE3D2]">
-                            {formatLanternDate(p.created_at)}
-                          </span>
+                          <div>
+                            <span className="inline-block text-[11px] text-[#7A5608] font-bold px-1.5 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399]">
+                              {sajuBadgeText}
+                            </span>
+                          </div>
                         )}
                       </div>
                       <span className="text-[11.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] shrink-0">
