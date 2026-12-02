@@ -26,11 +26,7 @@ function cleanBelieverName(rawName) {
 
 function isPaidBulsa(p) {
   const cat = String(p?.wish_category || '')
-  const type = String(p?.prayer_type || '')
   return (
-    type === 'indeung_1yr' ||
-    type === 'prayer_100d' ||
-    type === 'wipae' ||
     cat.includes('49재') ||
     cat.includes('천도재') ||
     cat.includes('위패') ||
@@ -115,7 +111,7 @@ export default async function handler(req, res) {
     // 1. 최근 25시간+ prayers 및 알림톡 수신거부 members 조회
     const [prayersRes, optOutRes] = await Promise.all([
       fetch(
-        `${supabaseUrl}/rest/v1/prayers?select=id,believer_name,believer_phone,wish_category,wish_text,prayer_type,prayed_at,created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.desc`,
+        `${supabaseUrl}/rest/v1/prayers?select=id,believer_name,believer_phone,wish_category,wish_text,prayed_at,created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.desc`,
         { headers: sbHeaders }
       ),
       fetch(
