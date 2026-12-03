@@ -1,5 +1,5 @@
 // src/components/Admin/MobileAdminView.jsx
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import {
   Phone,
   MessageSquare,
@@ -21,6 +21,13 @@ import {
   Plus,
   Eye,
   Printer,
+  ChevronDown,
+  ChevronUp,
+  UserCheck,
+  FileText,
+  Banknote,
+  BellRing,
+  Send,
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
@@ -54,7 +61,74 @@ export default function MobileAdminView({
 }) {
   const [activeTab, setActiveTab] = useState('lanterns') // 기본 첫화면: 소원등 (오늘 축원 명부 우선)
   const [bulsaStatusFilter, setBulsaStatusFilter] = useState('consulting') // 기본 첫화면: 대기 ('consulting') 목록
+  const [bulsaSubFilter, setBulsaSubFilter] = useState('all') // 'all' | 'mine' | 'overdue'
+  const [expandedBulsaId, setExpandedBulsaId] = useState(null)
+  const [consultationLogsMap, setConsultationLogsMap] = useState({})
+  const [memoDrafts, setMemoDrafts] = useState({})
+  const [crmDrafts, setCrmDrafts] = useState({})
   const [visitDateFilter, setVisitDateFilter] = useState('today') // 기본 첫화면: 오늘 예약 우선
+
+  const myAdminLevel = getAdminLevel(currentUser)
+  const myDisplayName =
+    formatMemberDisplay(currentUser, { withHonorific: false }) || currentUser?.name || '관리자'
+  const myCode = String(currentUser?.code || '')
+
+  const QUICK_MEMO_TAGS = [
+    '부재중 · 문자남김',
+    '통화완료 · 안내함',
+    '가족 상의 후 연락예정',
+    '계좌번호 문자발송',
+    '도량 방문예약 잡음',
+    '입금 확인완료',
+  ]
+
+  // 관리자 직원 목록 (담당자 배정 드롭다운용: 1 -> 2 -> 3등급 순)
+  const adminStaffList = useMemo(() => {
+    return (members || [])
+      .filter((m) => getAdminLevel(m) > 0)
+      .sort((a, b) => getAdminLevel(a) - getAdminLevel(b))
+  }, [members])
+
+  // 코드 -> 신도/포교사 표시명 맵 (원천 추천 포교사 자동 표기용)
+  const memberNameByCode = useMemo(() => {
+    const map = {}
+    ;(members || []).forEach((m) => {
+      if (m?.code) {
+        map[String(m.code)] =
+          formatMemberDisplay(m, { withHonorific: false }) || m.name || String(m.code)
+      }
+    })
+    return map
+  }, [members])
+
+  // 상담 일지 & 감사 로그 일괄 로드 (consultation_logs 테이블 미생성 시에도 안전 fallback)
+  useEffect(() => {
+    if (!supabase) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const { data, error } = await supabase
+          .from('consultation_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(500)
+        if (error || !Array.isArray(data) || cancelled) return
+        const grouped = {}
+        data.forEach((row) => {
+          const pid = String(row.prayer_id || '')
+          if (!pid) return
+          if (!grouped[pid]) grouped[pid] = []
+          grouped[pid].push(row)
+        })
+        setConsultationLogsMap(grouped)
+      } catch {
+        // 테이블 미생성 시 조용히 무시
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [supabase])
   const [lanternFilter, setLanternFilter] = useState('today') // 기본 첫화면: 오늘 축원 명부 우선
   const [isChugwonPrintOpen, setIsChugwonPrintOpen] = useState(false)
   const [copiedKakaoRoster, setCopiedKakaoRoster] = useState(false)
@@ -374,40 +448,64 @@ export default function MobileAdminView({
     return deduped
   }, [prayers])
 
-  // 유료 불사 3대 진행 상태 헬퍼 함수
-  // - consulting: 접수/입금대기 (빨간색 [대기])
-  // - in_progress: 상담/안내/입금확인중 (주황색 [상담중])
-  // - completed, paid, prayed: 입금확인/점등·봉안완료/회향 (초록색 [완료])
+  // 유료 불사 5단계 진행 상태 헬퍼 함수
+  // - consulting: 접수대기 (빨간색 [대기])
+  // - in_progress: 상담진행 (주황색 [상담중])
+  // - payment_pending: 입금대기 (파란색 [입금대기])
+  // - completed, paid, prayed: 입금·접수완료 (초록색 [완료])
+  // - cancelled: 보류/취소 (회색 [보류/취소])
   const getBulsaStatus = (p) => {
     const status = typeof p === 'object' && p ? p.status : (typeof p === 'string' ? p : '')
     if (status === 'in_progress') return 'in_progress'
+    if (status === 'payment_pending') return 'payment_pending'
+    if (status === 'cancelled') return 'cancelled'
     if (status === 'completed' || status === 'paid' || status === 'prayed') return 'completed'
-    return 'consulting' // 기본값: 대기
+    return 'consulting' // 기본값: 접수대기
   }
 
-  // 상태별 건수 계산 (모든 카드가 100% 3개 중 하나로 매핑)
+  const isBulsaOverdue24h = (p) => {
+    if (getBulsaStatus(p) !== 'consulting' || !p?.created_at) return false
+    const ts = new Date(p.created_at).getTime()
+    return !isNaN(ts) && Date.now() - ts >= 24 * 60 * 60 * 1000
+  }
+
+  // 상태별 건수 계산
   const pendingBulsaCount = useMemo(() => {
     return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'consulting').length
   }, [bulsaInquiries])
 
   const inProgressBulsaCount = useMemo(() => {
-    return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'in_progress').length
+    return bulsaInquiries.filter((p) => {
+      const s = getBulsaStatus(p)
+      return s === 'in_progress' || s === 'payment_pending'
+    }).length
   }, [bulsaInquiries])
 
   const completedBulsaCount = useMemo(() => {
     return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'completed').length
   }, [bulsaInquiries])
 
+  const myAssignedBulsaCount = useMemo(() => {
+    if (!myCode) return 0
+    return bulsaInquiries.filter((p) => String(p.assigned_to_code || '') === myCode).length
+  }, [bulsaInquiries, myCode])
+
+  const overdueBulsaCount = useMemo(() => {
+    return bulsaInquiries.filter((p) => isBulsaOverdue24h(p)).length
+  }, [bulsaInquiries])
+
   // 상담 필터 적용 목록
   const filteredBulsaList = useMemo(() => {
     return bulsaInquiries.filter((p) => {
       const s = getBulsaStatus(p)
+      if (bulsaSubFilter === 'mine' && String(p.assigned_to_code || '') !== myCode) return false
+      if (bulsaSubFilter === 'overdue' && !isBulsaOverdue24h(p)) return false
       if (bulsaStatusFilter === 'consulting') return s === 'consulting'
-      if (bulsaStatusFilter === 'in_progress') return s === 'in_progress'
+      if (bulsaStatusFilter === 'in_progress') return s === 'in_progress' || s === 'payment_pending'
       if (bulsaStatusFilter === 'completed') return s === 'completed'
       return true
     })
-  }, [bulsaInquiries, bulsaStatusFilter])
+  }, [bulsaInquiries, bulsaStatusFilter, bulsaSubFilter, myCode])
 
   // 도량 방문 예약 날짜 키 계산 (오늘, 내일, 모레, 글피)
   const visitDateKeys = useMemo(() => {
@@ -731,44 +829,239 @@ export default function MobileAdminView({
     }
   }
 
-  // 상담 상태 변경 (접수대기 -> 상담진행 -> 상담회향/완료)
+  // 상담 일지 & 자동 감사 로그 기록 (Append-Only: 수정·삭제 불가)
+  const appendConsultationLog = async (prayerId, actionType, memoText) => {
+    const pid = String(prayerId || '')
+    const text = String(memoText || '').trim()
+    if (!pid || !text) return
+
+    const optimisticEntry = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      temple_id: 'sowonsa',
+      prayer_id: pid,
+      author_code: myCode || null,
+      author_name: myDisplayName,
+      action_type: actionType || 'memo',
+      memo: text,
+      created_at: new Date().toISOString(),
+    }
+
+    setConsultationLogsMap((prev) => ({
+      ...prev,
+      [pid]: [optimisticEntry, ...(prev[pid] || [])],
+    }))
+
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('consultation_logs')
+          .insert({
+            temple_id: 'sowonsa',
+            prayer_id: pid,
+            author_code: myCode || null,
+            author_name: myDisplayName,
+            action_type: actionType || 'memo',
+            memo: text,
+          })
+          .select()
+          .single()
+        if (!error && data) {
+          setConsultationLogsMap((prev) => ({
+            ...prev,
+            [pid]: (prev[pid] || []).map((item) => (item.id === optimisticEntry.id ? data : item)),
+          }))
+        }
+      } catch {
+        // SQL 마이그레이션 전에도 에러 없이 로컬 반영 유지
+      }
+    }
+  }
+
+  // 상담 상태 변경 (5단계 + 3등급 최종완료 제한 + 자동 담당자 선점 + 감사 로그 기록)
   const handleUpdatePrayerStatus = async (prayerId, newStatus) => {
     const statusLabels = {
-      consulting: '대기',
-      in_progress: '상담중',
-      completed: '완료',
+      consulting: '접수대기',
+      in_progress: '상담진행',
+      payment_pending: '입금대기',
+      completed: '입금·접수완료',
+      cancelled: '보류/취소',
+    }
+
+    if (newStatus === 'completed' && myAdminLevel === 3) {
+      showToast('⚠️ 최종 [입금·접수완료] 확정은 1·2등급 관리자만 가능합니다. [입금대기]로 올려주세요.')
+      return
     }
 
     const targetId = prayerId
+    const target = prayers.find(
+      (p) =>
+        String(p.id) === String(targetId) ||
+        (p.db_id && String(p.db_id) === String(targetId))
+    )
+    const dbId = String(target?.db_id || target?.id || targetId)
+    const prevStatus = target ? getBulsaStatus(target) : 'consulting'
+    if (prevStatus === newStatus) return
+
+    // 상담진행 / 입금대기로 변경 시 미배정 상태면 현재 로그인 관리자 자동 담당 배정
+    const shouldAutoAssign =
+      (newStatus === 'in_progress' || newStatus === 'payment_pending') &&
+      !target?.assigned_to_code &&
+      myCode
+
+    const patchFields = {
+      status: newStatus,
+      ...(shouldAutoAssign
+        ? { assigned_to_code: myCode, assigned_to_name: myDisplayName }
+        : {}),
+    }
+
     setPrayers((prev) =>
       prev.map((p) => {
         const matches =
           String(p.id) === String(targetId) ||
           (p.db_id && String(p.db_id) === String(targetId))
-        return matches ? { ...p, status: newStatus } : p
+        return matches ? { ...p, ...patchFields } : p
       })
     )
 
-    if (supabase && targetId) {
+    if (supabase && dbId) {
       try {
-        const target = prayers.find(
-          (p) =>
-            String(p.id) === String(targetId) ||
-            (p.db_id && String(p.db_id) === String(targetId))
-        )
-        const dbId = target?.db_id || target?.id || targetId
         const { error } = await supabase
           .from('prayers')
-          .update({ status: newStatus })
+          .update(patchFields)
           .eq('id', dbId)
-        if (error) console.error('Prayer status update error:', error)
+        if (error) {
+          // CRM 컬럼 SQL 실행 전에도 기존 status 업데이트는 100% 유지
+          await supabase.from('prayers').update({ status: newStatus }).eq('id', dbId)
+        }
       } catch (err) {
         console.error('Prayer status update exception:', err)
       }
     }
 
-    const destTab = newStatus === 'consulting' ? '대기' : newStatus === 'in_progress' ? '진행' : '완료'
+    const assignSuffix = shouldAutoAssign ? ` (담당자 자동 배정: ${myDisplayName})` : ''
+    appendConsultationLog(
+      dbId,
+      'status_change',
+      `[${statusLabels[prevStatus] || prevStatus} → ${statusLabels[newStatus] || newStatus}] 상태 변경${assignSuffix}`
+    )
+
+    const destTab =
+      newStatus === 'consulting'
+        ? '대기'
+        : newStatus === 'in_progress' || newStatus === 'payment_pending'
+        ? '상담·입금'
+        : newStatus === 'completed'
+        ? '완료'
+        : '전체'
     showToast(`진행 상태가 [${statusLabels[newStatus] || newStatus}]로 변경되었습니다. (→ [${destTab}] 탭)`)
+  }
+
+  // 담당자 배정 및 이관
+  const handleAssignPrayer = async (prayerId, staffCode, staffName) => {
+    const target = prayers.find(
+      (p) =>
+        String(p.id) === String(prayerId) ||
+        (p.db_id && String(p.db_id) === String(prayerId))
+    )
+    const dbId = String(target?.db_id || target?.id || prayerId)
+    const nextCode = staffCode || null
+    const nextName = staffName || null
+
+    setPrayers((prev) =>
+      prev.map((p) => {
+        const matches =
+          String(p.id) === String(prayerId) ||
+          (p.db_id && String(p.db_id) === String(prayerId))
+        return matches
+          ? { ...p, assigned_to_code: nextCode, assigned_to_name: nextName }
+          : p
+      })
+    )
+
+    if (supabase && dbId) {
+      try {
+        await supabase
+          .from('prayers')
+          .update({ assigned_to_code: nextCode, assigned_to_name: nextName })
+          .eq('id', dbId)
+      } catch (err) {
+        console.error('Assign prayer error:', err)
+      }
+    }
+
+    appendConsultationLog(
+      dbId,
+      'assign',
+      nextName ? `담당자를 [${nextName}]님으로 배정/변경` : '담당자 배정 해제 (미배정)'
+    )
+    showToast(nextName ? `👤 담당자가 [${nextName}]님으로 지정되었습니다.` : '담당자 지정이 해제되었습니다.')
+  }
+
+  // 안내 금액 · 입금 예정자명 · 재연락 예정일 저장
+  const handleSaveBulsaCrmMeta = async (prayerId) => {
+    const target = prayers.find(
+      (p) =>
+        String(p.id) === String(prayerId) ||
+        (p.db_id && String(p.db_id) === String(prayerId))
+    )
+    const dbId = String(target?.db_id || target?.id || prayerId)
+    const draft = crmDrafts[dbId] || {}
+
+    const rawAmount = String(draft.promised_amount ?? target?.promised_amount ?? '').replace(/[^0-9]/g, '')
+    const promisedAmount = rawAmount ? Number(rawAmount) : null
+    const depositorName = String(draft.depositor_name ?? target?.depositor_name ?? '').trim() || null
+    const followUpDate = String(draft.follow_up_date ?? target?.follow_up_date ?? '').trim() || null
+
+    const patch = {
+      promised_amount: promisedAmount,
+      depositor_name: depositorName,
+      follow_up_date: followUpDate,
+    }
+
+    setPrayers((prev) =>
+      prev.map((p) => {
+        const matches =
+          String(p.id) === String(prayerId) ||
+          (p.db_id && String(p.db_id) === String(prayerId))
+        return matches ? { ...p, ...patch } : p
+      })
+    )
+
+    if (supabase && dbId) {
+      try {
+        await supabase.from('prayers').update(patch).eq('id', dbId)
+      } catch (err) {
+        console.error('CRM meta update error:', err)
+      }
+    }
+
+    const parts = []
+    if (promisedAmount) parts.push(`안내금액 ${promisedAmount.toLocaleString()}원`)
+    if (depositorName) parts.push(`입금자명 "${depositorName}"`)
+    if (followUpDate) parts.push(`재연락일 ${followUpDate}`)
+    if (parts.length > 0) {
+      appendConsultationLog(dbId, 'payment', `입금·일정 정보 저장 (${parts.join(' · ')})`)
+    }
+    showToast('💾 안내금액·입금자명·재연락 일정이 저장되었습니다.')
+  }
+
+  // 상담 메모 기록 (직접 입력 또는 원터치 빠른 태그)
+  const handleAddConsultationMemo = async (prayerId, customText = null) => {
+    const target = prayers.find(
+      (p) =>
+        String(p.id) === String(prayerId) ||
+        (p.db_id && String(p.db_id) === String(prayerId))
+    )
+    const dbId = String(target?.db_id || target?.id || prayerId)
+    const text = String(customText !== null ? customText : memoDrafts[dbId] || '').trim()
+    if (!text) return
+
+    await appendConsultationLog(dbId, 'memo', text)
+    if (customText === null) {
+      setMemoDrafts((prev) => ({ ...prev, [dbId]: '' }))
+    }
+    showToast('📝 상담 일지가 기록되었습니다.')
   }
 
   // 방문 예약 상태 변경 (DB 실시간 반영 및 토스트 안내)
@@ -1143,15 +1436,18 @@ export default function MobileAdminView({
       {/* 3. 메인 콘텐츠 스크롤 영역 (밝은 아이보리 배경) */}
       <main className="flex-1 overflow-y-auto p-3 space-y-3 pb-20">
         {/* ============================================================== */}
-        {/* 탭 1: 불사·제사·위패 상담 목록 */}
+        {/* 탭 1: 불사·제사·위패 상담 목록 (제주 소원사 CRM 고도화) */}
         {/* ============================================================== */}
         {activeTab === 'bulsa' && (
           <div className="space-y-3">
-            {/* 2026 최신 세그먼트 필터 바 (파스텔 테두리 퇴출 & 모던 럭셔리 다크차콜/웜화이트 조화) */}
+            {/* 1단 세그먼트 필터 바 (대기 / 전체 / 상담·입금 / 완료) */}
             <div className="bg-[#EDE9E1] p-1.5 rounded-xl grid grid-cols-4 gap-1.5 text-xs sm:text-[13px]">
               <button
                 type="button"
-                onClick={() => setBulsaStatusFilter('consulting')}
+                onClick={() => {
+                  setBulsaStatusFilter('consulting')
+                  setBulsaSubFilter('all')
+                }}
                 className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   bulsaStatusFilter === 'consulting'
                     ? 'bg-red-600 text-white font-black shadow-xs'
@@ -1167,7 +1463,10 @@ export default function MobileAdminView({
 
               <button
                 type="button"
-                onClick={() => setBulsaStatusFilter('all')}
+                onClick={() => {
+                  setBulsaStatusFilter('all')
+                  setBulsaSubFilter('all')
+                }}
                 className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   bulsaStatusFilter === 'all'
                     ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
@@ -1182,14 +1481,17 @@ export default function MobileAdminView({
 
               <button
                 type="button"
-                onClick={() => setBulsaStatusFilter('in_progress')}
+                onClick={() => {
+                  setBulsaStatusFilter('in_progress')
+                  setBulsaSubFilter('all')
+                }}
                 className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   bulsaStatusFilter === 'in_progress'
                     ? 'bg-[#1E1914] text-amber-300 font-black shadow-xs'
                     : 'text-[#5C5446] hover:bg-white/60 font-bold'
                 }`}
               >
-                <span>진행</span>
+                <span>상담·입금</span>
                 <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'in_progress' ? 'text-amber-300' : 'text-[#8C8375]'}`}>
                   ({inProgressBulsaCount})
                 </span>
@@ -1197,7 +1499,10 @@ export default function MobileAdminView({
 
               <button
                 type="button"
-                onClick={() => setBulsaStatusFilter('completed')}
+                onClick={() => {
+                  setBulsaStatusFilter('completed')
+                  setBulsaSubFilter('all')
+                }}
                 className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
                   bulsaStatusFilter === 'completed'
                     ? 'bg-[#1E1914] text-emerald-300 font-black shadow-xs'
@@ -1211,6 +1516,39 @@ export default function MobileAdminView({
               </button>
             </div>
 
+            {/* 2단 CRM 빠른 필터 칩 (내 담당만 / 24시간 미응답 긴급) */}
+            <div className="flex items-center gap-1.5 flex-wrap text-[11.5px]">
+              <button
+                type="button"
+                onClick={() => setBulsaSubFilter((prev) => (prev === 'mine' ? 'all' : 'mine'))}
+                className={`px-2.5 py-1 rounded-full border font-bold flex items-center gap-1 transition cursor-pointer ${
+                  bulsaSubFilter === 'mine'
+                    ? 'bg-[#2E2214] text-[#F5D061] border-[#2E2214]'
+                    : 'bg-white text-[#5C4E3C] border-[#DDD3C1] hover:bg-[#FAF6EE]'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>내 담당만 ({myAssignedBulsaCount})</span>
+              </button>
+              {overdueBulsaCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBulsaStatusFilter('consulting')
+                    setBulsaSubFilter((prev) => (prev === 'overdue' ? 'all' : 'overdue'))
+                  }}
+                  className={`px-2.5 py-1 rounded-full border font-bold flex items-center gap-1 transition cursor-pointer ${
+                    bulsaSubFilter === 'overdue'
+                      ? 'bg-red-600 text-white border-red-600'
+                      : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                  }`}
+                >
+                  <BellRing className="w-3.5 h-3.5" />
+                  <span>🚨 24시간 경과 긴급 ({overdueBulsaCount})</span>
+                </button>
+              )}
+            </div>
+
             {filteredBulsaList.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-2xl border border-[#E5DCB9] text-[#7A6B58] text-xs space-y-1 shadow-xs">
                 <CheckCircle2 className="w-7 h-7 mx-auto text-emerald-600" />
@@ -1219,27 +1557,45 @@ export default function MobileAdminView({
               </div>
             ) : (
               filteredBulsaList.map((p) => {
+                const pid = String(p.db_id || p.id || '')
                 const phone = p.believer_phone || ''
                 const cleanPhone = phone.replace(/[^0-9]/g, '')
                 const statusKey = getBulsaStatus(p)
                 const isPending = statusKey === 'consulting'
                 const isInProgress = statusKey === 'in_progress'
+                const isPaymentPending = statusKey === 'payment_pending'
                 const isDone = statusKey === 'completed'
+                const isCancelled = statusKey === 'cancelled'
+                const isOverdue = isBulsaOverdue24h(p)
+                const isExpanded = expandedBulsaId === pid
+                const logs = consultationLogsMap[pid] || []
+                const agentName = p.agent_code ? memberNameByCode[String(p.agent_code)] || `#${p.agent_code}` : null
+                const todayYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
+                const isFollowUpDue = p.follow_up_date && String(p.follow_up_date) <= todayYmd
+                const draftMeta = crmDrafts[pid] || {
+                  promised_amount: p.promised_amount ?? '',
+                  depositor_name: p.depositor_name ?? '',
+                  follow_up_date: p.follow_up_date ?? '',
+                }
 
                 return (
                   <div
-                    key={p.id || p.db_id}
+                    key={pid}
                     className={`rounded-2xl p-3 border transition shadow-xs space-y-2 ${
                       isPending
                         ? 'bg-[#FFFDFB] border-red-300 ring-1 ring-red-100'
+                        : isPaymentPending
+                        ? 'bg-[#F8FBFF] border-sky-300'
                         : isInProgress
                         ? 'bg-white border-amber-300'
+                        : isCancelled
+                        ? 'bg-neutral-50 border-neutral-300 opacity-85'
                         : 'bg-white border-[#E8DEC8]'
                     }`}
                   >
-                    {/* 상단 헤더: 성함 + 불사종목 뱃지 + 접수일시 (중복 상태 뱃지 제거 및 1줄 통합) */}
+                    {/* 상단 헤더: 성함 + 불사종목 뱃지 + 접수일시 */}
                     <div className="flex items-center justify-between gap-1.5 border-b border-[#F5EFE6] pb-2">
-                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span className="text-[15px] sm:text-base font-black text-[#1F1710] truncate">
                           {p.believer_name || '신청 불자'}
                         </span>
@@ -1264,14 +1620,74 @@ export default function MobileAdminView({
                       )}
                     </div>
 
-                    {/* 발원 및 상담 메모 전문 (슬림 & 정갈한 크림 박스) */}
+                    {/* CRM 핵심 요약 뱃지 줄 (담당자 · 원천추천인 · 안내금액/입금자명 · 재연락일 · 24h경고) */}
+                    <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+                      {p.assigned_to_name ? (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-bold">
+                          👤 담당: {p.assigned_to_name}
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-500 border border-neutral-200 font-semibold">
+                          👤 담당 미배정
+                        </span>
+                      )}
+
+                      {agentName && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#F6F1E6] text-[#6B5A42] border border-[#E4D8C1] font-semibold">
+                          🔗 추천: {agentName}
+                        </span>
+                      )}
+
+                      {isPaymentPending && (
+                        <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-300 font-black">
+                          💳 입금대기
+                        </span>
+                      )}
+
+                      {isCancelled && (
+                        <span className="px-2 py-0.5 rounded-md bg-neutral-200 text-neutral-700 border border-neutral-300 font-black">
+                          ⚫ 보류/취소
+                        </span>
+                      )}
+
+                      {p.promised_amount ? (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                          💰 {Number(p.promised_amount).toLocaleString()}원
+                          {p.depositor_name ? ` (입금자: ${p.depositor_name})` : ''}
+                        </span>
+                      ) : p.depositor_name ? (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                          입금자: {p.depositor_name}
+                        </span>
+                      ) : null}
+
+                      {p.follow_up_date && (
+                        <span
+                          className={`px-2 py-0.5 rounded-md border font-bold ${
+                            isFollowUpDue
+                              ? 'bg-orange-100 text-orange-800 border-orange-300'
+                              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          }`}
+                        >
+                          ⏰ {isFollowUpDue ? '재연락 도래' : '재연락'}: {String(p.follow_up_date).slice(5).replace('-', '/')}
+                        </span>
+                      )}
+
+                      {isOverdue && (
+                        <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-700 border border-red-300 font-black">
+                          🚨 24h 경과
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 발원 및 상담 메모 전문 */}
                     <div className="px-3 py-2.5 rounded-xl bg-[#FAF7F0] border border-[#EBE1CD]">
                       <p className="text-[13px] sm:text-[13.5px] text-[#2E2419] leading-relaxed whitespace-pre-line break-keep font-serif-kr">
                         {p.wish_text || '발원문 메모가 없습니다.'}
                       </p>
                     </div>
 
-                    {/* 원터치 액션 버튼 바 (전화걸기, 문자하기, 번호복사 - 콤팩트 높이) */}
+                    {/* 원터치 액션 버튼 바 (전화걸기, 문자하기, 번호복사) */}
                     <div className="grid grid-cols-3 gap-2 pt-0.5">
                       <a
                         href={cleanPhone ? `tel:${cleanPhone}` : '#'}
@@ -1322,53 +1738,262 @@ export default function MobileAdminView({
                       </button>
                     </div>
 
-                    {/* 상태 변경 버튼 바 (슬림 & 단정한 웜그레이 미선택, 원터치 즉시 반응) */}
-                    <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#F0ECE1]">
-                      <span className="text-xs font-bold text-[#7A6B58]">진행 상태 변경:</span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleUpdatePrayerStatus(p.id || p.db_id, 'consulting')
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs sm:text-[12.5px] font-bold border transition cursor-pointer active:scale-95 ${
-                            isPending
-                              ? 'bg-red-600 text-white border-red-600 shadow-2xs font-black'
-                              : 'bg-white text-[#6E6455] border-[#DDD5C5] hover:bg-[#FAF8F3]'
-                          }`}
-                        >
-                          대기
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleUpdatePrayerStatus(p.id || p.db_id, 'in_progress')
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs sm:text-[12.5px] font-bold border transition cursor-pointer active:scale-95 ${
-                            isInProgress
-                              ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-black'
-                              : 'bg-white text-[#6E6455] border-[#DDD5C5] hover:bg-[#FAF8F3]'
-                          }`}
-                        >
-                          상담중
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleUpdatePrayerStatus(p.id || p.db_id, 'completed')
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs sm:text-[12.5px] font-bold border transition cursor-pointer active:scale-95 ${
-                            isDone
-                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs font-black'
-                              : 'bg-white text-[#6E6455] border-[#DDD5C5] hover:bg-[#FAF8F3]'
-                          }`}
-                        >
-                          완료
-                        </button>
+                    {/* 5단계 진행 상태 변경 버튼 바 */}
+                    <div className="pt-2 border-t border-[#F0ECE1] space-y-1.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11.5px] font-bold text-[#7A6B58]">진행 상태 (5단계):</span>
+                        <div className="flex items-center gap-1 flex-wrap justify-end">
+                          {[
+                            { key: 'consulting', label: '대기', active: 'bg-red-600 text-white border-red-600 font-black' },
+                            { key: 'in_progress', label: '상담중', active: 'bg-amber-600 text-white border-amber-600 font-black' },
+                            { key: 'payment_pending', label: '입금대기', active: 'bg-sky-600 text-white border-sky-600 font-black' },
+                            { key: 'completed', label: '완료', active: 'bg-emerald-600 text-white border-emerald-600 font-black' },
+                            { key: 'cancelled', label: '보류/취소', active: 'bg-neutral-600 text-white border-neutral-600 font-black' },
+                          ].map((st) => {
+                            const isActive = statusKey === st.key
+                            return (
+                              <button
+                                key={st.key}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleUpdatePrayerStatus(pid, st.key)
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[11.5px] font-bold border transition cursor-pointer active:scale-95 ${
+                                  isActive
+                                    ? `${st.active} shadow-2xs`
+                                    : 'bg-white text-[#6E6455] border-[#DDD5C5] hover:bg-[#FAF8F3]'
+                                }`}
+                              >
+                                {st.label}
+                              </button>
+                            )
+                          })}
+                        </div>
                       </div>
+
+                      {/* 접이식 상담 일지 · 담당자/입금 관리 토글 바 */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isExpanded) {
+                            setCrmDrafts((prev) => ({
+                              ...prev,
+                              [pid]: {
+                                promised_amount: p.promised_amount ?? '',
+                                depositor_name: p.depositor_name ?? '',
+                                follow_up_date: p.follow_up_date ?? '',
+                              },
+                            }))
+                            setExpandedBulsaId(pid)
+                          } else {
+                            setExpandedBulsaId(null)
+                          }
+                        }}
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DAC6] text-[#4E3F2C] text-[11.5px] font-bold flex items-center justify-between transition cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-[#8A6510]" />
+                          <span>상담 일지 · 담당/입금 관리</span>
+                          {logs.length > 0 && (
+                            <span className="px-1.5 py-0.2 rounded-full bg-[#8A6510] text-white text-[10px] font-black">
+                              {logs.length}건
+                            </span>
+                          )}
+                        </span>
+                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      </button>
+
+                      {/* 펼쳐진 CRM 상세 패널 */}
+                      {isExpanded && (
+                        <div className="p-2.5 rounded-xl bg-[#FBF9F4] border border-[#E2D6BE] space-y-3 text-xs">
+                          {/* 1) 담당자 배정 / 이관 */}
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#ECE4D4]">
+                            <span className="font-bold text-[#5C4B35] flex items-center gap-1 shrink-0">
+                              <UserCheck className="w-3.5 h-3.5 text-[#8A6510]" />
+                              담당자 지정
+                            </span>
+                            {myAdminLevel === 1 || myAdminLevel === 2 ? (
+                              <select
+                                value={p.assigned_to_code || ''}
+                                onChange={(e) => {
+                                  const selectedCode = e.target.value
+                                  const staff = adminStaffList.find((m) => String(m.code) === selectedCode)
+                                  const staffName = staff
+                                    ? formatMemberDisplay(staff, { withHonorific: false })
+                                    : ''
+                                  handleAssignPrayer(pid, selectedCode, staffName)
+                                }}
+                                className="flex-1 max-w-[220px] px-2 py-1 rounded-lg bg-white border border-[#D8CCB6] text-[#2E2214] font-bold text-xs"
+                              >
+                                <option value="">미배정</option>
+                                {adminStaffList.map((staff) => {
+                                  const label = formatMemberDisplay(staff, { withHonorific: false })
+                                  return (
+                                    <option key={staff.code} value={String(staff.code)}>
+                                      {label} ({getAdminLevel(staff)}등급)
+                                    </option>
+                                  )
+                                })}
+                              </select>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleAssignPrayer(pid, myCode, myDisplayName)}
+                                className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11.5px] cursor-pointer"
+                              >
+                                🙋 내가 담당하기 ({myDisplayName})
+                              </button>
+                            )}
+                          </div>
+
+                          {/* 2) 안내금액 · 입금자명 · 재연락 예정일 */}
+                          <div className="space-y-1.5 pb-2 border-b border-[#ECE4D4]">
+                            <div className="font-bold text-[#5C4B35] flex items-center gap-1">
+                              <Banknote className="w-3.5 h-3.5 text-emerald-700" />
+                              입금·재연락 관리
+                            </div>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                placeholder="안내금액(원)"
+                                value={draftMeta.promised_amount}
+                                onChange={(e) =>
+                                  setCrmDrafts((prev) => ({
+                                    ...prev,
+                                    [pid]: { ...draftMeta, promised_amount: e.target.value },
+                                  }))
+                                }
+                                className="px-2 py-1.5 rounded-lg bg-white border border-[#D8CCB6] text-[11.5px] text-[#2E2214]"
+                              />
+                              <input
+                                type="text"
+                                placeholder="입금자명(다를때)"
+                                value={draftMeta.depositor_name}
+                                onChange={(e) =>
+                                  setCrmDrafts((prev) => ({
+                                    ...prev,
+                                    [pid]: { ...draftMeta, depositor_name: e.target.value },
+                                  }))
+                                }
+                                className="px-2 py-1.5 rounded-lg bg-white border border-[#D8CCB6] text-[11.5px] text-[#2E2214]"
+                              />
+                              <input
+                                type="date"
+                                value={draftMeta.follow_up_date}
+                                onChange={(e) =>
+                                  setCrmDrafts((prev) => ({
+                                    ...prev,
+                                    [pid]: { ...draftMeta, follow_up_date: e.target.value },
+                                  }))
+                                }
+                                className="px-1.5 py-1.5 rounded-lg bg-white border border-[#D8CCB6] text-[11px] text-[#2E2214]"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleSaveBulsaCrmMeta(pid)}
+                              className="w-full py-1.5 rounded-lg bg-[#2E2214] hover:bg-[#1E160D] text-[#F5D061] font-bold text-[11.5px] cursor-pointer"
+                            >
+                              💾 금액 · 입금자명 · 재연락일 저장
+                            </button>
+                          </div>
+
+                          {/* 3) 원터치 빠른 메모 태그 + 직접 한 줄 입력 */}
+                          <div className="space-y-1.5">
+                            <div className="font-bold text-[#5C4B35]">⚡ 원터치 빠른 상담 기록</div>
+                            <div className="flex flex-wrap gap-1">
+                              {QUICK_MEMO_TAGS.map((tag) => (
+                                <button
+                                  key={tag}
+                                  type="button"
+                                  onClick={() => handleAddConsultationMemo(pid, tag)}
+                                  className="px-2 py-1 rounded-md bg-white hover:bg-amber-50 border border-[#DDD1BC] text-[#4E3F2C] text-[11px] font-semibold active:scale-95 transition cursor-pointer"
+                                >
+                                  + {tag}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="flex gap-1.5 pt-1">
+                              <input
+                                type="text"
+                                placeholder="상담 내용 한 줄 입력 (작성자·시각 자동 기록)"
+                                value={memoDrafts[pid] || ''}
+                                onChange={(e) =>
+                                  setMemoDrafts((prev) => ({ ...prev, [pid]: e.target.value }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    handleAddConsultationMemo(pid)
+                                  }
+                                }}
+                                className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8CCB6] text-xs text-[#2E2214]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleAddConsultationMemo(pid)}
+                                className="px-3 py-1.5 rounded-lg bg-[#8A6510] hover:bg-[#73530C] text-white font-bold text-xs flex items-center gap-1 cursor-pointer shrink-0"
+                              >
+                                <Send className="w-3 h-3" />
+                                기록
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* 4) 상담 타임라인 로그 (삭제 불가 영구 기록) */}
+                          <div className="space-y-1.5 pt-1 border-t border-[#ECE4D4]">
+                            <div className="flex items-center justify-between text-[11px] text-[#8C7D6B]">
+                              <span className="font-bold text-[#5C4B35]">📋 상담·변경 이력 타임라인</span>
+                              <span>※ 책임 추적용 영구 기록</span>
+                            </div>
+                            {logs.length === 0 ? (
+                              <p className="text-[11px] text-[#9A8C7A] py-2 text-center">
+                                아직 기록된 상담 이력이 없습니다. 위 버튼이나 입력창으로 첫 기록을 남겨보세요.
+                              </p>
+                            ) : (
+                              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                                {logs.map((log) => {
+                                  const timeLabel = log.created_at
+                                    ? new Date(log.created_at).toLocaleString('ko-KR', {
+                                        timeZone: 'Asia/Seoul',
+                                        month: 'numeric',
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        hour12: false,
+                                      })
+                                    : ''
+                                  const icon =
+                                    log.action_type === 'status_change'
+                                      ? '🔄'
+                                      : log.action_type === 'assign'
+                                      ? '👤'
+                                      : log.action_type === 'payment'
+                                      ? '💰'
+                                      : '📝'
+                                  return (
+                                    <div
+                                      key={log.id}
+                                      className="p-2 rounded-lg bg-white border border-[#EAE1D0] text-[11.5px] space-y-0.5"
+                                    >
+                                      <div className="flex items-center justify-between text-[10.5px] text-[#8C7D6B]">
+                                        <span className="font-bold text-[#5C4B35]">
+                                          {icon} {log.author_name || '관리자'}
+                                        </span>
+                                        <span className="font-mono">{timeLabel}</span>
+                                      </div>
+                                      <p className="text-[#2E2214] leading-snug break-keep">{log.memo}</p>
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )
