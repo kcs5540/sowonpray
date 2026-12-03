@@ -475,14 +475,19 @@ export default function MobileAdminView({
   }, [bulsaInquiries])
 
   const inProgressBulsaCount = useMemo(() => {
-    return bulsaInquiries.filter((p) => {
-      const s = getBulsaStatus(p)
-      return s === 'in_progress' || s === 'payment_pending'
-    }).length
+    return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'in_progress').length
+  }, [bulsaInquiries])
+
+  const paymentPendingBulsaCount = useMemo(() => {
+    return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'payment_pending').length
   }, [bulsaInquiries])
 
   const completedBulsaCount = useMemo(() => {
     return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'completed').length
+  }, [bulsaInquiries])
+
+  const cancelledBulsaCount = useMemo(() => {
+    return bulsaInquiries.filter((p) => getBulsaStatus(p) === 'cancelled').length
   }, [bulsaInquiries])
 
   const myAssignedBulsaCount = useMemo(() => {
@@ -501,8 +506,10 @@ export default function MobileAdminView({
       if (bulsaSubFilter === 'mine' && String(p.assigned_to_code || '') !== myCode) return false
       if (bulsaSubFilter === 'overdue' && !isBulsaOverdue24h(p)) return false
       if (bulsaStatusFilter === 'consulting') return s === 'consulting'
-      if (bulsaStatusFilter === 'in_progress') return s === 'in_progress' || s === 'payment_pending'
+      if (bulsaStatusFilter === 'in_progress') return s === 'in_progress'
+      if (bulsaStatusFilter === 'payment_pending') return s === 'payment_pending'
       if (bulsaStatusFilter === 'completed') return s === 'completed'
+      if (bulsaStatusFilter === 'cancelled') return s === 'cancelled'
       return true
     })
   }, [bulsaInquiries, bulsaStatusFilter, bulsaSubFilter, myCode])
@@ -949,11 +956,13 @@ export default function MobileAdminView({
     const destTab =
       newStatus === 'consulting'
         ? '대기'
-        : newStatus === 'in_progress' || newStatus === 'payment_pending'
-        ? '상담·입금'
+        : newStatus === 'in_progress'
+        ? '상담중'
+        : newStatus === 'payment_pending'
+        ? '입금대기'
         : newStatus === 'completed'
         ? '완료'
-        : '전체'
+        : '보류/취소'
     showToast(`진행 상태가 [${statusLabels[newStatus] || newStatus}]로 변경되었습니다. (→ [${destTab}] 탭)`)
   }
 
@@ -1440,15 +1449,15 @@ export default function MobileAdminView({
         {/* ============================================================== */}
         {activeTab === 'bulsa' && (
           <div className="space-y-3">
-            {/* 1단 세그먼트 필터 바 (대기 / 전체 / 상담·입금 / 완료) */}
-            <div className="bg-[#EDE9E1] p-1.5 rounded-xl grid grid-cols-4 gap-1.5 text-xs sm:text-[13px]">
+            {/* 1단 가로 스와이프 세그먼트 필터 바 (업무 흐름 5단계 + 맨 뒤 전체) */}
+            <div className="bg-[#EDE9E1] p-1.5 rounded-xl flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs sm:text-[13px] snap-x">
               <button
                 type="button"
                 onClick={() => {
                   setBulsaStatusFilter('consulting')
                   setBulsaSubFilter('all')
                 }}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
                   bulsaStatusFilter === 'consulting'
                     ? 'bg-red-600 text-white font-black shadow-xs'
                     : 'text-red-700 hover:bg-white/60 font-bold'
@@ -1456,27 +1465,7 @@ export default function MobileAdminView({
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
                 <span>대기</span>
-                <span className="text-[11.5px] sm:text-xs font-black">
-                  ({pendingBulsaCount})
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setBulsaStatusFilter('all')
-                  setBulsaSubFilter('all')
-                }}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
-                  bulsaStatusFilter === 'all'
-                    ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
-                    : 'text-[#5C5446] hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span>전체</span>
-                <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'all' ? 'text-[#F5D061]' : 'text-[#8C8375]'}`}>
-                  ({bulsaInquiries.length})
-                </span>
+                <span className="text-[11.5px] sm:text-xs font-black">({pendingBulsaCount})</span>
               </button>
 
               <button
@@ -1485,15 +1474,33 @@ export default function MobileAdminView({
                   setBulsaStatusFilter('in_progress')
                   setBulsaSubFilter('all')
                 }}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
                   bulsaStatusFilter === 'in_progress'
                     ? 'bg-[#1E1914] text-amber-300 font-black shadow-xs'
                     : 'text-[#5C5446] hover:bg-white/60 font-bold'
                 }`}
               >
-                <span>상담·입금</span>
+                <span>상담중</span>
                 <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'in_progress' ? 'text-amber-300' : 'text-[#8C8375]'}`}>
                   ({inProgressBulsaCount})
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBulsaStatusFilter('payment_pending')
+                  setBulsaSubFilter('all')
+                }}
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
+                  bulsaStatusFilter === 'payment_pending'
+                    ? 'bg-sky-700 text-white font-black shadow-xs'
+                    : 'text-sky-800 hover:bg-white/60 font-bold'
+                }`}
+              >
+                <span>입금대기</span>
+                <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'payment_pending' ? 'text-sky-100' : 'text-sky-700/80'}`}>
+                  ({paymentPendingBulsaCount})
                 </span>
               </button>
 
@@ -1503,7 +1510,7 @@ export default function MobileAdminView({
                   setBulsaStatusFilter('completed')
                   setBulsaSubFilter('all')
                 }}
-                className={`py-2 px-1 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
                   bulsaStatusFilter === 'completed'
                     ? 'bg-[#1E1914] text-emerald-300 font-black shadow-xs'
                     : 'text-[#5C5446] hover:bg-white/60 font-bold'
@@ -1512,6 +1519,42 @@ export default function MobileAdminView({
                 <span>완료</span>
                 <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'completed' ? 'text-emerald-300' : 'text-[#8C8375]'}`}>
                   ({completedBulsaCount})
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBulsaStatusFilter('cancelled')
+                  setBulsaSubFilter('all')
+                }}
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
+                  bulsaStatusFilter === 'cancelled'
+                    ? 'bg-neutral-700 text-white font-black shadow-xs'
+                    : 'text-neutral-600 hover:bg-white/60 font-bold'
+                }`}
+              >
+                <span>보류/취소</span>
+                <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'cancelled' ? 'text-neutral-200' : 'text-neutral-500'}`}>
+                  ({cancelledBulsaCount})
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBulsaStatusFilter('all')
+                  setBulsaSubFilter('all')
+                }}
+                className={`py-2 px-3 rounded-lg text-center transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap shrink-0 snap-start ${
+                  bulsaStatusFilter === 'all'
+                    ? 'bg-[#1E1914] text-[#F5D061] font-black shadow-xs'
+                    : 'text-[#5C5446] hover:bg-white/60 font-bold'
+                }`}
+              >
+                <span>전체</span>
+                <span className={`text-[11.5px] sm:text-xs font-black ${bulsaStatusFilter === 'all' ? 'text-[#F5D061]' : 'text-[#8C8375]'}`}>
+                  ({bulsaInquiries.length})
                 </span>
               </button>
             </div>
