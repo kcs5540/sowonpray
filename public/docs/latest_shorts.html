@@ -3,450 +3,479 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎬 제주 소원사 쇼츠 제작 & 6대 채널 발행 마스터 복사기 [모바일 법당 30초 이용방법]</title>
+  <title>제주 소원사 쇼츠 마스터 복사기 — 저녁 7시 스님 축원 카톡</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.65; padding-bottom: 80px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 100;
-      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-      border-bottom: 2px solid #d97706;
-      padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --gold: #fcc800;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --sky: #38bdf8;
     }
-    .topbar h1 { margin: 0; font-size: 18px; color: #fef3c7; }
-    .topbar .badge { background: #b45309; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: bold; }
-    .container { max-width: 1000px; margin: 28px auto; padding: 0 18px; }
-    .step-card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
-      padding: 24px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 80px;
     }
-    .step-header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      border-bottom: 1px solid #334155; padding-bottom: 14px; margin-bottom: 18px;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .step-title { font-size: 18px; font-weight: bold; color: #fbbf24; margin: 0; }
-    .step-sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .brand { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .wrap { max-width: 960px; margin: 20px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sec-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-new { background: rgba(252, 200, 0, 0.16); color: var(--gold); border: 1px solid rgba(252, 200, 0, 0.45); }
+    .badge-reuse { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    pre {
+      background: #0b1220;
+      border: 1px solid #293548;
+      border-radius: 10px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      margin: 8px 0;
+    }
     .btn {
-      background: #d97706; color: #fff; border: none; padding: 10px 16px; border-radius: 8px;
-      font-size: 13.5px; font-weight: bold; cursor: pointer; transition: all 0.15s;
-      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s;
     }
-    .btn:hover { background: #b45309; transform: translateY(-1px); }
-    .btn-sm { padding: 9px 13px; font-size: 12.8px; min-height: 38px; }
-    .btn-green { background: #059669; } .btn-green:hover { background: #047857; }
-    .btn-blue { background: #2563eb; } .btn-blue:hover { background: #1d4ed8; }
-    .btn-indigo { background: #4f46e5; } .btn-indigo:hover { background: #4338ca; }
-    .btn-pink { background: #db2777; } .btn-pink:hover { background: #be185d; }
-    .btn-orange { background: #ea580c; } .btn-orange:hover { background: #c2410c; }
-    .btn-yellow { background: #eab308; color: #111827; } .btn-yellow:hover { background: #ca8a04; }
-    .btn-dark { background: #475569; } .btn-dark:hover { background: #334155; }
-    .code-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-      padding: 16px; font-size: 14px; color: #e2e8f0; white-space: pre-wrap; word-break: keep-all;
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(252, 200, 0, 0.5);
     }
-    .scene-item {
-      background: #0f172a; border: 1px solid #334155; border-radius: 12px;
-      padding: 16px; margin-bottom: 12px;
+    .scene-card {
+      background: #131d31;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
-    .scene-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .scene-tag { font-weight: bold; color: #38bdf8; font-size: 14px; }
-    .real-badge { background: #059669; color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; font-weight: bold; }
-    .ai-badge { background: #4f46e5; color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; font-weight: bold; }
-    .reuse-badge { background: #d97706; color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; font-weight: bold; }
-    .prompt-label { font-size: 12px; font-weight: bold; color: #fbbf24; margin-top: 8px; }
-    .prompt-text { font-family: Consolas, monospace; font-size: 12.6px; color: #cbd5e1; margin: 4px 0 0 0; background: #1e293b; padding: 10px 12px; border-radius: 8px; }
-    table.match-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13.2px; }
-    table.match-table th, table.match-table td { border: 1px solid #334155; padding: 10px 12px; text-align: left; }
-    table.match-table th { background: #0f172a; color: #fbbf24; }
-    table.match-table td { background: #162033; color: #e2e8f0; }
-    .check-list { list-style: none; padding: 0; margin: 0; }
-    .check-list li {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      background: #0f172a; border-radius: 8px; margin-bottom: 8px; font-size: 13.8px;
+    .scene-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
     }
-    .check-list input[type="checkbox"] { width: 18px; height: 18px; accent-color: #d97706; cursor: pointer; flex-shrink: 0; }
-    .channel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 16px; }
-    .channel-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 18px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid #293548; padding: 8px 10px; text-align: left; }
+    th { background: #0b1220; color: var(--gold); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .ch-card {
+      background: #131d31;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .channel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #334155; padding-bottom: 10px; }
-    .channel-name { font-size: 15.5px; font-weight: bold; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
-    .channel-preview { font-size: 13px; color: #cbd5e1; white-space: pre-wrap; max-height: 190px; overflow-y: auto; background: #1e293b; padding: 12px; border-radius: 8px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .notice-box {
-      background: rgba(217, 119, 6, 0.14); border: 1px solid #d97706; border-radius: 10px;
-      padding: 12px 16px; font-size: 13.2px; color: #fde68a; margin-bottom: 16px;
-    }
-    .toast {
-      position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #fff;
-      padding: 14px 22px; border-radius: 12px; font-weight: bold; font-size: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    .ch-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    label.chk { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; margin: 5px 0; }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--gold);
+      color: #0f172a;
+      font-weight: 900;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
       z-index: 999;
+      font-size: 13.5px;
     }
-    .toast.show { opacity: 1; }
-    @media (max-width: 600px) { .channel-grid { grid-template-columns: 1fr; } }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-
-  <div class="topbar">
+  <header>
     <div>
-      <h1>🎬 제주 소원사 쇼츠 제작 & 6대 채널 원클릭 발행 마스터</h1>
-      <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">[AI 검색 급상승 대응 📱] 화제의 제주 소원사 모바일 법당, 30초 이용방법 완벽 안내</div>
+      <div class="brand">🕯️ 제주 소원사 쇼츠 마스터 복사기 (2026-12-03)</div>
+      <div class="sub">주제: 무료 소원등 켜면 저녁 7시 ‘스님 축원 완료 카톡’이 옵니다 · 45초 (신규 3씬 + 재활용 4씬 + 엔딩 3초)</div>
     </div>
-    <span class="badge">초고효율 39초 · 6씬+공용엔딩 · 루프 0%</span>
-  </div>
+    <div class="badge badge-reuse">⚡ 25분 컷 고속 생산 패키지</div>
+  </header>
 
-  <div class="container">
-
+  <div class="wrap">
     <!-- STEP 1 -->
-    <div class="step-card">
-      <div class="step-header">
-        <div>
-          <h2 class="step-title">STEP 1. 브루(Vrew) 원스톱 나레이션 대본 (약 36초 + 엔딩 3초 = 39초)</h2>
-          <div class="step-sub">브루 [텍스트로 비디오 만들기] 또는 [AI 음성 추가]에 그대로 붙여넣으세요. (추천: 차분하고 명료한 중저음)</div>
-        </div>
-        <button class="btn" onclick="copyById('vrew-script', '브루(Vrew) 나레이션 대본이 복사되었습니다!')">📋 대본 원클릭 복사</button>
+    <section class="section">
+      <div class="sec-title">
+        <span>STEP 1. 브루(Vrew) 원스톱 대본 (7씬 · 반복 0% 공식)</span>
+        <button class="btn" onclick="copyById('vrew-script', '브루 대본 복사 완료!')">📋 브루 대본 원클릭 복사</button>
       </div>
-      <div id="vrew-script" class="code-box">요즘 화제인 제주 소원사 모바일 법당,
-30초 만에 이용하는 법 알려드립니다.
+      <pre id="vrew-script">스마트폰으로 무료 소원등을 켜면,
+저녁 7시에 스님 축원 완료 카톡이 옵니다.
 
-첫째, 앱 설치 없이 스마트폰으로
-모바일 법당에 바로 입장합니다.
+절에 직접 가지 못해도 괜찮습니다.
+내손안의 법당에서 딱 10초면 충분해요.
 
-둘째, 무료 소원등을 켜고
-108 목탁과 사경으로 마음을 비워보세요.
+가족 건강, 사업 번창, 마음 평안까지,
+간절한 소원을 담아 무료로 등을 밝히면,
 
-셋째, 올린 소원은 매일 오전 10시
-스님이 직접 육성 축원합니다.
+다음날 오전 10시,
+제주 소원사 대웅전에서 스님이 직접 이름을 불러 축원합니다.
 
-단순 가상 체험이 아닌,
-실제 제주 소원사와 연결된 진짜 법당입니다.
+그리고 저녁 7시,
+정성껏 회향했다는 공식 카카오 알림톡이 내 폰으로 도착하죠.
 
-지금 네이버에 제주 소원사를 검색해
-내 손안의 법당을 만나보세요.</div>
-    </div>
+멀리서도 내 기도가 닿았다는 안도감,
+지친 하루 끝 가장 따뜻한 위로가 됩니다.
+
+오늘 밤, 제주 소원사 모바일 법당에서
+소중한 가족의 소원등을 무료로 밝혀보세요.</pre>
+    </section>
 
     <!-- STEP 2 -->
-    <div class="step-card">
-      <div class="step-header">
-        <div>
-          <h2 class="step-title">STEP 2. 구글 플로우(Google Flow) 6초 모션 프롬프트 (ref_photos 드래그&드롭)</h2>
-          <div class="step-sub">ref_photos의 01~06번 사진을 <b>Frames to Video</b>에 끌어다 놓고 아래 모션 프롬프트만 붙여넣으세요!</div>
+    <section class="section">
+      <div class="sec-title">
+        <span>STEP 2. 구글 플로우(Flow) 6초 모션 프롬프트</span>
+        <span class="badge badge-new">신규 3씬만 플로우 생성 · 나머지 4씬+엔딩은 ref_photos에서 바로 투입!</span>
+      </div>
+
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 01 (0~6초) — <code>01_scene01_카톡알림_후킹.jpg</code> → <code>scene01_카톡알림_후킹.mp4</code></span>
+          <span class="badge badge-new">🆕 신규 플로우 6초</span>
+        </div>
+        <pre id="flow-01">Slow gentle push-in camera motion toward the glowing smartphone screen held in the Korean woman's hands. The golden Buddhist lotus lantern light on the screen flickers softly and warmly, subtle warm golden notification shimmer rises gently at the top of the screen, soft evening indoor bokeh subtly breathes. Warm natural ambient room tone, quiet peaceful evening atmosphere, strictly no dialogue, no speech, 6 seconds cinematic photorealistic.</pre>
+        <button class="btn btn-sm" onclick="copyById('flow-01', 'Scene 01 영문 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
+      </div>
+
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 02 (6~12초) — <code>02_scene02_스마트폰_소원등점등_재활용.mp4</code></span>
+          <span class="badge badge-reuse">♻️ 재활용 클립 — 플로우 생성 생략, 바로 브루 투입!</span>
         </div>
       </div>
 
-      <div class="notice-box">
-        ⚡ <b>초고속 제작 팁:</b> 씬 1~3번은 신규 AI 레퍼런스 이미지를 사전 제작해 두었고, 씬 4~6번은 <b>실제 제주 소원사 사진</b>입니다. 씬 7번은 완성된 <b>공식 엔딩 3초 영상</b>이므로 바로 붙이시면 됩니다!
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 03 (12~18초) — <code>03_scene03_소원사_대웅전_부처님_재활용.mp4</code></span>
+          <span class="badge badge-reuse">♻️ 재활용 클립 — 플로우 생성 생략, 바로 브루 투입!</span>
+        </div>
       </div>
 
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 01 (0~6초) · ref_photos/01_모바일법당_화제오프닝.jpg → scene01_화제오프닝.mp4</span>
-          <div>
-            <span class="ai-badge">AI 레퍼런스 선제작</span>
-            <button class="btn btn-sm" onclick="copyById('p1', 'Scene 01 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 04 (18~24초) — <code>04_scene04_소원사_주지스님_축원_재활용.mp4</code></span>
+          <span class="badge badge-reuse">♻️ 재활용 클립 — 플로우 생성 생략, 바로 브루 투입!</span>
         </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 요즘 화제인 제주 소원사 모바일 법당, 30초 만에 이용하는 법 알려드립니다.</div>
-        <div id="p1" class="prompt-text">Slow, majestic cinematic push-in on the graceful Korean hands holding a softly glowing smartphone while the misty Hallasan mountain and traditional Korean Buddhist temple silhouette shimmer peacefully in the golden-hour background. Warm golden lantern light gently radiates from the phone, serene spiritual mood, photorealistic, 6 seconds. Gentle Jeju breeze and soft distant temple bell ambiance, strictly no dialogue, no speech.</div>
       </div>
 
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 02 (6~12초) · ref_photos/02_스마트폰_간편입장.jpg → scene02_간편입장.mp4</span>
-          <div>
-            <span class="ai-badge">AI 레퍼런스 선제작</span>
-            <button class="btn btn-sm" onclick="copyById('p2', 'Scene 02 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 05 (24~30초) — <code>05_scene05_저녁7시_회향알림톡.jpg</code> → <code>scene05_저녁7시_회향알림톡.mp4</code></span>
+          <span class="badge badge-new">🆕 신규 플로우 6초</span>
         </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 첫째, 앱 설치 없이 스마트폰으로 모바일 법당에 바로 입장합니다.</div>
-        <div id="p2" class="prompt-text">Gentle, warm cinematic slow zoom-in on the friendly Korean couple in their late 50s sitting at a sunlit wooden table, smiling warmly and nodding happily as they effortlessly view the smartphone together. Soft morning sunlight filters through sheer curtains, natural authentic expressions and hand motion, cozy Korean home atmosphere, 6 seconds. Quiet warm indoor room tone, strictly no dialogue, no speech.</div>
+        <pre id="flow-05">Smooth slow cinematic push-in toward the smartphone on the wooden tea table. The warm golden-yellow notification glow softly pulses on the smartphone screen, illuminating the wooden Buddhist prayer beads (yeomju) beside it, while delicate wisps of warm steam rise gently from the ceramic teacup. Serene peaceful evening room ambience, subtle warm chime feeling, strictly no dialogue, no speech, 6 seconds photorealistic 8K.</pre>
+        <button class="btn btn-sm" onclick="copyById('flow-05', 'Scene 05 영문 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
       </div>
 
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 03 (12~18초) · ref_photos/03_무료소원등_사경명상.jpg → scene03_소원등사경.mp4</span>
-          <div>
-            <span class="ai-badge">AI 레퍼런스 선제작</span>
-            <button class="btn btn-sm" onclick="copyById('p3', 'Scene 03 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 06 (30~36초) — <code>06_scene06_안도미소_저녁힐링.jpg</code> → <code>scene06_안도미소_저녁힐링.mp4</code></span>
+          <span class="badge badge-new">🆕 신규 플로우 6초</span>
         </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 둘째, 무료 소원등을 켜고 108 목탁과 사경으로 마음을 비워보세요.</div>
-        <div id="p3" class="prompt-text">Smooth poetic slow push-in on the cozy evening wooden desk with warm tea, wooden Buddhist prayer beads (yeomju), and a softly glowing smartphone illuminating a peaceful Korean woman's serene smiling face in gentle golden bokeh. Subtle warm light flicker, deeply calming meditative mood, photorealistic, 6 seconds. Quiet peaceful evening room tone with a single gentle distant wooden moktak tap, strictly no dialogue, no speech.</div>
+        <pre id="flow-06">Gentle slow dolly-in close-up on the Korean woman in her late 40s holding her smartphone warmly against her chest. She takes a soft, deeply relieved breath, her eyes soften with warmth and gratitude, and a serene peaceful smile blooms naturally across her face. Warm golden evening lamp glow, soft twilight window bokeh, quiet cozy room tone, strictly no dialogue, no speech, 6 seconds cinematic film look.</pre>
+        <button class="btn btn-sm" onclick="copyById('flow-06', 'Scene 06 영문 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
       </div>
 
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 04 (18~24초) · ref_photos/04_소원사_주지스님_사시예불.jpg → scene04_주지스님축원.mp4</span>
-          <div>
-            <span class="real-badge">⭐ 소원사 실제 사진</span>
-            <button class="btn btn-sm" onclick="copyById('p4', 'Scene 04 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Scene 07 (36~42초) — <code>07_scene07_사찰밤_빛나는연등_재활용.mp4</code></span>
+          <span class="badge badge-reuse">♻️ 재활용 클립 — 플로우 생성 생략, 바로 브루 투입!</span>
         </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 셋째, 올린 소원은 매일 오전 10시 스님이 직접 육성 축원합니다.</div>
-        <div id="p4" class="prompt-text">Gentle cinematic slow pan and subtle push-in on the Korean Buddhist monk earnestly chanting and praying inside Jeju Sowonsa temple during morning Sasi-yebul. Calm reverent posture, subtle natural breathing and prayer motion, warm golden altar lighting softly illuminating the serene scene. Keep original face and temple interior completely faithful and stable, 6 seconds. Subtle peaceful temple room tone, strictly no AI gibberish speech.</div>
       </div>
 
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 05 (24~30초) · ref_photos/05_소원사_대웅전_부처님.jpg → scene05_대웅전부처님.mp4</span>
-          <div>
-            <span class="real-badge">⭐ 소원사 실제 사진</span>
-            <button class="btn btn-sm" onclick="copyById('p5', 'Scene 05 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
+      <div class="scene-card">
+        <div class="scene-head">
+          <span>Ending (42~45초) — <code>08_소원사_공식엔딩_3초.mp4</code></span>
+          <span class="badge badge-reuse">♻️ 공용 공식엔딩 — 브루 타임라인 맨 뒤 바로 연결!</span>
         </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 단순 가상 체험이 아닌, 실제 제주 소원사와 연결된 진짜 법당입니다.</div>
-        <div id="p5" class="prompt-text">Slow, reverent cinematic push-in toward the golden Buddha statue at the main altar of Jeju Sowonsa temple. Warm golden light gently shimmers across the sacred altar, candles flicker softly, and subtle luminous dust motes float peacefully in the air. Preserve exact temple details and Buddha face without distortion, 6 seconds. Peaceful sacred temple room tone, strictly no dialogue, no speech.</div>
       </div>
-
-      <div class="scene-item">
-        <div class="scene-top">
-          <span class="scene-tag">Scene 06 (30~36초) · ref_photos/06_소원사_대웅전_외관.jpg → scene06_소원사외관.mp4</span>
-          <div>
-            <span class="real-badge">⭐ 소원사 실제 사진</span>
-            <button class="btn btn-sm" onclick="copyById('p6', 'Scene 06 모션 프롬프트 복사 완료!')">📋 2단계 6초 모션 복사</button>
-          </div>
-        </div>
-        <div style="font-size:13px; color:#94a3b8;">대사: 지금 네이버에 제주 소원사를 검색해 내 손안의 법당을 만나보세요.</div>
-        <div id="p6" class="prompt-text">Locked-off tripod shot with an extremely subtle, barely perceptible slow zoom-in (no forward camera movement, no walking, no scene change). Keep the exact real photo of Jeju Sowonsa temple building, white-and-red octagonal hall, stairs, stone path, and rows of golden Buddha statues 100% identical from the first frame to the last frame. Only gentle natural wind swaying the green tree leaves and soft shifting daylight clouds in the sky. Strictly zero architectural morphing, zero added text or signboards, photorealistic, 6 seconds. Gentle Jeju mountain breeze and soft birdsong, strictly no dialogue, no speech.</div>
-      </div>
-
-      <div class="scene-item" style="border-color:#d97706;">
-        <div class="scene-top">
-          <span class="scene-tag">Ending (36~39초) · ref_photos/07_소원사_공식엔딩_3초.mp4</span>
-          <span class="reuse-badge">♻️ 재활용 클립 — 플로우 생성 생략, 바로 브루 투입!</span>
-        </div>
-        <div style="font-size:13px; color:#fde68a;">제주 소원사 공식 엔딩 3초 영상이 이미 탑재되어 있습니다. 브루 타임라인 맨 뒤에 바로 붙이세요!</div>
-      </div>
-    </div>
+    </section>
 
     <!-- STEP 2.5 -->
-    <div class="step-card">
-      <div class="step-header">
-        <div>
-          <h2 class="step-title">STEP 2.5. 브루(Vrew) 자막 ↔ 영상 1:1 매칭표 & 원툴 체크리스트</h2>
-          <div class="step-sub">브루에서 영상 배치 + 디졸브 전환 + BGM/SFX + 엔딩 연결까지 1회 내보내기로 45분 컷 마감!</div>
-        </div>
-        <button class="btn btn-indigo" onclick="copyById('vrew-agent-cmd', '브루 AI 에이전트 일괄 지시문이 복사되었습니다!')">✨ 브루 에이전트 지시문 복사</button>
+    <section class="section">
+      <div class="sec-title">
+        <span>STEP 2.5. 브루(Vrew) 자막 ↔ 영상 1:1 매칭표 & AI 일괄 지시</span>
+        <button class="btn btn-sm" onclick="copyById('vrew-ai-cmd', '브루 에이전트 지시문 복사 완료!')">🤖 브루 AI 일괄 지시 복사</button>
       </div>
-
-      <table class="match-table">
+      <table>
         <thead>
-          <tr>
-            <th style="width:90px;">씬</th>
-            <th>브루 대사 구간</th>
-            <th style="width:190px;">투입 영상 파일</th>
-            <th style="width:170px;">1줄 요약 자막(8~10자)</th>
-          </tr>
+          <tr><th>구간</th><th>대사 시작 ~ 끝</th><th>투입 영상 파일</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>Scene 01</b></td><td>요즘 화제인 제주 소원사 모바일 법당, 30초 만에 이용하는 법 알려드립니다.</td><td><code>scene01_화제오프닝.mp4</code></td><td>화제의 모바일법당 / 30초 이용방법!</td></tr>
-          <tr><td><b>Scene 02</b></td><td>첫째, 앱 설치 없이 스마트폰으로 모바일 법당에 바로 입장합니다.</td><td><code>scene02_간편입장.mp4</code></td><td>1단계: 앱 없이 / 스마트폰 바로 입장</td></tr>
-          <tr><td><b>Scene 03</b></td><td>둘째, 무료 소원등을 켜고 108 목탁과 사경으로 마음을 비워보세요.</td><td><code>scene03_소원등사경.mp4</code></td><td>2단계: 무료 소원등 / 108목탁·사경 체험</td></tr>
-          <tr><td><b>Scene 04</b></td><td>셋째, 올린 소원은 매일 오전 10시 스님이 직접 육성 축원합니다.</td><td><code>scene04_주지스님축원.mp4</code></td><td>3단계: 매일 10시 / 스님 직접 육성축원</td></tr>
-          <tr><td><b>Scene 05</b></td><td>단순 가상 체험이 아닌, 실제 제주 소원사와 연결된 진짜 법당입니다.</td><td><code>scene05_대웅전부처님.mp4</code></td><td>가상 체험 아닌 / 실제 사찰 연결!</td></tr>
-          <tr><td><b>Scene 06</b></td><td>지금 네이버에 제주 소원사를 검색해 내 손안의 법당을 만나보세요.</td><td><code>scene06_소원사외관.mp4</code></td><td>네이버 검색! / 제주 소원사 법당</td></tr>
-          <tr><td><b>Ending</b></td><td>(나레이션 종료 후 3초 엔딩)</td><td><code>07_소원사_공식엔딩_3초.mp4</code></td><td>공식 연락처 엔딩 내장</td></tr>
+          <tr><td>0~6초</td><td>스마트폰으로 무료 소원등을 켜면 ~ 완료 카톡이 옵니다.</td><td><code>scene01_카톡알림_후킹.mp4</code> (🆕)</td></tr>
+          <tr><td>6~12초</td><td>절에 직접 가지 못해도 ~ 딱 10초면 충분해요.</td><td><code>02_scene02_스마트폰_소원등점등_재활용.mp4</code> (♻️)</td></tr>
+          <tr><td>12~18초</td><td>가족 건강, 사업 번창 ~ 무료로 등을 밝히면,</td><td><code>03_scene03_소원사_대웅전_부처님_재활용.mp4</code> (♻️)</td></tr>
+          <tr><td>18~24초</td><td>다음날 오전 10시 ~ 직접 이름을 불러 축원합니다.</td><td><code>04_scene04_소원사_주지스님_축원_재활용.mp4</code> (♻️)</td></tr>
+          <tr><td>24~30초</td><td>그리고 저녁 7시 ~ 내 폰으로 도착하죠.</td><td><code>scene05_저녁7시_회향알림톡.mp4</code> (🆕)</td></tr>
+          <tr><td>30~36초</td><td>멀리서도 내 기도가 닿았다는 ~ 위로가 됩니다.</td><td><code>scene06_안도미소_저녁힐링.mp4</code> (🆕)</td></tr>
+          <tr><td>36~42초</td><td>오늘 밤, 제주 소원사 ~ 무료로 밝혀보세요.</td><td><code>07_scene07_사찰밤_빛나는연등_재활용.mp4</code> (♻️)</td></tr>
+          <tr><td>42~45초</td><td>(공식 엔딩 — 연락처 064-805-2007 / 010-4912-1083)</td><td><code>08_소원사_공식엔딩_3초.mp4</code> (♻️)</td></tr>
         </tbody>
       </table>
-
-      <div style="margin-bottom:14px;">
-        <div class="prompt-label">★ 브루 AI 에이전트 일괄 지시문 (원클릭 복사 후 브루 채팅창에 붙여넣기)</div>
-        <div id="vrew-agent-cmd" class="prompt-text">자막 키워드에 #fcc800 포인트, 강조 지점에 딩동 효과음, 배경음악은 추천곡으로 교체하고 영상 전체 구간 빈틈없이 깔아줘.</div>
-      </div>
-
-      <ul class="check-list">
-        <li><input type="checkbox" /> <b>음성 & 무음 삭제:</b> 브루 AI 음성(차분한 중저음) 생성 후 무음 구간 자동 삭제</li>
-        <li><input type="checkbox" /> <b>영상 배치 & 전환:</b> <code>scene01~06</code> 배치 후 [화면 전환] → <b>디졸브(0.3초)</b> → [모든 장면에 적용]</li>
-        <li><input type="checkbox" /> <b>BGM & SFX:</b> 잔잔한 힐링 BGM (볼륨 15~18%), 0초 <code>Whoosh</code>, 강조 지점 <code>Ding</code></li>
-        <li><input type="checkbox" /> <b>브루 원툴 마감:</b> 맨 뒤에 <code>07_소원사_공식엔딩_3초.mp4</code> 연결 후 1080p 내보내기!</li>
-      </ul>
-    </div>
+      <pre id="vrew-ai-cmd">자막 키워드에 #fcc800 포인트, 강조 지점에 딩동 효과음, 배경음악은 추천곡으로 교체하고 영상 전체 구간 빈틈없이 깔아줘.</pre>
+      <label class="chk"><input type="checkbox" /> 브루 내장 AI 음성 생성 + 무음 구간 자동 정리 완료</label>
+      <label class="chk"><input type="checkbox" /> 7개 클립 + 맨 뒤 <code>08_소원사_공식엔딩_3초.mp4</code> 배치 완료</label>
+      <label class="chk"><input type="checkbox" /> [화면 전환] → <code>디졸브(0.3초)</code> → [모든 장면에 적용] 완료</label>
+      <label class="chk"><input type="checkbox" /> BGM 볼륨 15~18% + 0초 <code>Whoosh</code> / 24초 <code>Ding</code> SFX 확인 → 1080p 내보내기</label>
+    </section>
 
     <!-- STEP 3 -->
-    <div class="step-card">
-      <div class="step-header">
-        <div>
-          <h2 class="step-title">STEP 3. 캡컷(CapCut) 정밀 마감 체크리스트 (선택)</h2>
-          <div class="step-sub">브루 원툴로 끝내셔도 충분하며, 캡컷 추가 연출 시 아래 4가지만 확인하세요.</div>
-        </div>
-      </div>
-      <ul class="check-list">
-        <li><input type="checkbox" /> <b>0초 귀를 여는 SFX:</b> 첫 자막 등장과 동시에 <code>Whoosh</code> 효과음 (-12dB)</li>
-        <li><input type="checkbox" /> <b>황금 1줄 요약 자막:</b> 세로 60~65% 위치, 레몬 옐로우 + 소프트 섀도우, [인] <code>탄성 드롭</code> / [아웃] <code>없음</code></li>
-        <li><input type="checkbox" /> <b>공식 엔딩 규격:</b> 폰트 <b>코트라 볼드체(KOTRA BOLD)</b> + 인(In) <b>축소 2</b> (0.3~0.5초)</li>
-        <li><input type="checkbox" /> <b>대표 썸네일 세팅:</b> <code>ref_photos/00_유튜브쇼츠_대표썸네일.jpg</code> 적용</li>
-      </ul>
-    </div>
+    <section class="section">
+      <div class="sec-title"><span>STEP 3. 캡컷(CapCut) 선택 마감 체크리스트 (브루 원툴 마감 시 생략 가능)</span></div>
+      <label class="chk"><input type="checkbox" /> 엔딩 폰트 <code>코트라 볼드체(KOTRA BOLD)</code> + 인(In) <code>축소 2</code> (0.3~0.5초) 확인</label>
+      <label class="chk"><input type="checkbox" /> 0초 첫 자막 <code>Whoosh</code> SFX + 24초 카톡 알림 구간 <code>Ding</code> SFX 확인</label>
+      <label class="chk"><input type="checkbox" /> 대표 썸네일 <code>00_유튜브쇼츠_대표썸네일.jpg</code> 세팅 후 1080p 최종 내보내기</label>
+    </section>
 
-    <!-- STEP 4: 6대 채널 -->
-    <div class="step-card">
-      <div class="step-header">
-        <div>
-          <h2 class="step-title">STEP 4. 6대 채널 원클릭 발행 툴바</h2>
-          <div class="step-sub">★ 네이버 클립 선발행 → 아래 블로그 복사기로 글 발행 시 우측 [내 클립] 버튼으로 삽입하세요! (1타 2피)</div>
-        </div>
-      </div>
-
-      <div class="channel-grid">
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 🎬 1. 유튜브 쇼츠</span></div>
-            <div class="channel-preview" id="yt-title">화제의 제주소원사 모바일 법당, 30초 만에 무료 이용하는 방법!</div>
-            <div style="display:none;" id="yt-desc">요즘 네이버와 구글에서 화제가 되고 있는 제주 소원사 모바일 법당의 3단계 초간단 이용방법을 30초 만에 정리해 드립니다. 복잡한 앱 설치나 회원가입 없이 스마트폰으로 바로 입장해 무료 소원등을 켜고, 108 목탁 명상과 사경으로 마음을 비우실 수 있습니다.
-
-무엇보다 단순한 가상 체험이 아니라, 올려주신 소원지를 매일 오전 10시 제주 소원사 대웅전 사시예불에서 주지 스님이 직접 육성으로 축원해 드리는 실제 사찰 연결 서비스입니다.
-
-🙏 제주 소원사 공식 모바일 법당: https://sowonpray.vercel.app
-📞 종무소 유선 상담: 064-805-2007
-📱 직통 모바일 상담: 010-4912-1083
-📍 오시는 길: 제주시 죽성서길 75 (구주소: 오등동 935번지)
-
-#제주소원사 #모바일법당 #온라인법당 #소원등 #사시예불 #108목탁 #제주사찰 #shorts</div>
-            <div style="display:none;" id="yt-tags">소원사, 제주소원사, 제주 소원사, 모바일법당, 온라인법당, 내손안의법당, 내손안의 법당, 손안의법당, 손안의 법당, 소원등, 인등, 연등, 천도재, 제사, 기일제사, 위패, 위패봉안, 예수재, 생전예수재, 사시예불, 108목탁, 제주사찰, 제주 사찰, 제주절, 제주 절, 제주도절, 제주도 절, 제주도사찰, 제주도 사찰, 불교, 석가모니, 불교쇼츠, 불교명상, 소원성취</div>
-            <div style="display:none;" id="yt-comment">🙏 앱 설치 없이 30초 만에 입장하는 '제주 소원사 모바일 법당'에서 오늘 무료 소원등을 켜보세요!
-
-🏮 공식 모바일 법당 바로가기: https://sowonpray.vercel.app
-🔍 네이버에서 '제주 소원사' 또는 '모바일법당'을 검색해 보세요!
-📞 종무소 상담: 064-805-2007 / 010-4912-1083
-📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</div>
+    <!-- STEP 4 -->
+    <section class="section">
+      <div class="sec-title"><span>STEP 4. 6대 채널 원클릭 발행 대시보드</span></div>
+      <div class="grid-2">
+        <!-- 1. YouTube Shorts -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>🎬 1. 유튜브 쇼츠</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
           </div>
-          <div class="btn-group">
-            <button class="btn btn-sm" onclick="copyById('yt-title', '유튜브 제목 복사 완료!')">📋 제목 복사</button>
-            <button class="btn btn-sm btn-blue" onclick="copyById('yt-desc', '유튜브 설명 복사 완료!')">📋 설명 복사</button>
-            <button class="btn btn-sm btn-indigo" onclick="copyById('yt-tags', '유튜브 표준 태그 복사 완료!')">📋 태그 복사</button>
-            <button class="btn btn-sm btn-dark" onclick="copyById('yt-comment', '유튜브 고정댓글 복사 완료!')">📌 고정댓글 복사</button>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('yt-title', '유튜브 제목 복사!')">📋 제목</button>
+            <button class="btn btn-sm" onclick="copyById('yt-desc', '유튜브 설명 복사!')">📋 설명</button>
+            <button class="btn btn-sm" onclick="copyById('yt-tags', '유튜브 태그 복사!')">📋 태그</button>
+            <button class="btn btn-sm btn-outline" onclick="copyById('yt-pin', '유튜브 고정댓글 복사!')">📌 고정댓글</button>
           </div>
+          <pre id="yt-title">무료 소원등 켜면 저녁 7시 스님 축원 완료 카톡이 옵니다 | 제주소원사 내손안의 법당</pre>
+          <pre id="yt-desc">제주소원사 모바일법당에서는 스마트폰으로 누구나 10초 만에 무료 소원등을 밝힐 수 있습니다. 접수하신 소원등은 다음날 오전 10시 제주 소원사 대웅전 사시예불에서 스님께서 직접 이름을 불러 축원해 드리며, 저녁 7시에 공식 카카오 회향 알림톡으로 축원 완료 안내까지 보내드립니다.
+
+🕯️ 제주 소원사 내손안의 법당 (무료 소원등 켜기)
+👉 https://sowonpray.vercel.app/?src=youtube
+
+📞 제주 소원사 종무소 문의
+064-805-2007 / 010-4912-1083
+
+📍 제주 소원사 위치
+제주시 죽성서길 75 (구주소: 오등동 935번지)
+
+#제주소원사 #모바일법당 #내손안의법당 #소원등 #사시예불 #카카오알림톡 #불교쇼츠 #shorts</pre>
+          <pre id="yt-tags" style="display:none">소원사, 제주소원사, 제주 소원사, 모바일법당, 온라인법당, 내손안의 법당, 내손안의법당, 소원등, 인등, 연등, 천도재, 제사, 기일제사, 위패, 위패봉안, 예수재, 생전예수재, 사시예불, 108목탁, 제주사찰, 제주 사찰, 제주절, 제주 절, 제주도절, 제주도 절, 제주도사찰, 제주도 사찰, 불교, 석가모니, 불교쇼츠, 불교명상, 소원성취</pre>
+          <pre id="yt-pin" style="display:none">📞 제주 소원사 종무소 상담: 064-805-2007 / 010-4912-1083
+🔍 네이버에서 [제주 소원사 모바일 법당]을 검색해 보세요!
+
+🕯️ 10초 무료 소원등 켜기 (저녁 7시 스님 축원 회향 알림톡 발송)
+👉 https://sowonpray.vercel.app/?src=youtube
+
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</pre>
         </div>
 
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 🟢 2. 네이버 클립 (★ 5태그 엄수)</span></div>
-            <div class="channel-preview" id="clip-all">요즘 화제인 제주 소원사 모바일 법당, 앱 설치 없이 30초 만에 이용하는 법!
-무료 소원등·108목탁·사경은 물론, 매일 오전 10시 스님이 직접 육성 축원해 드립니다.
-📞 제주 소원사 상담: 064-805-2007 / 010-4912-1083
+        <!-- 2. Naver Clip -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>🟢 2. 네이버 클립 (5태그 엄수!)</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('clip-all', '네이버 클립 본문+5태그 복사!')">📋 본문+5태그</button>
+            <button class="btn btn-sm btn-outline" onclick="copyById('clip-tags', '네이버 클립 5태그 복사!')">🏷️ 5태그만</button>
+          </div>
+          <pre id="clip-all">스마트폰으로 10초 만에 무료 소원등을 켜면, 다음날 오전 10시 제주 소원사 대웅전 스님 축원 후 저녁 7시 공식 카카오 회향 알림톡까지 보내드립니다 🙏
+📞 종무소 064-805-2007 / 010-4912-1083
 
-#제주소원사 #모바일법당 #무료소원등 #사시예불 #제주사찰</div>
-            <div style="display:none;" id="clip-tags">#제주소원사 #모바일법당 #무료소원등 #사시예불 #제주사찰</div>
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-green" onclick="copyById('clip-all', '네이버 클립 본문+5태그 복사 완료!')">📋 본문 + 5태그 복사</button>
-            <button class="btn btn-sm btn-dark" onclick="copyById('clip-tags', '네이버 클립 5태그만 복사 완료!')">🏷️ 5대 태그만 복사</button>
-          </div>
+#제주소원사 #모바일법당 #내손안의법당 #소원등 #사시예불</pre>
+          <pre id="clip-tags" style="display:none">#제주소원사 #모바일법당 #내손안의법당 #소원등 #사시예불</pre>
         </div>
 
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 📸 3. 인스타그램 릴스</span></div>
-            <div class="channel-preview" id="ig-caption">요즘 네이버·구글에서 화제인 '제주 소원사 모바일 법당', 30초 만에 이용하는 방법 알려드려요! 🙏
+        <!-- 3. Instagram Reels -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>📸 3. 인스타그램 릴스</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('ig-cap', '인스타 캡션 복사!')">📋 릴스 캡션</button>
+            <button class="btn btn-sm btn-outline" onclick="copyById('ig-pin', '인스타 고정댓글 복사!')">📌 고정댓글</button>
+          </div>
+          <pre id="ig-cap">무료 소원등 하나 켰을 뿐인데, 저녁 7시에 스님 축원 완료 카톡이 옵니다 🕯️
 
-1️⃣ 앱 설치 없이 스마트폰으로 바로 입장
-2️⃣ 무료 소원등 켜기 · 108 목탁 명상 · 한 줄 사경 체험
-3️⃣ 올리신 소원은 매일 오전 10시 대웅전 사시예불에서 스님이 직접 육성 축원!
+절에 직접 갈 시간은 없지만,
+가족 건강·사업 번창·마음 평안을 간절히 빌고 싶은 날 있죠.
 
-단순 가상 체험이 아니라 실제 제주 소원사 도량과 연결된 진짜 신행 공간입니다.
-지금 프로필 링크에서 내 손안의 법당을 무료로 만나보세요.
+제주 소원사 ‘내손안의 법당’에서 딱 10초만 무료 소원등을 켜두시면
+다음날 오전 10시 대웅전 사시예불에서 스님이 직접 이름을 불러 축원하고,
+저녁 7시에 공식 카카오 알림톡으로 회향 안내까지 보내드립니다 🙏
 
-📌 모바일 법당 입장: 프로필 링크 클릭
-📞 종무소 상담: 064-805-2007 / 010-4912-1083
-🔍 네이버에서 '제주 소원사' 검색
+👉 프로필 링크에서 지금 바로 무료 소원등 켜기
+🔍 네이버 검색: 제주 소원사 모바일 법당
+📞 종무소 문의: 064-805-2007 / 010-4912-1083
 📍 제주시 죽성서길 75 (구주소: 오등동 935번지)
 
-#제주소원사 #모바일법당 #온라인법당 #내손안의법당 #손안의법당 #무료소원등 #사시예불 #108목탁 #사경 #제주사찰 #제주절 #불교명상 #소원성취</div>
-            <div style="display:none;" id="ig-comment">🙏 무료 소원등 켜기와 모바일 법당 이용법은 프로필 링크에서 바로 체험하실 수 있습니다! 궁금한 불사(인등·위패·천도재·생전예수재)는 댓글이나 종무소(064-805-2007 / 010-4912-1083)로 편하게 문의해 주세요.</div>
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-pink" onclick="copyById('ig-caption', '인스타 캡션+태그 복사 완료!')">📋 캡션 + 태그 복사</button>
-            <button class="btn btn-sm btn-dark" onclick="copyById('ig-comment', '인스타 고정댓글 복사 완료!')">📌 인스타 고정댓글 복사</button>
-          </div>
+#제주소원사 #모바일법당 #내손안의법당 #무료소원등 #소원등 #사시예불 #제주사찰 #제주절 #가족건강 #사업번창 #마음평안 #불교명상</pre>
+          <pre id="ig-pin" style="display:none">🙏 오늘 밤 소중한 가족을 위해 10초 무료 소원등을 밝혀보세요!
+프로필 상단 링크 클릭 또는 네이버에 ‘제주 소원사 모바일 법당’ 검색 🕯️
+📞 종무소: 064-805-2007 / 010-4912-1083</pre>
         </div>
 
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 🧵 4. 스레드 (5초 컷)</span></div>
-            <div class="channel-preview" id="threads-text">요즘 네이버·구글 AI가 추천하는 '제주 소원사 모바일 법당', 앱 없이 30초 만에 이용하는 법 🙏
-무료 소원등 켜고 매일 오전 10시 스님의 육성 사시예불 축원까지 바로 받아보세요!
-👉 https://sowonpray.vercel.app (문의: 064-805-2007 / 010-4912-1083)</div>
+        <!-- 4. Threads -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>🧵 4. 스레드 (Threads)</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
           </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-dark" onclick="copyById('threads-text', '스레드 2줄 글+링크 복사 완료!')">📋 2줄 글 + 링크 복사</button>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('th-body', '스레드 본문 복사!')">📋 본문</button>
+            <button class="btn btn-sm btn-outline" onclick="copyById('th-reply', '스레드 첫댓글 링크 복사!')">🔗 첫댓글 링크</button>
           </div>
+          <pre id="th-body">스마트폰으로 10초 만에 무료 소원등을 켜두면,
+다음날 오전 10시 제주 소원사 대웅전에서 스님이 직접 축원하고
+저녁 7시에 공식 카카오 회향 알림톡까지 보내드립니다 🕯️
+
+지친 하루 끝, 내 기도가 닿았다는 카톡 한 통이
+생각보다 큰 위로가 되더라고요.
+오늘 밤 가족을 위해 작은 등 하나 켜두고 주무세요 🙏</pre>
+          <pre id="th-reply">10초 무료 소원등 켜기 (제주 소원사 내손안의 법당)
+👉 https://sowonpray.vercel.app/?src=threads</pre>
         </div>
 
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 🥕 5. 당근 비즈프로필</span></div>
-            <div class="channel-preview" id="karrot-text">[제주 소원사] 요즘 화제인 '모바일 법당' 30초 이용방법 안내 🙏
-
-안녕하세요, 오등동 한라산 자락에 자리한 제주 소원사입니다.
-최근 네이버와 구글에서 '모바일법당' 검색 시 제주 소원사 모바일 법당이 소개되면서 이용방법을 여쭤보시는 분들이 정말 많아졌습니다.
-
-복잡한 앱 설치 없이 스마트폰으로 바로 입장해 무료 소원등 켜기, 108 목탁 명상, 사경을 하실 수 있고, 올리신 소원은 매일 오전 10시 스님이 직접 사시예불에서 축원해 드립니다.
-바쁜 일상 속에서도 내 손안의 법당에서 편안히 마음 쉬어가세요.
-
-🏮 모바일 법당 바로가기: https://sowonpray.vercel.app
-📞 종무소 상담: 064-805-2007 / 010-4912-1083
-📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</div>
+        <!-- 5. Daangn -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>🥕 5. 당근 비즈프로필/소식</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
           </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-orange" onclick="copyById('karrot-text', '당근 제주 도민 소식 복사 완료!')">📋 당근 소식 복사</button>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('dg-body', '당근 소식 복사!')">📋 당근 소식 복사</button>
           </div>
+          <pre id="dg-body">[제주 소원사] 스마트폰 10초 무료 소원등 켜면, 저녁 7시 스님 축원 회향 카톡까지! 🕯️
+
+바쁜 일상 속 절에 자주 들르기 어려운 제주 도민·불자님들을 위해 ‘내손안의 법당’을 운영하고 있습니다.
+무료 소원등을 올려주시면 다음날 오전 10시 대웅전 사시예불 축원 후 저녁 7시 공식 카카오 알림톡으로 회향 안내를 보내드립니다.
+
+👉 무료 소원등 켜기: https://sowonpray.vercel.app/?src=daangn
+📍 위치: 제주시 죽성서길 75 (구주소: 오등동 935번지)
+📞 종무소: 064-805-2007 / 010-4912-1083</pre>
         </div>
 
-        <div class="channel-box">
-          <div>
-            <div class="channel-head"><span class="channel-name"><input type="checkbox" /> 💬 6. 카카오톡 비즈채널</span></div>
-            <div class="channel-preview" id="kakao-text">🙏 [제주 소원사 안내] 화제의 '모바일 법당' 30초 초간단 이용방법!
-
-불자님, 평안하신지요. 제주 소원사입니다.
-최근 네이버와 구글에서 제주 소원사 모바일 법당이 많은 관심을 받으면서, 처음 오시는 분들을 위해 30초 만에 따라 하실 수 있는 이용방법 안내 영상을 준비했습니다.
-
-① 앱 설치 없이 링크 클릭으로 바로 입장
-② 무료 소원등 켜기 · 108 목탁 · 사경 체험
-③ 매일 오전 10시 대웅전 사시예불 스님 직접 축원
-
-가족·지인분들과도 함께 나누시어 따뜻한 공덕 쌓으시길 발원합니다.
-
-🏮 모바일 법당 바로가기: https://sowonpray.vercel.app
-📞 종무소 상담: 064-805-2007 / 010-4912-1083
-📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</div>
+        <!-- 6. KakaoTalk -->
+        <div class="ch-card">
+          <div class="ch-head">
+            <span>💬 6. 카카오톡 비즈채널 / 단톡방</span>
+            <label class="chk" style="margin:0"><input type="checkbox" /> 완료</label>
           </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-yellow" onclick="copyById('kakao-text', '카카오톡 공유용 포스트 복사 완료!')">📋 카톡 포스트 복사</button>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="copyById('kk-body', '카톡 공유 문구 복사!')">📋 카톡 문구 복사</button>
           </div>
+          <pre id="kk-body">[제주 소원사 내손안의 법당 안내 🕯️]
+
+불자님, 안녕하십니까 🙏
+제주 소원사 모바일 법당에 무료 소원등을 밝혀주시면, 다음날 오전 10시 대웅전 사시예불에서 스님께서 정성껏 축원 올린 뒤 저녁 7시에 공식 카카오 회향 알림톡으로 안내해 드리고 있습니다.
+
+가족·지인분들께도 아래 링크를 편히 공유해 주세요.
+
+👉 무료 소원등 켜기
+https://sowonpray.vercel.app/?src=kakao
+
+📞 종무소 문의: 064-805-2007 / 010-4912-1083
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</pre>
         </div>
       </div>
-    </div>
-
+    </section>
   </div>
 
-  <div id="toast" class="toast">복사되었습니다!</div>
+  <div id="toast">복사되었습니다!</div>
 
   <script>
+    function copyById(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.innerText || el.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = '✅ ' + msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
-    }
-    function copyById(id, msg) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const text = el.innerText || el.textContent;
-      navigator.clipboard.writeText(text.trim()).then(() => {
-        showToast(msg || '복사되었습니다!');
-      }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text.trim();
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(msg || '복사되었습니다!');
-      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
     }
   </script>
 </body>
