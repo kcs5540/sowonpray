@@ -966,7 +966,7 @@ export default function MobileAdminView({
     showToast(`진행 상태가 [${statusLabels[newStatus] || newStatus}]로 변경되었습니다. (→ [${destTab}] 탭)`)
   }
 
-  // 담당자 배정 및 이관
+  // 담당자 배정 및 이관 (누구에서 누구로 변경됐는지 이전 -> 이후 자동 기록)
   const handleAssignPrayer = async (prayerId, staffCode, staffName) => {
     const target = prayers.find(
       (p) =>
@@ -974,8 +974,11 @@ export default function MobileAdminView({
         (p.db_id && String(p.db_id) === String(prayerId))
     )
     const dbId = String(target?.db_id || target?.id || prayerId)
+    const prevCode = String(target?.assigned_to_code || '')
+    const prevName = target?.assigned_to_name || '미배정'
     const nextCode = staffCode || null
     const nextName = staffName || null
+    if (prevCode === String(nextCode || '')) return
 
     setPrayers((prev) =>
       prev.map((p) => {
@@ -1002,7 +1005,9 @@ export default function MobileAdminView({
     appendConsultationLog(
       dbId,
       'assign',
-      nextName ? `담당자를 [${nextName}]님으로 배정/변경` : '담당자 배정 해제 (미배정)'
+      nextName
+        ? `담당자 변경: [${prevName} → ${nextName}]`
+        : `담당자 해제: [${prevName} → 미배정]`
     )
     showToast(nextName ? `👤 담당자가 [${nextName}]님으로 지정되었습니다.` : '담당자 지정이 해제되었습니다.')
   }
@@ -2017,18 +2022,34 @@ export default function MobileAdminView({
                                       : log.action_type === 'payment'
                                       ? '💰'
                                       : '📝'
+                                  const isSystemLog = log.action_type !== 'memo'
                                   return (
                                     <div
                                       key={log.id}
-                                      className="p-2 rounded-lg bg-white border border-[#EAE1D0] text-[11.5px] space-y-0.5"
+                                      className={`p-2 rounded-lg border text-[11.5px] space-y-0.5 ${
+                                        isSystemLog
+                                          ? 'bg-[#F3F6FA] border-[#D5E0EE]'
+                                          : 'bg-white border-[#EAE1D0]'
+                                      }`}
                                     >
-                                      <div className="flex items-center justify-between text-[10.5px] text-[#8C7D6B]">
-                                        <span className="font-bold text-[#5C4B35]">
-                                          {icon} {log.author_name || '관리자'}
+                                      <div className="flex items-center justify-between text-[10.5px] text-[#8C7D6B] gap-1">
+                                        <span className="font-bold text-[#5C4B35] flex items-center gap-1 flex-wrap">
+                                          <span>{icon} {log.author_name || '관리자'}</span>
+                                          <span
+                                            className={`px-1.5 py-0.2 rounded text-[9.5px] font-extrabold ${
+                                              isSystemLog
+                                                ? 'bg-sky-100 text-sky-800'
+                                                : 'bg-amber-100 text-amber-900'
+                                            }`}
+                                          >
+                                            {isSystemLog ? '시스템' : '상담일지'}
+                                          </span>
                                         </span>
-                                        <span className="font-mono">{timeLabel}</span>
+                                        <span className="font-mono shrink-0">{timeLabel}</span>
                                       </div>
-                                      <p className="text-[#2E2214] leading-snug break-keep">{log.memo}</p>
+                                      <p className={`leading-snug break-keep ${isSystemLog ? 'text-[#2B3D52] font-semibold' : 'text-[#2E2214]'}`}>
+                                        {log.memo}
+                                      </p>
                                     </div>
                                   )
                                 })}
