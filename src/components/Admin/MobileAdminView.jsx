@@ -1454,24 +1454,24 @@ export default function MobileAdminView({
         </div>
       </header>
 
-      {/* 2. 현대적 세그먼트 컨트롤 탭 (슬림 콤팩트 높이 & 하단 본문과의 확실한 시각적 분리) */}
-      <nav className="bg-[#DDD5C5] p-1.5 border-b-2 border-[#C5BBA7] shadow-[0_2px_5px_rgba(0,0,0,0.04)] shrink-0">
-        <div className={`grid ${isMasterOrTempleAdmin ? 'grid-cols-6' : 'grid-cols-5'} gap-1`}>
+      {/* 2. 현대적 세그먼트 컨트롤 탭 (모바일 가로 스와이프 지원 & 슬림 콤팩트 높이) */}
+      <nav className="bg-[#DDD5C5] px-1.5 pt-2 pb-1.5 border-b-2 border-[#C5BBA7] shadow-[0_2px_5px_rgba(0,0,0,0.04)] shrink-0">
+        <div className="flex items-stretch gap-1.5 overflow-x-auto no-scrollbar pt-1">
           {/* 1) 소원등 탭 (매일 아침 축원 명부 최우선) */}
           <button
             type="button"
             onClick={() => setActiveTab('lanterns')}
-            className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
+            className={`shrink-0 min-w-[76px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
               activeTab === 'lanterns'
                 ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                 : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
             }`}
           >
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-              <Flame className={`w-3.5 h-3.5 ${activeTab === 'lanterns' ? 'text-amber-600' : 'text-[#7A6F5D]'}`} />
-              <span className="truncate">소원등</span>
+            <div className="flex items-center gap-1 text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+              <Flame className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'lanterns' ? 'text-amber-600' : 'text-[#7A6F5D]'}`} />
+              <span>소원등</span>
             </div>
-            <div className="text-[13px] sm:text-sm font-black leading-tight mt-0.5 text-amber-800">
+            <div className="text-[13px] sm:text-sm font-black leading-tight mt-0.5 text-amber-800 whitespace-nowrap">
               {isAfterToday11AM ? '점등' : '오늘'} {todayLanterns.length}위
             </div>
           </button>
@@ -1480,7 +1480,7 @@ export default function MobileAdminView({
           <button
             type="button"
             onClick={() => setActiveTab('bulsa')}
-            className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center relative ${
+            className={`shrink-0 min-w-[78px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center relative ${
               activeTab === 'bulsa'
                 ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                 : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
@@ -1488,17 +1488,17 @@ export default function MobileAdminView({
           >
             {pendingBulsaCount > 0 && (
               <span
-                className="absolute -top-1 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#DDD5C5]"
+                className="absolute -top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#DDD5C5]"
                 title={`미처리 대기 불사상담 ${pendingBulsaCount}건`}
               >
                 {pendingBulsaCount}
               </span>
             )}
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-              <AlertCircle className={`w-3.5 h-3.5 ${activeTab === 'bulsa' ? 'text-red-600' : 'text-[#7A6F5D]'}`} />
-              <span className="truncate">불사상담</span>
+            <div className="flex items-center gap-1 text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+              <AlertCircle className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'bulsa' ? 'text-red-600' : 'text-[#7A6F5D]'}`} />
+              <span>불사상담</span>
             </div>
-            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5 whitespace-nowrap">
               {bulsaInquiries.length}건
             </div>
           </button>
@@ -1507,7 +1507,7 @@ export default function MobileAdminView({
           <button
             type="button"
             onClick={() => setActiveTab('visits')}
-            className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center relative ${
+            className={`shrink-0 min-w-[78px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center relative ${
               activeTab === 'visits'
                 ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                 : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
@@ -1515,17 +1515,17 @@ export default function MobileAdminView({
           >
             {visitGroups.today.length > 0 && (
               <span
-                className="absolute -top-1 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-sky-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#DDD5C5]"
+                className="absolute -top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-sky-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#DDD5C5]"
                 title={`오늘 방문 예약 ${visitGroups.today.length}건`}
               >
                 {visitGroups.today.length}
               </span>
             )}
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-              <Calendar className={`w-3.5 h-3.5 ${activeTab === 'visits' ? 'text-sky-600' : 'text-[#7A6F5D]'}`} />
-              <span className="truncate">방문차담</span>
+            <div className="flex items-center gap-1 text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+              <Calendar className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'visits' ? 'text-sky-600' : 'text-[#7A6F5D]'}`} />
+              <span>방문차담</span>
             </div>
-            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5 whitespace-nowrap">
               {visits.length}건
             </div>
           </button>
@@ -1534,17 +1534,17 @@ export default function MobileAdminView({
           <button
             type="button"
             onClick={() => setActiveTab('members')}
-            className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
+            className={`shrink-0 min-w-[78px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
               activeTab === 'members'
                 ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                 : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
             }`}
           >
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-              <Users className={`w-3.5 h-3.5 ${activeTab === 'members' ? 'text-emerald-600' : 'text-[#7A6F5D]'}`} />
-              <span className="truncate">신도장부</span>
+            <div className="flex items-center gap-1 text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+              <Users className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'members' ? 'text-emerald-600' : 'text-[#7A6F5D]'}`} />
+              <span>신도장부</span>
             </div>
-            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5 whitespace-nowrap">
               {members.length}명
             </div>
           </button>
@@ -1553,17 +1553,17 @@ export default function MobileAdminView({
           <button
             type="button"
             onClick={() => setActiveTab('notices')}
-            className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
+            className={`shrink-0 min-w-[78px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
               activeTab === 'notices'
                 ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                 : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
             }`}
           >
-            <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-              <Megaphone className={`w-3.5 h-3.5 ${activeTab === 'notices' ? 'text-[#C59B27]' : 'text-[#7A6F5D]'}`} />
-              <span className="truncate">공지관리</span>
+            <div className="flex items-center gap-1 text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+              <Megaphone className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'notices' ? 'text-[#C59B27]' : 'text-[#7A6F5D]'}`} />
+              <span>공지관리</span>
             </div>
-            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5">
+            <div className="text-[13.5px] sm:text-sm font-black leading-tight mt-0.5 whitespace-nowrap">
               {notices.length}건
             </div>
           </button>
@@ -1573,18 +1573,15 @@ export default function MobileAdminView({
             <button
               type="button"
               onClick={() => setActiveTab('merit_policy')}
-              className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
+              className={`shrink-0 min-w-[78px] sm:flex-1 py-1.5 px-2.5 text-center rounded-lg transition cursor-pointer flex items-center justify-center ${
                 activeTab === 'merit_policy'
                   ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
                   : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
               }`}
             >
-              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
-                <SlidersHorizontal className={`w-3.5 h-3.5 ${activeTab === 'merit_policy' ? 'text-amber-700' : 'text-[#7A6F5D]'}`} />
-                <span className="truncate">공덕설정</span>
-              </div>
-              <div className="text-[12px] sm:text-[13px] font-black leading-tight mt-0.5 text-amber-900">
-                {Number(getActiveMeritPolicy().lantern_points || 300).toLocaleString()}
+              <div className="flex items-center gap-1 text-[12px] sm:text-xs font-bold leading-tight whitespace-nowrap">
+                <SlidersHorizontal className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'merit_policy' ? 'text-amber-700' : 'text-[#7A6F5D]'}`} />
+                <span>공덕설정</span>
               </div>
             </button>
           )}
