@@ -107,6 +107,8 @@ export default function ProfileTab({
   const [visitStats, setVisitStats] = useState(null)
   const [visitStatsLoading, setVisitStatsLoading] = useState(false)
   const [copiedChannel, setCopiedChannel] = useState('')
+  const [trendDays, setTrendDays] = useState(14) // 7 | 14
+  const [selectedTrendKey, setSelectedTrendKey] = useState('')
 
   const handleCopyChannelLink = async (srcCode) => {
     const url = `${window.location.origin}/?src=${srcCode}`
@@ -1304,6 +1306,159 @@ export default function ProfileTab({
                                 <div className="text-xl sm:text-2xl font-extrabold text-sky-300 mt-0.5">
                                   {totalRealMembers.toLocaleString()}<span className="text-xs font-normal ml-0.5">명</span>
                                 </div>
+                              </div>
+                            </div>
+                          )
+                        })()}
+
+                        {/* 📈 최근 7일 / 14일 일별 신규가입 · 소원등 추이 그래프 */}
+                        {(() => {
+                          const toKstDateKey = (iso) => {
+                            if (!iso) return ''
+                            const d = new Date(iso)
+                            if (isNaN(d.getTime())) return ''
+                            const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000)
+                            return kst.toISOString().slice(0, 10)
+                          }
+                          const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000)
+                          const daysList = []
+                          for (let i = trendDays - 1; i >= 0; i--) {
+                            const d = new Date(nowKst.getTime() - i * 24 * 60 * 60 * 1000)
+                            const key = d.toISOString().slice(0, 10)
+                            const label = `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`
+                            daysList.push({ key, label, signups: 0, prayers: 0 })
+                          }
+                          const byKey = Object.fromEntries(daysList.map((d) => [d.key, d]))
+                          ;(members || []).forEach((m) => {
+                            const k = toKstDateKey(m.created_at)
+                            if (byKey[k]) byKey[k].signups += 1
+                          })
+                          ;(prayers || []).forEach((p) => {
+                            const k = toKstDateKey(p.created_at)
+                            if (byKey[k]) byKey[k].prayers += 1
+                          })
+
+                          const maxVal = Math.max(
+                            1,
+                            ...daysList.map((d) => Math.max(d.signups, d.prayers))
+                          )
+                          const sumSignups = daysList.reduce((acc, d) => acc + d.signups, 0)
+                          const sumPrayers = daysList.reduce((acc, d) => acc + d.prayers, 0)
+                          const todayKeyStr = daysList[daysList.length - 1]?.key || ''
+                          const activeKey = selectedTrendKey && byKey[selectedTrendKey] ? selectedTrendKey : todayKeyStr
+                          const activeDay = byKey[activeKey] || daysList[daysList.length - 1]
+
+                          return (
+                            <div className="rounded-2xl bg-black/35 border border-white/10 p-3 space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div>
+                                  <div className="text-[11.5px] font-bold text-[#F5D061]">
+                                    📈 일별 신규가입 · 소원등 추이
+                                  </div>
+                                  <div className="text-[10.5px] text-[#BFB6AA] mt-0.5">
+                                    최근 {trendDays}일 합계: 가입{' '}
+                                    <strong className="text-amber-300">{sumSignups}명</strong> · 소원등{' '}
+                                    <strong className="text-rose-300">{sumPrayers}건</strong>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10 text-[11px]">
+                                  {[7, 14].map((n) => (
+                                    <button
+                                      key={n}
+                                      type="button"
+                                      onClick={() => setTrendDays(n)}
+                                      className={`px-2 py-0.5 rounded-md font-bold transition cursor-pointer ${
+                                        trendDays === n
+                                          ? 'bg-[#F5D061] text-[#1A1612]'
+                                          : 'text-[#BFB6AA] hover:text-white'
+                                      }`}
+                                    >
+                                      {n}일
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* 선택 일자 상세 배지 + 범례 */}
+                              <div className="flex items-center justify-between gap-2 text-[11px] bg-white/5 rounded-xl px-2.5 py-1.5 border border-white/10">
+                                <span className="font-bold text-[#FAF7F2]">
+                                  {activeDay?.label}
+                                  {activeDay?.key === todayKeyStr ? ' (오늘)' : ''} ·{' '}
+                                  <span className="text-amber-300">가입 {activeDay?.signups || 0}명</span> ·{' '}
+                                  <span className="text-rose-300">소원등 {activeDay?.prayers || 0}건</span>
+                                </span>
+                                <span className="flex items-center gap-2 text-[10px] text-[#BFB6AA] shrink-0">
+                                  <span className="inline-flex items-center gap-1">
+                                    <span className="w-2 h-2 rounded-xs bg-amber-400"></span>가입
+                                  </span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <span className="w-2 h-2 rounded-xs bg-rose-400"></span>소원등
+                                  </span>
+                                </span>
+                              </div>
+
+                              {/* 듀얼 세로 막대 그래프 */}
+                              <div
+                                className="grid gap-1 items-end pt-3 pb-1"
+                                style={{ gridTemplateColumns: `repeat(${daysList.length}, minmax(0, 1fr))` }}
+                              >
+                                {daysList.map((d) => {
+                                  const sH = d.signups > 0 ? Math.max(8, Math.round((d.signups / maxVal) * 84)) : 2
+                                  const pH = d.prayers > 0 ? Math.max(8, Math.round((d.prayers / maxVal) * 84)) : 2
+                                  const isSelected = d.key === activeKey
+                                  const isToday = d.key === todayKeyStr
+                                  return (
+                                    <button
+                                      key={d.key}
+                                      type="button"
+                                      onClick={() => setSelectedTrendKey(d.key)}
+                                      className={`flex flex-col items-center gap-1 rounded-lg py-1 transition cursor-pointer ${
+                                        isSelected ? 'bg-white/10 ring-1 ring-[#F5D061]/60' : 'hover:bg-white/5'
+                                      }`}
+                                      title={`${d.label}: 신규가입 ${d.signups}명 / 소원등 ${d.prayers}건`}
+                                    >
+                                      <div className="h-[96px] w-full flex items-end justify-center gap-[2px] px-[1px]">
+                                        <div className="flex flex-col items-center justify-end h-full flex-1">
+                                          {d.signups > 0 && (
+                                            <span className="text-[8.5px] font-bold text-amber-300 leading-none mb-0.5">
+                                              {d.signups}
+                                            </span>
+                                          )}
+                                          <div
+                                            className={`w-full rounded-t-xs transition-all ${
+                                              d.signups > 0 ? 'bg-amber-400' : 'bg-white/10'
+                                            }`}
+                                            style={{ height: `${sH}px` }}
+                                          />
+                                        </div>
+                                        <div className="flex flex-col items-center justify-end h-full flex-1">
+                                          {d.prayers > 0 && (
+                                            <span className="text-[8.5px] font-bold text-rose-300 leading-none mb-0.5">
+                                              {d.prayers}
+                                            </span>
+                                          )}
+                                          <div
+                                            className={`w-full rounded-t-xs transition-all ${
+                                              d.prayers > 0 ? 'bg-rose-400' : 'bg-white/10'
+                                            }`}
+                                            style={{ height: `${pH}px` }}
+                                          />
+                                        </div>
+                                      </div>
+                                      <span
+                                        className={`text-[9px] leading-none font-mono ${
+                                          isToday
+                                            ? 'text-[#F5D061] font-extrabold'
+                                            : isSelected
+                                            ? 'text-white font-bold'
+                                            : 'text-[#8C8375]'
+                                        }`}
+                                      >
+                                        {trendDays === 14 ? d.label.split('/')[1] : d.label}
+                                      </span>
+                                    </button>
+                                  )
+                                })}
                               </div>
                             </div>
                           )
