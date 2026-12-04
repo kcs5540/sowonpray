@@ -5448,9 +5448,9 @@ function formatRelativeOrDate(dateStr) {
   const [tossInstallment, setTossInstallment] = useState('일시불') // 할부 개월
   const [tossBank, setTossBank] = useState('NH농협은행')
   const [tossAgreed, setTossAgreed] = useState(true)
-  const [customPayAmount, setCustomPayAmount] = useState(100000)
+  const [customPayAmount, setCustomPayAmount] = useState(10000)
   useEffect(() => {
-    setCustomPayAmount(CATEGORY_DEFAULT_AMOUNT[wishCategory] || 100000)
+    setCustomPayAmount(10000)
   }, [wishCategory])
 
   // 토스페이먼츠 결제 성공 리다이렉트(?paymentKey=...&orderId=...&amount=...) 자동 수납·축원·정산 처리

@@ -702,7 +702,7 @@ export default function BulsaTab({
                             const raw = e.target.value.replace(/[^0-9]/g, '')
                             setCustomPayAmount(raw)
                           }}
-                          placeholder="30,000"
+                          placeholder="10,000"
                           className="w-full text-right font-mono font-extrabold text-base text-[#231F1C] focus:outline-none min-w-0"
                         />
                         <span className="text-xs font-extrabold text-[#231F1C] shrink-0">원</span>
