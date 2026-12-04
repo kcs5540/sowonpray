@@ -3279,78 +3279,123 @@ ${m.name} 불자님, 안녕하십니까.`
 
             {/* 단가 & 한도 입력 폼 */}
             <form onSubmit={handleSaveMeritPolicy} className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">🪔 소원등 켜기 (1일 1회)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="10"
-                    value={policyForm.lantern_points}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, lantern_points: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+              <div className="space-y-2">
+                {/* 2열 컬럼 헤더: 왼쪽 항목 단가 / 오른쪽 한도 */}
+                <div className="grid grid-cols-12 gap-2 px-1 text-[10.5px] font-extrabold text-[#8C7A68]">
+                  <div className="col-span-7">신행 항목 (1회 공덕)</div>
+                  <div className="col-span-5 text-right">한도 설정</div>
+                </div>
 
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">🏛️ 대웅전 참배 (1일 1회)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="10"
-                    value={policyForm.sanctuary_points}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, sanctuary_points: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+                {/* 1) 소원등 켜기 */}
+                <div className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9]">
+                  <div className="col-span-7 flex items-center gap-2 min-w-0">
+                    <span className="text-sm shrink-0">🪔</span>
+                    <span className="text-xs font-bold text-[#2E2214] truncate">소원등 켜기</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      value={policyForm.lantern_points}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, lantern_points: e.target.value }))}
+                      className="ml-auto w-20 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                  </div>
+                  <div className="col-span-5 flex justify-end">
+                    <span className="px-2.5 py-1.5 rounded-lg bg-[#EFE9DC] text-[#6B5D4D] text-[11px] font-bold">
+                      1일 1회 고정
+                    </span>
+                  </div>
+                </div>
 
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">✍️ 한줄 사경 (1일 1회)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="10"
-                    value={policyForm.sutra_points}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, sutra_points: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+                {/* 2) 대웅전 참배 */}
+                <div className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9]">
+                  <div className="col-span-7 flex items-center gap-2 min-w-0">
+                    <span className="text-sm shrink-0">🏛️</span>
+                    <span className="text-xs font-bold text-[#2E2214] truncate">대웅전 참배</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      value={policyForm.sanctuary_points}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, sanctuary_points: e.target.value }))}
+                      className="ml-auto w-20 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                  </div>
+                  <div className="col-span-5 flex justify-end">
+                    <span className="px-2.5 py-1.5 rounded-lg bg-[#EFE9DC] text-[#6B5D4D] text-[11px] font-bold">
+                      1일 1회 고정
+                    </span>
+                  </div>
+                </div>
 
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">🤝 인연 전달 (1회)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="100"
-                    value={policyForm.inyeon_giver_points}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_giver_points: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+                {/* 3) 한줄 사경 */}
+                <div className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9]">
+                  <div className="col-span-7 flex items-center gap-2 min-w-0">
+                    <span className="text-sm shrink-0">✍️</span>
+                    <span className="text-xs font-bold text-[#2E2214] truncate">한줄 사경</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      value={policyForm.sutra_points}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, sutra_points: e.target.value }))}
+                      className="ml-auto w-20 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                  </div>
+                  <div className="col-span-5 flex justify-end">
+                    <span className="px-2.5 py-1.5 rounded-lg bg-[#EFE9DC] text-[#6B5D4D] text-[11px] font-bold">
+                      1일 1회 고정
+                    </span>
+                  </div>
+                </div>
 
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">🔁 인연 전달 일일 한도(회)</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={policyForm.inyeon_daily_max_count}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_daily_max_count: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+                {/* 4) 인연 전달 (단가 + 일일 횟수 한도 설정) */}
+                <div className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9]">
+                  <div className="col-span-7 flex items-center gap-2 min-w-0">
+                    <span className="text-sm shrink-0">🤝</span>
+                    <span className="text-xs font-bold text-[#2E2214] truncate">인연 전달</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="100"
+                      value={policyForm.inyeon_giver_points}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_giver_points: e.target.value }))}
+                      className="ml-auto w-20 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                  </div>
+                  <div className="col-span-5 flex items-center justify-end gap-1.5">
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={policyForm.inyeon_daily_max_count}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_daily_max_count: e.target.value }))}
+                      className="w-16 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                    <span className="text-[11px] font-bold text-[#524436] shrink-0">회/일</span>
+                  </div>
+                </div>
 
-                <label className="block">
-                  <span className="text-[11px] font-bold text-[#524436]">🌸 신규회원 공덕 (1회)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="100"
-                    value={policyForm.inyeon_receiver_points}
-                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_receiver_points: e.target.value }))}
-                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
-                  />
-                </label>
+                {/* 5) 신규회원 공덕 */}
+                <div className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-[#FAF8F5] border border-[#E5DEC9]">
+                  <div className="col-span-7 flex items-center gap-2 min-w-0">
+                    <span className="text-sm shrink-0">🌸</span>
+                    <span className="text-xs font-bold text-[#2E2214] truncate">신규회원</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="100"
+                      value={policyForm.inyeon_receiver_points}
+                      onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_receiver_points: e.target.value }))}
+                      className="ml-auto w-20 px-2 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-sm font-bold text-right text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                    />
+                  </div>
+                  <div className="col-span-5 flex justify-end">
+                    <span className="px-2.5 py-1.5 rounded-lg bg-[#EFE9DC] text-[#6B5D4D] text-[11px] font-bold">
+                      가입 1회 고정
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <label className="block">
