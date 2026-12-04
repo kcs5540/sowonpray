@@ -154,6 +154,99 @@ export async function fetchTempleMeritPolicy(templeId = null) {
   }
 }
 
+/**
+ * 관리자용: 해당 사찰의 공덕 정책 변경 이력(과거/현재/예약 포함) 전체 조회
+ */
+export async function fetchTempleMeritPolicyHistory(templeId = null) {
+  const resolvedTempleId = templeId || getCurrentTempleId() || 'sowonsa'
+  if (!supabase) return []
+  try {
+    const { data, error } = await supabase
+      .from('temple_merit_policies')
+      .select('id, temple_id, lantern_points, sanctuary_points, sutra_points, inyeon_giver_points, inyeon_receiver_points, inyeon_daily_max_count, usage_notice, effective_from, updated_at, note')
+      .eq('temple_id', resolvedTempleId)
+      .order('effective_from', { ascending: false })
+      .limit(30)
+
+    if (error) {
+      console.warn('fetchTempleMeritPolicyHistory error:', error)
+      return []
+    }
+    return data || []
+  } catch (err) {
+    console.warn('fetchTempleMeritPolicyHistory exception:', err)
+    return []
+  }
+}
+
+/**
+ * 관리자용: 사찰 공덕 정책 저장 (즉시 적용 또는 예약 적용)
+ */
+export async function saveTempleMeritPolicy({
+  adminCode,
+  templeId = null,
+  lanternPoints,
+  sanctuaryPoints,
+  sutraPoints,
+  inyeonGiverPoints,
+  inyeonReceiverPoints,
+  inyeonDailyMaxCount,
+  usageNotice = '',
+  effectiveFrom = null,
+  note = '',
+}) {
+  if (!supabase || !adminCode) return { ok: false, reason: 'missing_params' }
+  const resolvedTempleId = templeId || getCurrentTempleId() || 'sowonsa'
+  try {
+    const { data, error } = await supabase.rpc('upsert_temple_merit_policy', {
+      p_admin_code: adminCode,
+      p_temple_id: resolvedTempleId,
+      p_lantern_points: Number(lanternPoints),
+      p_sanctuary_points: Number(sanctuaryPoints),
+      p_sutra_points: Number(sutraPoints),
+      p_inyeon_giver_points: Number(inyeonGiverPoints),
+      p_inyeon_receiver_points: Number(inyeonReceiverPoints),
+      p_inyeon_daily_max_count: Number(inyeonDailyMaxCount),
+      p_usage_notice: usageNotice || '',
+      p_effective_from: effectiveFrom || new Date().toISOString(),
+      p_note: note || '',
+    })
+
+    if (error) {
+      console.error('saveTempleMeritPolicy error:', error)
+      return { ok: false, reason: error.message || 'rpc_error' }
+    }
+    if (!data?.ok) {
+      return data || { ok: false, reason: 'unknown' }
+    }
+
+    await fetchTempleMeritPolicy(resolvedTempleId)
+    return data
+  } catch (err) {
+    console.error('saveTempleMeritPolicy exception:', err)
+    return { ok: false, reason: 'exception' }
+  }
+}
+
+/**
+ * 관리자용: 아직 시작되지 않은 예약 정책 삭제(취소)
+ */
+export async function deleteScheduledMeritPolicy(id, adminCode, templeId = null) {
+  if (!supabase || !id || !adminCode) return { ok: false, reason: 'missing_params' }
+  const resolvedTempleId = templeId || getCurrentTempleId() || 'sowonsa'
+  try {
+    const { data, error } = await supabase.rpc('delete_scheduled_merit_policy', {
+      p_id: Number(id),
+      p_admin_code: adminCode,
+      p_temple_id: resolvedTempleId,
+    })
+    if (error) return { ok: false, reason: error.message || 'rpc_error' }
+    return data || { ok: false }
+  } catch (err) {
+    return { ok: false, reason: 'exception' }
+  }
+}
+
 // 🇰🇷 대한민국 표준시(KST / Asia/Seoul) 공식 시간 엔진
 // 사용자의 PC/스마트폰 로컬 시계 왜곡이나 해외 접속에 영향을 받지 않고,
 // 제주 소원사 본원 및 서버 DB(now() at time zone 'Asia/Seoul')와 100% 동일한 기준 적용

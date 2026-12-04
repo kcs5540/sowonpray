@@ -28,10 +28,18 @@ import {
   Banknote,
   BellRing,
   Send,
+  SlidersHorizontal,
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
 import { supabase, computeZodiacAndGanji } from '../../lib/supabase'
+import {
+  getActiveMeritPolicy,
+  fetchTempleMeritPolicy,
+  fetchTempleMeritPolicyHistory,
+  saveTempleMeritPolicy,
+  deleteScheduledMeritPolicy,
+} from '../../lib/meritSystem'
 import {
   ADMIN_LEVEL_LABELS,
   getAdminLevel,
@@ -66,6 +74,121 @@ export default function MobileAdminView({
   const [consultationLogsMap, setConsultationLogsMap] = useState({})
   const [memoDrafts, setMemoDrafts] = useState({})
   const [crmDrafts, setCrmDrafts] = useState({})
+
+  // ⚙️ 사찰 공덕 단가/한도 설정 상태 (최고관리자 / 사찰관리자 전용)
+  const [policyForm, setPolicyForm] = useState(() => {
+    const cur = getActiveMeritPolicy()
+    return {
+      lantern_points: cur.lantern_points ?? 300,
+      sanctuary_points: cur.sanctuary_points ?? 300,
+      sutra_points: cur.sutra_points ?? 300,
+      inyeon_giver_points: cur.inyeon_giver_points ?? 1000,
+      inyeon_receiver_points: cur.inyeon_receiver_points ?? 1000,
+      inyeon_daily_max_count: cur.inyeon_daily_max_count ?? 10,
+      usage_notice:
+        cur.usage_notice ||
+        '제주 소원사 종무소에서 100일 특별기도, 생전예수재, 조상영구위패 불사 참여에 정성껏 차감하여 사용하실 수 있습니다.',
+      applyMode: 'now',
+      scheduledAt: '',
+      note: '',
+    }
+  })
+  const [policyHistory, setPolicyHistory] = useState([])
+  const [policyLoading, setPolicyLoading] = useState(false)
+  const [policySaving, setPolicySaving] = useState(false)
+
+  const loadMeritPolicyData = async () => {
+    setPolicyLoading(true)
+    try {
+      const [latest, hist] = await Promise.all([
+        fetchTempleMeritPolicy(),
+        fetchTempleMeritPolicyHistory(),
+      ])
+      if (latest) {
+        setPolicyForm((prev) => ({
+          ...prev,
+          lantern_points: latest.lantern_points ?? 300,
+          sanctuary_points: latest.sanctuary_points ?? 300,
+          sutra_points: latest.sutra_points ?? 300,
+          inyeon_giver_points: latest.inyeon_giver_points ?? 1000,
+          inyeon_receiver_points: latest.inyeon_receiver_points ?? 1000,
+          inyeon_daily_max_count: latest.inyeon_daily_max_count ?? 10,
+          usage_notice: latest.usage_notice || prev.usage_notice,
+        }))
+      }
+      setPolicyHistory(hist || [])
+    } finally {
+      setPolicyLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'merit_policy' && isMasterOrTempleAdmin) {
+      loadMeritPolicyData()
+    }
+  }, [activeTab, isMasterOrTempleAdmin])
+
+  const handleSaveMeritPolicy = async (e) => {
+    if (e) e.preventDefault()
+    if (!currentUser?.code) {
+      showToast('관리자 로그인 정보가 필요합니다.')
+      return
+    }
+    let effectiveIso = new Date().toISOString()
+    if (policyForm.applyMode === 'scheduled') {
+      if (!policyForm.scheduledAt) {
+        showToast('예약 적용 날짜와 시간을 선택해 주세요.')
+        return
+      }
+      const parsed = new Date(`${policyForm.scheduledAt}:00+09:00`)
+      if (isNaN(parsed.getTime())) {
+        showToast('올바른 예약 일시를 입력해 주세요.')
+        return
+      }
+      effectiveIso = parsed.toISOString()
+    }
+    setPolicySaving(true)
+    try {
+      const res = await saveTempleMeritPolicy({
+        adminCode: currentUser.code,
+        lanternPoints: policyForm.lantern_points,
+        sanctuaryPoints: policyForm.sanctuary_points,
+        sutraPoints: policyForm.sutra_points,
+        inyeonGiverPoints: policyForm.inyeon_giver_points,
+        inyeonReceiverPoints: policyForm.inyeon_receiver_points,
+        inyeonDailyMaxCount: policyForm.inyeon_daily_max_count,
+        usageNotice: policyForm.usage_notice,
+        effectiveFrom: effectiveIso,
+        note: policyForm.note || (policyForm.applyMode === 'scheduled' ? '관리자 예약 변경' : '관리자 즉시 변경'),
+      })
+      if (res?.ok) {
+        showToast(
+          policyForm.applyMode === 'scheduled'
+            ? '⏰ 공덕 정책 예약 변경이 등록되었습니다.'
+            : '✅ 공덕 정책이 즉시 반영되었습니다!'
+        )
+        setPolicyForm((prev) => ({ ...prev, applyMode: 'now', scheduledAt: '', note: '' }))
+        await loadMeritPolicyData()
+      } else if (res?.reason === 'unauthorized') {
+        showToast('최고관리자 또는 사찰관리자만 변경할 수 있습니다.')
+      } else {
+        showToast(`저장 실패: ${res?.reason || 'Supabase SQL(add_admin_merit_policy_rpc.sql) 실행 여부를 확인해 주세요.'}`)
+      }
+    } finally {
+      setPolicySaving(false)
+    }
+  }
+
+  const handleCancelScheduledPolicy = async (id) => {
+    if (!currentUser?.code) return
+    const res = await deleteScheduledMeritPolicy(id, currentUser.code)
+    if (res?.ok) {
+      showToast('예약된 공덕 정책이 취소되었습니다.')
+      await loadMeritPolicyData()
+    } else {
+      showToast('이미 적용 중이거나 취소할 수 없는 항목입니다.')
+    }
+  }
   const [visitDateFilter, setVisitDateFilter] = useState('today') // 기본 첫화면: 오늘 예약 우선
 
   const myAdminLevel = getAdminLevel(currentUser)
@@ -1333,7 +1456,7 @@ export default function MobileAdminView({
 
       {/* 2. 현대적 세그먼트 컨트롤 탭 (슬림 콤팩트 높이 & 하단 본문과의 확실한 시각적 분리) */}
       <nav className="bg-[#DDD5C5] p-1.5 border-b-2 border-[#C5BBA7] shadow-[0_2px_5px_rgba(0,0,0,0.04)] shrink-0">
-        <div className="grid grid-cols-5 gap-1">
+        <div className={`grid ${isMasterOrTempleAdmin ? 'grid-cols-6' : 'grid-cols-5'} gap-1`}>
           {/* 1) 소원등 탭 (매일 아침 축원 명부 최우선) */}
           <button
             type="button"
@@ -1444,6 +1567,27 @@ export default function MobileAdminView({
               {notices.length}건
             </div>
           </button>
+
+          {/* 6) 공덕설정 탭 (최고관리자 / 사찰관리자 전용) */}
+          {isMasterOrTempleAdmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('merit_policy')}
+              className={`py-1.5 px-0.5 text-center rounded-lg transition cursor-pointer flex flex-col items-center justify-center ${
+                activeTab === 'merit_policy'
+                  ? 'bg-white text-[#1E1914] font-black shadow-[0_2px_6px_rgba(0,0,0,0.12)] border border-[#C5BBA7]'
+                  : 'text-[#5C5346] hover:text-[#1E1914] hover:bg-black/5 font-bold'
+              }`}
+            >
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold leading-tight">
+                <SlidersHorizontal className={`w-3.5 h-3.5 ${activeTab === 'merit_policy' ? 'text-amber-700' : 'text-[#7A6F5D]'}`} />
+                <span className="truncate">공덕설정</span>
+              </div>
+              <div className="text-[12px] sm:text-[13px] font-black leading-tight mt-0.5 text-amber-900">
+                {Number(getActiveMeritPolicy().lantern_points || 300).toLocaleString()}
+              </div>
+            </button>
+          )}
         </div>
       </nav>
 
@@ -3101,6 +3245,254 @@ ${m.name} 불자님, 안녕하십니까.`
                     </div>
                   )
                 })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* 탭 6: SaaS 사찰별 공덕 단가·한도·적용시점 설정 (관리자 전용) */}
+        {/* ============================================================== */}
+        {activeTab === 'merit_policy' && isMasterOrTempleAdmin && (
+          <div className="space-y-3">
+            {/* 상단 안내 카드 */}
+            <div className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-[#2E2214] font-serif-kr flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-4 h-4 text-[#C59B27]" />
+                  <span>사찰별 공덕 단가 · 한도 설정</span>
+                </h3>
+                <p className="text-[10.5px] text-[#7A6F5D] mt-0.5">
+                  즉시 적용 또는 특정 날짜·시간 예약 변경이 가능하며 모든 변경 이력이 보관됩니다.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadMeritPolicyData}
+                disabled={policyLoading}
+                className="p-2 rounded-lg bg-[#FAF8F5] hover:bg-[#F0ECE1] border border-[#DDD3BF] text-[#524436] cursor-pointer active:scale-95 transition shrink-0"
+                title="새로고침"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${policyLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+
+            {/* 단가 & 한도 입력 폼 */}
+            <form onSubmit={handleSaveMeritPolicy} className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">🪔 소원등 켜기 (1일 1회)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={policyForm.lantern_points}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, lantern_points: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">🏛️ 대웅전 참배 (1일 1회)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={policyForm.sanctuary_points}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, sanctuary_points: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">✍️ 한줄 사경 (1일 1회)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={policyForm.sutra_points}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, sutra_points: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">🤝 인연 전달 (1회)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    value={policyForm.inyeon_giver_points}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_giver_points: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">🔁 인연 전달 일일 한도(회)</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={policyForm.inyeon_daily_max_count}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_daily_max_count: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#524436]">🌸 신규회원 공덕 (1회)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    value={policyForm.inyeon_receiver_points}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, inyeon_receiver_points: e.target.value }))}
+                    className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-sm font-bold text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-[11px] font-bold text-[#524436]">🎁 공덕 사용처 안내 문구</span>
+                <textarea
+                  rows={2}
+                  value={policyForm.usage_notice}
+                  onChange={(e) => setPolicyForm((p) => ({ ...p, usage_notice: e.target.value }))}
+                  className="mt-1 w-full px-2.5 py-2 rounded-lg border border-[#D4CBB8] bg-[#FAF8F5] text-xs text-[#1E1914] focus:outline-none focus:border-[#C59B27]"
+                  placeholder="예: 제주 소원사 종무소에서 100일 특별기도, 생전예수재, 조상영구위패 불사 참여에 정성껏 차감하여 사용하실 수 있습니다."
+                />
+              </label>
+
+              {/* 적용 시점 선택 */}
+              <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E5DEC9] space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-[#524436]">적용 시점:</span>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyForm((p) => ({ ...p, applyMode: 'now' }))}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                      policyForm.applyMode === 'now'
+                        ? 'bg-[#2E2214] text-[#F5D061]'
+                        : 'bg-white border border-[#D4CBB8] text-[#524436]'
+                    }`}
+                  >
+                    즉시 적용
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyForm((p) => ({ ...p, applyMode: 'scheduled' }))}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                      policyForm.applyMode === 'scheduled'
+                        ? 'bg-[#2E2214] text-[#F5D061]'
+                        : 'bg-white border border-[#D4CBB8] text-[#524436]'
+                    }`}
+                  >
+                    예약 적용 (날짜·시간 지정)
+                  </button>
+                </div>
+
+                {policyForm.applyMode === 'scheduled' && (
+                  <input
+                    type="datetime-local"
+                    value={policyForm.scheduledAt}
+                    onChange={(e) => setPolicyForm((p) => ({ ...p, scheduledAt: e.target.value }))}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-xs font-semibold text-[#1E1914]"
+                  />
+                )}
+
+                <input
+                  type="text"
+                  value={policyForm.note}
+                  onChange={(e) => setPolicyForm((p) => ({ ...p, note: e.target.value }))}
+                  placeholder="변경 사유 메모 (예: 2026년 12월 종무소 회의 결정 반영)"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-xs text-[#1E1914]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={policySaving}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4A024] to-[#C59B27] hover:brightness-105 text-[#1C140A] text-xs sm:text-sm font-black shadow-xs active:scale-[0.99] transition cursor-pointer disabled:opacity-50"
+              >
+                {policySaving
+                  ? '저장 중...'
+                  : policyForm.applyMode === 'scheduled'
+                    ? '⏰ 예약 공덕 정책 등록하기'
+                    : '💾 공덕 정책 즉시 저장 및 반영'}
+              </button>
+            </form>
+
+            {/* 변경 이력 타임라인 */}
+            <div className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-2">
+              <div className="text-xs font-bold text-[#2E2214] flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#C59B27]" />
+                <span>공덕 정책 변경 이력 ({policyHistory.length}건)</span>
+              </div>
+
+              {policyHistory.length === 0 ? (
+                <div className="text-[11px] text-[#8C7A68] py-3 text-center">
+                  불러온 정책 이력이 없습니다.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {(() => {
+                    const nowMs = Date.now()
+                    let activeFound = false
+                    return policyHistory.map((row) => {
+                      const effMs = new Date(row.effective_from).getTime()
+                      const isFuture = effMs > nowMs
+                      let badge = '과거 이력'
+                      let badgeCls = 'bg-stone-100 text-stone-600 border-stone-200'
+                      if (isFuture) {
+                        badge = '예약 대기'
+                        badgeCls = 'bg-sky-50 text-sky-700 border-sky-200'
+                      } else if (!activeFound) {
+                        activeFound = true
+                        badge = '현재 적용 중'
+                        badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }
+                      const effText = new Date(row.effective_from).toLocaleString('ko-KR', {
+                        timeZone: 'Asia/Seoul',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                      return (
+                        <div
+                          key={row.id}
+                          className="p-2.5 rounded-lg border border-[#EAE2D0] bg-[#FCFBF8] text-[11px] space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeCls}`}>
+                                {badge}
+                              </span>
+                              <span className="font-mono text-[#524436] font-semibold">{effText}</span>
+                            </div>
+                            {isFuture && (
+                              <button
+                                type="button"
+                                onClick={() => handleCancelScheduledPolicy(row.id)}
+                                className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-bold cursor-pointer"
+                              >
+                                예약 취소
+                              </button>
+                            )}
+                          </div>
+                          <div className="text-[#1E1914] font-semibold">
+                            소원등 {Number(row.lantern_points).toLocaleString()} · 참배 {Number(row.sanctuary_points).toLocaleString()} · 사경 {Number(row.sutra_points).toLocaleString()} · 인연 {Number(row.inyeon_giver_points).toLocaleString()}(일 {row.inyeon_daily_max_count}회) · 신규 {Number(row.inyeon_receiver_points).toLocaleString()}
+                          </div>
+                          {row.note && (
+                            <div className="text-[#7A6F5D]">사유: {row.note}</div>
+                          )}
+                        </div>
+                      )
+                    })
+                  })()}
+                </div>
               )}
             </div>
           </div>
