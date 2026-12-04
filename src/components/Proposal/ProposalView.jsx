@@ -266,7 +266,7 @@ export default function ProposalView({ onEnterTemple }) {
                 <h4 className="font-bold text-[#1B1815] text-base">매일 3분 신행 & 공덕 마일리지 락인</h4>
               </div>
               <p className="text-xs text-[#5C5247] leading-relaxed">
-                소원등 켜기(+1,000), 대웅전 참배(+1,000), 한줄사경(+1,000) 등 매일 신행을 할 때마다 복덕 공덕이 적립되어, 신도가 매일 도량을 찾게 만드는 강력한 습관을 형성합니다.
+                소원등 켜기(+300), 대웅전 참배(+300), 한줄사경(+300) 등 매일 신행을 할 때마다 복덕 공덕이 적립되어, 신도가 매일 도량을 찾게 만드는 강력한 습관을 형성합니다.
               </p>
               <div className="p-3 rounded-xl bg-[#F5F2EB] border border-[#E5DECF] text-[11px] text-[#4A4036] font-medium leading-relaxed">
                 • 적립된 공덕은 종무소 단주/기념품 또는 불사 동참 시 사용 <br />

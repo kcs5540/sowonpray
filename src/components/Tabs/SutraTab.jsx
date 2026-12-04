@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Award,
   Volume2,
   Sparkles,
   ChevronRight,
 } from 'lucide-react'
+import { getActiveMeritPolicy, subscribeMeritPolicy } from '../../lib/meritSystem'
 
 export default function SutraTab({
   currentUser,
@@ -58,6 +59,10 @@ export default function SutraTab({
   BUDDHIST_QUIZZES,
 }) {
   const totalLessonBatches = Math.ceil((SUTRA_STUDY_LESSONS || []).length / 5)
+  const [meritPolicy, setMeritPolicy] = useState(() => getActiveMeritPolicy())
+  useEffect(() => subscribeMeritPolicy(setMeritPolicy), [])
+  const sutraPts = Number(meritPolicy?.sutra_points) || 300
+  const todaySutraEarned = Number(userMeritReward?.sutraReward) || (userMeritReward?.todaySutraRewardCount > 0 ? sutraPts : 0)
 
   return (
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
@@ -92,7 +97,7 @@ export default function SutraTab({
                 <span className="text-[#BFB6AA]">오늘 사경 공덕:</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#F5D061]/20 border border-[#F5D061]/40 text-[#F5D061] font-bold inline-flex items-center gap-1.5">
                   <span>✨ {Math.min(1, userMeritReward.todaySutraRewardCount)} / 1회 적립</span>
-                  <span>({(Math.min(1, userMeritReward.todaySutraRewardCount) * 1000).toLocaleString()} / 1,000 공덕)</span>
+                  <span>({todaySutraEarned.toLocaleString()} / {sutraPts.toLocaleString()} 공덕)</span>
                 </span>
               </div>
             </div>
@@ -284,7 +289,7 @@ export default function SutraTab({
                         <Sparkles className="w-5 h-5 text-[#F5D061] shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-[#F5D061]">
-                            사경 1독 회향 완료! (+1,000 공덕 적립)
+                            사경 1독 회향 완료! (+{sutraPts.toLocaleString()} 공덕 적립)
                           </div>
                           <div className="text-[11px] text-[#D6CEC2] break-keep">
                             이 공덕이 불자님과 온 가족의 평안으로 원만히 회향되기를 발원합니다.

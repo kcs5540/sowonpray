@@ -1,66 +1,157 @@
 // src/lib/meritSystem.js
-// 제주 소원사 공덕 포인트 시스템 공식 5대 신행 규격
-// 규정:
-// 1. 소원등 켜기: 1회 점등 시 1,000 공덕 (한도 1일 1,000)
-// 2. 대웅전 참배: 들어갔다 나오면 1,000 공덕 (한도 1일 1,000)
-// 3. 한줄 사경: 1회 사경 시 1,000 공덕 (한도 1일 1,000)
-// 4. 인연 전달 한 사람: 상대방이 소원등 켰을 경우 1,000 공덕 (한도 1일 10,000)
+// 제주 소원사 및 SaaS 멀티테넌트 사찰별 공덕 포인트 시스템 공식 5대 신행 규격
+// 기본값 (DB 정책 테이블 조회 전/실패 시 안전 fallback):
+// 1. 소원등 켜기: 1회 점등 시 300 공덕 (한도 1일 300)
+// 2. 대웅전 참배: 들어갔다 나오면 300 공덕 (한도 1일 300)
+// 3. 한줄 사경: 1회 사경 시 300 공덕 (한도 1일 300)
+// 4. 인연 전달 한 사람: 상대방이 소원등 켰을 경우 1,000 공덕 (한도 1일 10회 = 10,000)
 // 5. (신규) 인연 받은 사람: 상대방이 소원등 켰을 경우 1,000 공덕 (1일 1,000)
 
 import { supabase } from './supabase'
 import { getCurrentTempleId } from './templeConfig'
 
-export const MERIT_RULES = {
-  LANTERN: {
-    key: 'lantern',
-    name: '소원등 점등',
-    shortName: '소원등 켜기',
-    icon: '🪔',
-    pointsPerUnit: 1000,
-    dailyMax: 1000, // 1일 1회 한정 (최대 1,000 공덕)
-    unitName: '회',
-    desc: '1회 점등 시 1,000 공덕 (1일 최대 1,000 공덕)',
-  },
-  SANCTUARY: {
-    key: 'sanctuary',
-    name: '대웅전 참배',
-    shortName: '대웅전 참배',
-    icon: '🏛️',
-    pointsPerUnit: 1000,
-    dailyMax: 1000, // 1일 1회 한정 (최대 1,000 공덕)
-    unitName: '회',
-    desc: '들어갔다 나오면 1,000 공덕 (1일 최대 1,000 공덕)',
-  },
-  SUTRA: {
-    key: 'sutra',
-    name: '한줄사경 정진',
-    shortName: '한줄 사경',
-    icon: '✍️',
-    pointsPerUnit: 1000,
-    dailyMax: 1000, // 1회 사경 시 1,000 공덕 (1일 최대 1,000 공덕)
-    unitName: '회',
-    desc: '1회 사경 시 1,000 공덕 (1일 최대 1,000 공덕)',
-  },
-  INYEON_GIVER: {
-    key: 'inyeon_giver',
-    name: '인연 전달 한 사람',
-    shortName: '인연 전달',
-    icon: '🤝',
-    pointsPerUnit: 1000,
-    dailyMax: 10000, // 상대방이 소원등 켰을 경우 1,000 (한도 1일 10,000 = 최대 10회)
-    unitName: '회',
-    desc: '상대방이 소원등 켰을 경우 1,000 공덕 (한도 1일 10,000)',
-  },
-  INYEON_RECEIVER: {
-    key: 'inyeon_receiver',
-    name: '신규회원공덕',
-    shortName: '신규회원공덕',
-    icon: '🌸',
-    pointsPerUnit: 1000,
-    dailyMax: 1000, // 신규 가입 후 점등 시 1,000 공덕
-    unitName: '회',
-    desc: '신규 가입 후 점등 시 1,000 공덕',
-  },
+export const DEFAULT_MERIT_POLICY = {
+  temple_id: 'sowonsa',
+  lantern_points: 300,
+  sanctuary_points: 300,
+  sutra_points: 300,
+  inyeon_giver_points: 1000,
+  inyeon_receiver_points: 1000,
+  inyeon_daily_max_count: 10,
+  usage_notice: '',
+  effective_from: null,
+  updated_at: null,
+}
+
+let activePolicy = { ...DEFAULT_MERIT_POLICY }
+const policyListeners = new Set()
+
+const notifyPolicyListeners = () => {
+  policyListeners.forEach((cb) => {
+    try {
+      cb(activePolicy)
+    } catch (e) {}
+  })
+}
+
+export const getActiveMeritPolicy = () => activePolicy
+
+export const subscribeMeritPolicy = (listener) => {
+  if (typeof listener !== 'function') return () => {}
+  policyListeners.add(listener)
+  return () => policyListeners.delete(listener)
+}
+
+export const buildMeritRules = (policy = activePolicy) => {
+  const p = policy || DEFAULT_MERIT_POLICY
+  const lanternPts = Number(p.lantern_points) || DEFAULT_MERIT_POLICY.lantern_points
+  const sanctuaryPts = Number(p.sanctuary_points) || DEFAULT_MERIT_POLICY.sanctuary_points
+  const sutraPts = Number(p.sutra_points) || DEFAULT_MERIT_POLICY.sutra_points
+  const giverPts = Number(p.inyeon_giver_points) || DEFAULT_MERIT_POLICY.inyeon_giver_points
+  const receiverPts = Number(p.inyeon_receiver_points) || DEFAULT_MERIT_POLICY.inyeon_receiver_points
+  const giverMaxCount = Number(p.inyeon_daily_max_count) || DEFAULT_MERIT_POLICY.inyeon_daily_max_count
+  const giverDailyMax = giverPts * giverMaxCount
+
+  return {
+    LANTERN: {
+      key: 'lantern',
+      name: '소원등 점등',
+      shortName: '소원등 켜기',
+      icon: '🪔',
+      pointsPerUnit: lanternPts,
+      dailyMax: lanternPts,
+      unitName: '회',
+      desc: `1회 점등 시 ${lanternPts.toLocaleString()} 공덕 (1일 최대 ${lanternPts.toLocaleString()} 공덕)`,
+    },
+    SANCTUARY: {
+      key: 'sanctuary',
+      name: '대웅전 참배',
+      shortName: '대웅전 참배',
+      icon: '🏛️',
+      pointsPerUnit: sanctuaryPts,
+      dailyMax: sanctuaryPts,
+      unitName: '회',
+      desc: `들어갔다 나오면 ${sanctuaryPts.toLocaleString()} 공덕 (1일 최대 ${sanctuaryPts.toLocaleString()} 공덕)`,
+    },
+    SUTRA: {
+      key: 'sutra',
+      name: '한줄사경 정진',
+      shortName: '한줄 사경',
+      icon: '✍️',
+      pointsPerUnit: sutraPts,
+      dailyMax: sutraPts,
+      unitName: '회',
+      desc: `1회 사경 시 ${sutraPts.toLocaleString()} 공덕 (1일 최대 ${sutraPts.toLocaleString()} 공덕)`,
+    },
+    INYEON_GIVER: {
+      key: 'inyeon_giver',
+      name: '인연 전달 한 사람',
+      shortName: '인연 전달',
+      icon: '🤝',
+      pointsPerUnit: giverPts,
+      dailyMax: giverDailyMax,
+      dailyMaxCount: giverMaxCount,
+      unitName: '회',
+      desc: `상대방이 소원등 켰을 경우 ${giverPts.toLocaleString()} 공덕 (한도 1일 ${giverDailyMax.toLocaleString()})`,
+    },
+    INYEON_RECEIVER: {
+      key: 'inyeon_receiver',
+      name: '신규회원공덕',
+      shortName: '신규회원공덕',
+      icon: '🌸',
+      pointsPerUnit: receiverPts,
+      dailyMax: receiverPts,
+      unitName: '회',
+      desc: `신규 가입 후 점등 시 ${receiverPts.toLocaleString()} 공덕`,
+    },
+  }
+}
+
+export const MERIT_RULES = buildMeritRules(DEFAULT_MERIT_POLICY)
+
+const syncExportedMeritRules = (policy) => {
+  const next = buildMeritRules(policy)
+  Object.keys(next).forEach((k) => {
+    MERIT_RULES[k] = next[k]
+  })
+}
+
+export const getMeritRules = () => buildMeritRules(activePolicy)
+
+/**
+ * 현재 사찰(temple_id)의 유효한 공덕 정책을 Supabase(temple_merit_policies)에서 조회하여 반영합니다.
+ * effective_from <= now() 중 가장 최신 정책 1건을 사용하며, 실패/미존재 시 DEFAULT_MERIT_POLICY 유지.
+ */
+export async function fetchTempleMeritPolicy(templeId = null) {
+  const resolvedTempleId = templeId || getCurrentTempleId() || 'sowonsa'
+  if (!supabase) return activePolicy
+  try {
+    const nowIso = new Date().toISOString()
+    const { data, error } = await supabase
+      .from('temple_merit_policies')
+      .select('temple_id, lantern_points, sanctuary_points, sutra_points, inyeon_giver_points, inyeon_receiver_points, inyeon_daily_max_count, usage_notice, effective_from, updated_at')
+      .eq('temple_id', resolvedTempleId)
+      .lte('effective_from', nowIso)
+      .order('effective_from', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (error || !data) {
+      return activePolicy
+    }
+
+    activePolicy = {
+      ...DEFAULT_MERIT_POLICY,
+      ...data,
+      temple_id: data.temple_id || resolvedTempleId,
+    }
+    syncExportedMeritRules(activePolicy)
+    notifyPolicyListeners()
+    return activePolicy
+  } catch (err) {
+    console.warn('fetchTempleMeritPolicy fallback to default:', err)
+    return activePolicy
+  }
 }
 
 // 🇰🇷 대한민국 표준시(KST / Asia/Seoul) 공식 시간 엔진
@@ -147,7 +238,14 @@ export const getDailyMeritInfo = (activityKey, userCode = 'guest', cloudPoints =
     currentPoints = localPoints
   }
 
-  const currentCount = rule.pointsPerUnit > 0 ? Math.floor(currentPoints / rule.pointsPerUnit) : 0
+  const currentCount =
+    rule.dailyMax === rule.pointsPerUnit
+      ? currentPoints > 0
+        ? 1
+        : 0
+      : rule.pointsPerUnit > 0
+        ? Math.min(rule.dailyMaxCount || Infinity, Math.floor(currentPoints / rule.pointsPerUnit))
+        : 0
   const maxPoints = rule.dailyMax
   const isMax = maxPoints !== null && currentPoints >= maxPoints
   const remainingPoints = maxPoints !== null ? Math.max(0, maxPoints - currentPoints) : Infinity

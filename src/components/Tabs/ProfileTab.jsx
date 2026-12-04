@@ -12,7 +12,7 @@ import {
   Save,
 } from 'lucide-react'
 import { extractPhone8Code, formatPhone11 } from '../../lib/supabase'
-import { MERIT_RULES, getDailyMeritInfo, getTodayKey, getKoreaTime } from '../../lib/meritSystem'
+import { MERIT_RULES, getDailyMeritInfo, getTodayKey, getKoreaTime, getActiveMeritPolicy, subscribeMeritPolicy } from '../../lib/meritSystem'
 import { fetchSiteVisitStats, SOURCE_LABELS } from '../../lib/visitTracker'
 import {
   canAccessMobileAdmin,
@@ -109,6 +109,8 @@ export default function ProfileTab({
   const [copiedChannel, setCopiedChannel] = useState('')
   const [trendDays, setTrendDays] = useState(14) // 7 | 14
   const [selectedTrendKey, setSelectedTrendKey] = useState('')
+  const [meritPolicy, setMeritPolicy] = useState(() => getActiveMeritPolicy())
+  useEffect(() => subscribeMeritPolicy(setMeritPolicy), [])
 
   const handleCopyChannelLink = async (srcCode) => {
     const url = `${window.location.origin}/?src=${srcCode}`
@@ -593,18 +595,26 @@ export default function ProfileTab({
                           const sanctuaryInfo = getDailyMeritInfo('sanctuary', uCode, dbDaily.sanctuary || 0)
                           const rawLanternInfo = getDailyMeritInfo('lantern', uCode, dbDaily.lantern || 0)
 
+                          const lanternPts = Number(meritPolicy?.lantern_points) || 300
+                          const sanctuaryPts = Number(meritPolicy?.sanctuary_points) || 300
+                          const sutraPts = Number(meritPolicy?.sutra_points) || 300
+                          const giverPts = Number(meritPolicy?.inyeon_giver_points) || 1000
+                          const giverMaxCount = Number(meritPolicy?.inyeon_daily_max_count) || 10
+                          const receiverPts = Number(meritPolicy?.inyeon_receiver_points) || 1000
+
                           // 🪔 소원등 당일 판정 (대표님 훈령):
                           // 소원등은 매일 오전 11시 사시마지 회향 주기 기준!
-                          // 현재 등이 켜져 봉안 중(isLanternLit === true)인 동안만 '오늘 1/1회 (+1,000 공덕)'으로 표시하고,
-                          // 오전 11시 회향을 마쳐 소등(isLanternLit === false)되었다면 '오늘 0/1회 (+0 공덕, 지금 점등 가능)'으로 즉시 리셋!
+                          // 현재 등이 켜져 봉안 중(isLanternLit === true)인 동안만 '오늘 1/1회'로 표시하고,
+                          // 오전 11시 회향을 마쳐 소등(isLanternLit === false)되었다면 '오늘 0/1회 (지금 점등 가능)'으로 즉시 리셋!
                           const isCurrentlyLit = Boolean(isLanternLit)
+                          const lanternActualPts = Number(userMeritReward?.lanternReward) || Number(dbDaily.lantern) || lanternPts
 
                           const lanternInfo = {
                             ...rawLanternInfo,
-                            currentPoints: isCurrentlyLit ? 1000 : 0,
+                            currentPoints: isCurrentlyLit ? lanternActualPts : 0,
                             currentCount: isCurrentlyLit ? 1 : 0,
                             isBurningFromYesterday: false,
-                            remainingPoints: isCurrentlyLit ? 0 : 1000,
+                            remainingPoints: isCurrentlyLit ? 0 : lanternPts,
                             isMax: isCurrentlyLit,
                           }
                           const sutraInfo = getDailyMeritInfo('sutra', uCode, dbDaily.sutra || 0)
@@ -615,7 +625,7 @@ export default function ProfileTab({
                             currentPoints: effectiveInyeonGiverPoints,
                             currentCount:
                               Number(userMeritReward?.inyeonGiverCount) ||
-                              Math.floor(effectiveInyeonGiverPoints / 1000),
+                              Math.min(giverMaxCount, Math.floor(effectiveInyeonGiverPoints / giverPts)),
                           }
 
                           const inyeonReceiverInfoRaw = getDailyMeritInfo('inyeon_receiver', uCode, dbDaily.inyeon_receiver || 0)
@@ -626,7 +636,7 @@ export default function ProfileTab({
                           const inyeonReceiverInfo = {
                             ...inyeonReceiverInfoRaw,
                             currentPoints: effectiveInyeonReceiverPoints,
-                            currentCount: effectiveInyeonReceiverPoints >= 1000 ? 1 : 0,
+                            currentCount: effectiveInyeonReceiverPoints > 0 ? 1 : 0,
                           }
 
                           // 🌸 신규회원공덕 노출 판별: 오늘 가입한 신규 일반 불자에게만 1회 노출하고, 기존 회원 및 포교사/관리자는 원천 배제
@@ -638,8 +648,8 @@ export default function ProfileTab({
                               const kstDate = getKoreaTime(userCreatedAt).dateKey
                               isNewUserToday = kstDate === todayKey
                             }
-                            // 🌟 안전망: 당일 장부(dbDaily)나 적립 공덕에 inyeon_receiver(1,000+)가 있으면 오늘 신규 가입한 불자로 100% 확정
-                            if (!isNewUserToday && effectiveInyeonReceiverPoints >= 1000) {
+                            // 🌟 안전망: 당일 장부(dbDaily)나 적립 공덕에 inyeon_receiver 내역이 있으면 오늘 신규 가입한 불자로 100% 확정
+                            if (!isNewUserToday && effectiveInyeonReceiverPoints > 0) {
                               isNewUserToday = true
                             }
                           }
@@ -689,8 +699,8 @@ export default function ProfileTab({
                                   <div className="flex items-center justify-between mt-1">
                                     <span className="text-xs text-[#BFB4A6] whitespace-nowrap">
                                       {isCurrentlyLit
-                                        ? '(1,000 공덕 · 오전 11시 회향)'
-                                        : '(1,000 공덕 · 지금 점등 가능)'}
+                                        ? `(${lanternPts.toLocaleString()} 공덕 · 오전 11시 회향)`
+                                        : `(${lanternPts.toLocaleString()} 공덕 · 지금 점등 가능)`}
                                     </span>
                                     <span className="font-mono font-bold text-sm sm:text-base text-emerald-300 whitespace-nowrap">
                                       +{lanternInfo.currentPoints.toLocaleString()} 공덕
@@ -720,7 +730,7 @@ export default function ProfileTab({
                                   </div>
                                   <div className="flex items-center justify-between mt-1">
                                     <span className="text-xs text-[#BFB4A6] whitespace-nowrap">
-                                      (1,000 공덕)
+                                      ({sanctuaryPts.toLocaleString()} 공덕)
                                     </span>
                                     <span className="font-mono font-bold text-sm sm:text-base text-emerald-300 whitespace-nowrap">
                                       +{sanctuaryInfo.currentPoints.toLocaleString()} 공덕
@@ -751,7 +761,7 @@ export default function ProfileTab({
                                   </div>
                                   <div className="flex items-center justify-between mt-1">
                                     <span className="text-xs text-[#BFB4A6] whitespace-nowrap">
-                                      (1,000 공덕)
+                                      ({sutraPts.toLocaleString()} 공덕)
                                     </span>
                                     <span className="font-mono font-bold text-sm sm:text-base text-emerald-300 whitespace-nowrap">
                                       +{sutraInfo.currentPoints.toLocaleString()} 공덕
@@ -769,12 +779,12 @@ export default function ProfileTab({
                                       </span>
                                     </div>
                                     <span className="text-sm sm:text-base font-bold text-[#FFE58A]">
-                                      오늘 {inyeonGiverInfo.currentCount}/10회
+                                      오늘 {inyeonGiverInfo.currentCount}/{giverMaxCount}회
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between mt-1">
                                     <span className="text-xs text-[#BFB4A6] whitespace-nowrap">
-                                      (1회 1,000 공덕)
+                                      (1회 {giverPts.toLocaleString()} 공덕)
                                     </span>
                                     <span className="font-mono font-bold text-sm sm:text-base text-emerald-300 whitespace-nowrap">
                                       +{inyeonGiverInfo.currentPoints.toLocaleString()} 공덕
@@ -798,7 +808,7 @@ export default function ProfileTab({
                                     </div>
                                     <div className="flex items-center justify-between mt-1">
                                       <span className="text-xs text-[#BFB4A6] whitespace-nowrap">
-                                        (1,000 공덕)
+                                        ({receiverPts.toLocaleString()} 공덕)
                                       </span>
                                       <span className="font-mono font-bold text-sm sm:text-base text-emerald-300 whitespace-nowrap">
                                         +{inyeonReceiverInfo.currentPoints.toLocaleString()} 공덕
@@ -1196,14 +1206,14 @@ export default function ProfileTab({
                     <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#C59B27]/15 via-[#F5D061]/10 to-transparent border border-[#F5D061]/30 space-y-1.5">
                       <div className="flex items-center justify-between gap-1 flex-wrap">
                         <span className="text-xs sm:text-sm font-bold text-[#F5D061]">
-                          인연 전달 시 1,000 공덕 (1일 한도 10,000) · (신규) 인연 받은 분 1,000 공덕
+                          인연 전달 시 {(Number(meritPolicy?.inyeon_giver_points) || 1000).toLocaleString()} 공덕 (1일 한도 {((Number(meritPolicy?.inyeon_giver_points) || 1000) * (Number(meritPolicy?.inyeon_daily_max_count) || 10)).toLocaleString()}) · (신규) 인연 받은 분 {(Number(meritPolicy?.inyeon_receiver_points) || 1000).toLocaleString()} 공덕
                         </span>
                         <span className="text-[11px] text-[#E5D7B5] bg-white/10 px-2 py-0.5 rounded font-medium">
                           100일 특별기도 · 생전예수재 · 조상영구위패 차감 사용
                         </span>
                       </div>
                       <p className="text-xs sm:text-[13px] text-[#BFB6AA] leading-relaxed break-keep">
-                        소원등 링크를 전달하여 상대방이 소원등을 켤 때마다 <strong className="text-white">인연 전달한 분께 1,000 공덕 (1일 한도 10,000 공덕)</strong>, <strong className="text-[#F5D061]">(신규) 인연 받은 분께도 1,000 공덕</strong>이 적립됩니다. 또한 매일 주요 3대 정진(대웅전 참배 1,000 · 소원등 1,000 · 한줄사경 1,000)으로도 풍성한 복덕을 쌓으실 수 있습니다.
+                        소원등 링크를 전달하여 상대방이 소원등을 켤 때마다 <strong className="text-white">인연 전달한 분께 {(Number(meritPolicy?.inyeon_giver_points) || 1000).toLocaleString()} 공덕 (1일 한도 {((Number(meritPolicy?.inyeon_giver_points) || 1000) * (Number(meritPolicy?.inyeon_daily_max_count) || 10)).toLocaleString()} 공덕)</strong>, <strong className="text-[#F5D061]">(신규) 인연 받은 분께도 {(Number(meritPolicy?.inyeon_receiver_points) || 1000).toLocaleString()} 공덕</strong>이 적립됩니다. 또한 매일 주요 3대 정진(대웅전 참배 {(Number(meritPolicy?.sanctuary_points) || 300).toLocaleString()} · 소원등 {(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} · 한줄사경 {(Number(meritPolicy?.sutra_points) || 300).toLocaleString()})으로도 풍성한 복덕을 쌓으실 수 있습니다.
                       </p>
                     </div>
 

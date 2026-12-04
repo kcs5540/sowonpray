@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { X, Volume2, VolumeX, Sparkles, DoorOpen, Share2, Award, ChevronRight, ChevronDown, Play, Pause, Check, Music, Flame } from 'lucide-react'
-import { awardMerit, getDailyMeritInfo, grantMerit } from '../../lib/meritSystem'
+import { awardMerit, getDailyMeritInfo, grantMerit, getActiveMeritPolicy } from '../../lib/meritSystem'
 import { playMoktakSound } from '../../lib/moktakAudio'
 
 // 📿 대웅전 8대 법음 & 염불 트랙 라이브러리 (앱 홈 24시간 힐링 오디오 정식 연동)
@@ -562,7 +562,7 @@ export default function SowonsaSanctuaryModal({
     }
   }, [currentUser?.code])
 
-  // 🏛️ 대웅전 참배 회향 공덕 적립 (1일 1회 한정 1,000 공덕)
+  // 🏛️ 대웅전 참배 회향 공덕 적립 (사찰 정책 단가 기준 1일 1회 한정)
   const isAwardingSanctuaryRef = useRef(false)
   const handleAwardSanctuaryMerit = async () => {
     if (isAwardingSanctuaryRef.current) return
@@ -574,7 +574,7 @@ export default function SowonsaSanctuaryModal({
         if (res && res.earned > 0) {
           if (onAwardSanctuary) onAwardSanctuary(res)
           if (showToast) {
-            showToast('🏛️ 대웅전 참배를 올렸습니다 (+1,000 공덕 적립) 🙏')
+            showToast(`🏛️ 대웅전 참배를 올렸습니다 (+${Number(res.earned).toLocaleString()} 공덕 적립) 🙏`)
           }
         }
       } catch (e) {
@@ -599,7 +599,8 @@ export default function SowonsaSanctuaryModal({
     }
     setIsExiting(true)
     setEntranceStep('exiting')
-    showActionToast('🙏 부처님 전 하직 합장 반배를 올립니다 (+1,000 공덕 회향)')
+    const sanctuaryPts = Number(getActiveMeritPolicy()?.sanctuary_points) || 300
+    showActionToast(`🙏 부처님 전 하직 합장 반배를 올립니다 (+${sanctuaryPts.toLocaleString()} 공덕 회향)`)
 
     // 1.1초 후: 반배를 마치고 부처님을 마주보며 조용히 뒤로 물러나는 단계로 전환
     setTimeout(() => {

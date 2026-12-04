@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { getActiveMeritPolicy, subscribeMeritPolicy } from '../../lib/meritSystem'
 import {
   Megaphone,
   Calendar,
@@ -180,6 +181,17 @@ export default function HomeTab({
       }
     }
   }, [])
+
+  const [meritPolicy, setMeritPolicy] = useState(() => getActiveMeritPolicy())
+  useEffect(() => subscribeMeritPolicy(setMeritPolicy), [])
+
+  const lanternPts = Number(meritPolicy?.lantern_points) || 300
+  const sanctuaryPts = Number(meritPolicy?.sanctuary_points) || 300
+  const sutraPts = Number(meritPolicy?.sutra_points) || 300
+  const giverPts = Number(meritPolicy?.inyeon_giver_points) || 1000
+  const giverMaxCount = Number(meritPolicy?.inyeon_daily_max_count) || 10
+  const giverDailyMax = giverPts * giverMaxCount
+  const receiverPts = Number(meritPolicy?.inyeon_receiver_points) || 1000
 
   return (
 <main className="flex-1 flex flex-col gap-3.5 px-2 py-3.5">
@@ -1354,7 +1366,7 @@ export default function HomeTab({
                             </div>
                           </div>
                           <span className="text-[11px] font-extrabold text-[#D9531E] shrink-0 bg-[#FFF5EC] px-2 py-1 rounded-lg border border-[#D9531E]/20">
-                            1일 1회 +1,000
+                            1일 1회 +{lanternPts.toLocaleString()}
                           </span>
                         </div>
 
@@ -1370,7 +1382,7 @@ export default function HomeTab({
                             </div>
                           </div>
                           <span className="text-[11px] font-extrabold text-[#9A7418] shrink-0 bg-[#FFF9EC] px-2 py-1 rounded-lg border border-[#D4A024]/20">
-                            1일 1회 +1,000
+                            1일 1회 +{sanctuaryPts.toLocaleString()}
                           </span>
                         </div>
 
@@ -1386,7 +1398,7 @@ export default function HomeTab({
                             </div>
                           </div>
                           <span className="text-[11px] font-extrabold text-[#785C10] shrink-0 bg-[#FBF9F0] px-2 py-1 rounded-lg border border-[#785C10]/20">
-                            1일 1회 +1,000
+                            1일 1회 +{sutraPts.toLocaleString()}
                           </span>
                         </div>
 
@@ -1403,9 +1415,9 @@ export default function HomeTab({
                           </div>
                           <div className="flex flex-col items-end shrink-0">
                             <span className="text-[11px] font-extrabold text-[#1B7E43] bg-[#EAF7EE] px-2 py-0.5 rounded-lg border border-[#1B7E43]/20">
-                              +1,000
+                              +{giverPts.toLocaleString()}
                             </span>
-                            <span className="text-[9.5px] text-[#8C7A68] mt-0.5">한도 1일 10,000</span>
+                            <span className="text-[9.5px] text-[#8C7A68] mt-0.5">한도 1일 {giverDailyMax.toLocaleString()}</span>
                           </div>
                         </div>
 
@@ -1423,7 +1435,7 @@ export default function HomeTab({
                             </div>
                           </div>
                           <span className="text-[11px] font-extrabold text-[#B8325E] shrink-0 bg-[#FFF0F5] px-2 py-1 rounded-lg border border-[#B8325E]/20">
-                            +1,000
+                            +{receiverPts.toLocaleString()}
                           </span>
                         </div>
                       </div>
@@ -1438,7 +1450,13 @@ export default function HomeTab({
                         </span>
                       </div>
                       <p className="text-[11px] text-[#E8DFD1] leading-relaxed break-keep">
-                        제주 소원사 종무소에서 <strong className="text-[#F5D061]">100일 특별기도, 생전예수재, 조상영구위패</strong> 불사 참여에 정성껏 차감하여 사용하실 수 있습니다.
+                        {meritPolicy?.usage_notice ? (
+                          meritPolicy.usage_notice
+                        ) : (
+                          <>
+                            제주 소원사 종무소에서 <strong className="text-[#F5D061]">100일 특별기도, 생전예수재, 조상영구위패</strong> 불사 참여에 정성껏 차감하여 사용하실 수 있습니다.
+                          </>
+                        )}
                       </p>
                       <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-[#A89D8E]">
                         <span>※ 도량 내 신행 활동에 영구 보존됩니다.</span>

@@ -80,7 +80,7 @@ import AgentTab from './components/Tabs/AgentTab'
 import HomeTab from './components/Tabs/HomeTab'
 import SowonsaSanctuaryModal from './components/Meditate/SowonsaSanctuaryModal'
 import ProfileTab from './components/Tabs/ProfileTab'
-import { awardMerit, MERIT_RULES, getDailyMeritInfo, grantMerit, fetchTodayLedger, getTodayKey, getKoreaTime } from './lib/meritSystem'
+import { awardMerit, MERIT_RULES, getDailyMeritInfo, grantMerit, fetchTodayLedger, getTodayKey, getKoreaTime, fetchTempleMeritPolicy, getActiveMeritPolicy, subscribeMeritPolicy } from './lib/meritSystem'
 import { recordAnonymousVisit } from './lib/visitTracker'
 import { playMoktakSound, preloadMoktakAudio, prefetchMoktakBytes } from './lib/moktakAudio'
 import {
@@ -4262,6 +4262,14 @@ function formatRelativeOrDate(dateStr) {
   const [lanternDailyVersion, setLanternDailyVersion] = useState(0)
   const [moktakDailyVersion, setMoktakDailyVersion] = useState(0)
 
+  // 🏛️ SaaS 사찰별 공덕 정책 상태 (DB temple_merit_policies 실시간 연동 + 기본값 fallback)
+  const [meritPolicy, setMeritPolicy] = useState(() => getActiveMeritPolicy())
+  useEffect(() => {
+    const unsub = subscribeMeritPolicy((next) => setMeritPolicy(next))
+    fetchTempleMeritPolicy()
+    return unsub
+  }, [])
+
   // 🏦 오늘의 공덕 거래 장부 합계 (서버 merit_ledger 기준, 화면 "오늘의 신행 공덕"의 유일한 출처)
   const [todayLedger, setTodayLedger] = useState({})
   const todayLedgerCode = currentUser?.code || ''
@@ -4757,19 +4765,26 @@ function formatRelativeOrDate(dateStr) {
       return Math.max(serverVal, localVal)
     }
 
-    // 🌟 대표님 훈령: 소원등 오늘 공덕은 매일 오전 11시 사시예불 회향 주기 기준 (현재 점등 유효 상태인 경우에만 1,000 공덕 반영)
+    const lanternPolicyPts = Number(meritPolicy?.lantern_points) || 300
+    const giverPolicyPts = Number(meritPolicy?.inyeon_giver_points) || 1000
+    const giverMaxCount = Number(meritPolicy?.inyeon_daily_max_count) || 10
+
+    // 🌟 대표님 훈령: 소원등 오늘 공덕은 매일 오전 11시 사시예불 회향 주기 기준 (현재 점등 유효 상태인 경우에만 공덕 반영)
     const lanternCount = isLanternLit ? 1 : 0
-    const lanternReward = lanternCount * 1000
-    const sanctuaryCount = ledgerPts('sanctuary') >= 1000 ? 1 : 0
-    const sanctuaryReward = sanctuaryCount * 1000
-    const sutraCount = ledgerPts('sutra') >= 1000 ? 1 : 0
-    const sutraReward = sutraCount * 1000
+    const lanternActual = ledgerPts('lantern')
+    const lanternReward = lanternCount * (lanternActual > 0 ? lanternActual : lanternPolicyPts)
+    const sanctuaryActual = ledgerPts('sanctuary')
+    const sanctuaryCount = sanctuaryActual > 0 ? 1 : 0
+    const sanctuaryReward = sanctuaryActual > 0 ? sanctuaryActual : 0
+    const sutraActual = ledgerPts('sutra')
+    const sutraCount = sutraActual > 0 ? 1 : 0
+    const sutraReward = sutraActual > 0 ? sutraActual : 0
     const todaySutraRewardCount = sutraCount
     const inyeonGiverReward = ledgerPts('inyeon_giver')
     const inyeonGiverCount =
       Number(todayLedger?.inyeon_giver_count) > 0
-        ? Math.min(10, Number(todayLedger.inyeon_giver_count))
-        : Math.min(10, Math.floor(inyeonGiverReward / 1000))
+        ? Math.min(giverMaxCount, Number(todayLedger.inyeon_giver_count))
+        : Math.min(giverMaxCount, Math.floor(inyeonGiverReward / giverPolicyPts))
 
     // 🌸 신규회원공덕: 오늘 가입한 신규 일반 불자의 첫 점등 시에만 유효하며, 기존 회원 및 포교사/관리자는 원천 배제
     const isMasterOrAdmin = currentUser?.role === 'master' || currentUser?.role === 'agent' || currentUser?.role === 'temple_admin' || currentUser?.code === '33065540'
@@ -4781,12 +4796,12 @@ function formatRelativeOrDate(dateStr) {
         isNewUserToday = kstDate === todayKey
       }
       // 🌟 안전망: 오늘 장부(merit_ledger 또는 localStorage)에 inyeon_receiver 내역이 있으면 신규 불자로 100% 확정!
-      if (!isNewUserToday && ledgerPts('inyeon_receiver') >= 1000) {
+      if (!isNewUserToday && ledgerPts('inyeon_receiver') > 0) {
         isNewUserToday = true
       }
     }
     const inyeonReceiverReward = isNewUserToday ? ledgerPts('inyeon_receiver') : 0
-    const inyeonReceiverCount = inyeonReceiverReward >= 1000 ? 1 : 0
+    const inyeonReceiverCount = inyeonReceiverReward > 0 ? 1 : 0
 
     // 8) 목탁멍/108배/염주는 공덕 포인트 적립 대상에서 제외 (0 처리)
     const moktakCount = 0
@@ -4825,7 +4840,7 @@ function formatRelativeOrDate(dateStr) {
       previousProtectedMerit,
       todayLedger,
     }
-  }, [currentUser, currentUserAffiliatedMembers, currentUserBelieversCount, userLanternStats, isLanternLit, lanternData, sutraDailyVersion, sanctuaryDailyVersion, lanternDailyVersion, moktakDailyVersion, prayers, todayLedger])
+  }, [currentUser, currentUserAffiliatedMembers, currentUserBelieversCount, userLanternStats, isLanternLit, lanternData, sutraDailyVersion, sanctuaryDailyVersion, lanternDailyVersion, moktakDailyVersion, prayers, todayLedger, meritPolicy])
 
   // 🌟 (기존 위험한 프론트엔드 자동 덮어쓰기 useEffect 완전 제거 - 상용 원장 불변성 확립)
 
@@ -5864,14 +5879,17 @@ function formatRelativeOrDate(dateStr) {
           }
           // 🌟 신규 회원 로컬 스토리지 및 todayLedger 즉시 선제 반영 (화면 깜빡임/지연 0% 방지)
           const tKey = getTodayDateKey()
+          const p = getActiveMeritPolicy()
+          const lPts = Number(p?.lantern_points) || 300
+          const rPts = Number(p?.inyeon_receiver_points) || 1000
           try {
-            localStorage.setItem(`sowon_daily_merit_lantern_${memberCode}_${tKey}`, '1000')
-            localStorage.setItem(`sowon_daily_merit_inyeon_receiver_${memberCode}_${tKey}`, '1000')
+            localStorage.setItem(`sowon_daily_merit_lantern_${memberCode}_${tKey}`, String(lPts))
+            localStorage.setItem(`sowon_daily_merit_inyeon_receiver_${memberCode}_${tKey}`, String(rPts))
           } catch (e) {}
           setTodayLedger((prev) => ({
             ...prev,
-            lantern: Math.max(Number(prev.lantern) || 0, 1000),
-            inyeon_receiver: Math.max(Number(prev.inyeon_receiver) || 0, 1000),
+            lantern: Math.max(Number(prev.lantern) || 0, lPts),
+            inyeon_receiver: Math.max(Number(prev.inyeon_receiver) || 0, rPts),
             inyeon_receiver_count: Math.max(Number(prev.inyeon_receiver_count) || 0, 1),
           }))
           setLanternDailyVersion((v) => v + 1)
@@ -6008,8 +6026,8 @@ function formatRelativeOrDate(dateStr) {
         : isIndeungToast
         ? '🪔 [대웅전 1년 인등 불사]가 정식 접수되어 종무소로 알림이 전송되었습니다.'
         : referrerCode
-        ? '🙏 소원등 점등 완료! (+1,000 공덕)\n🌸 복덕 인연 맞이 (+1,000 공덕)가 함께 적립되었습니다!'
-        : '🙏 소원등 점등 완료! (+1,000 공덕 적립) 사시예불 축원 명부에 등재되었습니다.'
+        ? `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕)\n🌸 복덕 인연 맞이 (+${(Number(meritPolicy?.inyeon_receiver_points) || 1000).toLocaleString()} 공덕)가 함께 적립되었습니다!`
+        : `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕 적립) 사시예불 축원 명부에 등재되었습니다.`
       showToast(toastMsg, 5000)
     }
 
@@ -6256,14 +6274,15 @@ function formatRelativeOrDate(dateStr) {
   }
 
   const addSutraMerit = async () => {
-    // 한줄사경: 1회 1,000 공덕 (1일 한도 1,000) - 거래 장부(grant_merit) 단일 통로
+    // 한줄사경: 사찰별 정책 단가(기본 300 공덕, 1일 1회) - 거래 장부(grant_merit) 단일 통로
     const userCode = currentUser?.code || 'guest'
+    const sutraPts = Number(meritPolicy?.sutra_points) || 300
     if (userCode && userCode !== 'guest') {
       const res = await grantMeritFor('sutra', userCode)
       if (res && res.earned > 0) {
-        showToast('✍️ 한줄사경 원만 회향! (+1,000 공덕 적립) 🙏')
+        showToast(`✍️ 한줄사경 원만 회향! (+${Number(res.earned).toLocaleString()} 공덕 적립) 🙏`)
       } else {
-        showToast('✍️ 한줄사경 회향! (오늘 사경 공덕 1,000 공덕 달성 완료) 🙏')
+        showToast(`✍️ 한줄사경 회향! (오늘 사경 공덕 ${sutraPts.toLocaleString()} 공덕 달성 완료) 🙏`)
       }
     } else {
       showToast('✍️ 한줄사경 정진을 원만 회향하셨습니다 🙏')
