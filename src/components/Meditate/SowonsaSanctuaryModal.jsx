@@ -681,12 +681,12 @@ export default function SowonsaSanctuaryModal({
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,_var(--tw-gradient-stops))] from-[#FFD700]/15 via-transparent to-transparent pointer-events-none" />
 
           {/* ══════════════════════════════════════════════════════════════
-              🪔 수미단(제단) 앞 조그만 전통 목조 향탁 & 황금 향로 (위치 100% 절대 고정)
+              🪔 수미단(제단) 앞 사진 속 전통 목조 단 위에 황금 향로 안착 (비율 고정)
               ══════════════════════════════════════════════════════════════ */}
-          <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-10">
+          <div className="absolute bottom-[19.5%] left-[43.6%] -translate-x-1/2 w-[8.2%] flex flex-col items-center pointer-events-none z-10">
             
-            {/* 1. 향로 고정 앵커 (버튼과 동일한 3D 황금 향로를 탁자 위에 그대로 안착) */}
-            <div className="relative flex flex-col items-center">
+            {/* 1. 향로 고정 앵커 (사진 속 단 상판 중앙에 3D 황금 향로를 그대로 안착) */}
+            <div className="relative w-full flex flex-col items-center">
 
               {/* 💨 하얀 연기 레이어: [향올리기] 시 향로 상단에서 부드럽고 은은하게 사방으로 퍼져나가는 백색 향 연무 */}
               <div className="absolute bottom-full mb-0.5 left-1/2 -translate-x-1/2 w-48 sm:w-56 h-16 flex justify-center items-end pointer-events-none overflow-visible">
@@ -728,32 +728,15 @@ export default function SowonsaSanctuaryModal({
               </div>
 
               {/* 3D 전통 금동 향로 본체 (차분하고 묵직한 고풍스러운 놋쇠·청동 톤으로 톤다운하여 제단과 완벽 일체화) */}
-              <div className="relative">
+              <div className="relative w-full">
                 <img 
                   src="/images/icon_incense_3d.png" 
                   alt="대웅전 수미단 고색 향로" 
-                  className="w-9 sm:w-10.5 h-9 sm:h-10.5 object-contain filter brightness-[0.78] saturate-[0.75] contrast-[1.08] sepia-[0.15] drop-shadow-[0_3px_5px_rgba(0,0,0,0.85)]"
+                  className="w-full h-auto aspect-square object-contain filter brightness-[0.78] saturate-[0.75] contrast-[1.08] sepia-[0.15] drop-shadow-[0_3px_5px_rgba(0,0,0,0.85)]"
                 />
                 {/* 향로 밑 접지면 그림자 */}
-                <div className="absolute -bottom-0.5 inset-x-1 h-1 bg-black/90 rounded-full blur-[1px]" />
+                <div className="absolute -bottom-0.5 inset-x-1 h-1 bg-black/85 rounded-full blur-[1.5px]" />
               </div>
-            </div>
-
-            {/* 2. 조그만 전통 목조 향탁 (제단 목조와 완벽히 녹아드는 짙은 옻칠 앤틱 경상) */}
-            <div className="relative -mt-1 flex flex-col items-center">
-              {/* 탁자 상판 */}
-              <div className="relative w-22 sm:w-26 h-3 sm:h-3.5 bg-gradient-to-r from-[#180d09] via-[#2f160c] to-[#180d09] rounded-sm border-t border-[#8B5A2B]/35 shadow-md flex items-center justify-between px-1.5">
-                <div className="w-1 h-full border-l border-black/40 rounded-l" />
-                <div className="text-[6.5px] text-[#9E7A5A]/50 tracking-widest font-serif-kr">소원사</div>
-                <div className="w-1 h-full border-r border-black/40 rounded-r" />
-              </div>
-              {/* 탁자 다리/받침대 */}
-              <div className="w-18 sm:w-22 h-2 sm:h-2.5 bg-gradient-to-b from-[#180d09] to-[#0d0604] rounded-b-sm border-x border-b border-black/50 flex justify-between px-2">
-                <span className="w-1 h-full bg-[#100603]" />
-                <span className="w-1 h-full bg-[#100603]" />
-              </div>
-              {/* 탁자 바닥 대청마루 접지 섀도우 */}
-              <div className="w-26 sm:w-30 h-1.5 bg-black/90 rounded-full blur-[2px] -mt-0.5" />
             </div>
           </div>
         </div>
