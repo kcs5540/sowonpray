@@ -292,9 +292,9 @@ export default function HomeTab({
 
             {/* 👑 [시니어 맞춤 6대 핵심 비주얼 퀵 메뉴판] - 아이콘 세로 위치 및 텍스트 베이스라인 완전 일치 정돈 */}
             <section className="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-[#E6DEC8]">
-              {/* 단정하고 맑은 타이틀 + 바로 옆 공덕 안내 버튼 + 다음 줄 은은한 서브 문구 */}
+              {/* 단정하고 맑은 타이틀 + 우측 끝 공덕 안내 버튼 + 다음 줄 은은한 서브 문구 */}
               <div className="mb-2.5 px-0.5">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 shrink-0">
                     <GoldenLotusIcon className="w-[22px] h-[22px] sm:w-[24px] sm:h-[24px] shrink-0" />
                     <h3 className="font-sans text-[17px] sm:text-[18px] font-bold text-[#2B1F11] tracking-tight whitespace-nowrap">
