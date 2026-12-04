@@ -1130,7 +1130,7 @@ export default function ProfileTab({
                       <div className="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
                         <div className="text-[10.5px] text-[#BFB6AA]">인연 신도수</div>
                         <div className="text-base sm:text-lg font-extrabold text-[#F5D061] mt-0.5">
-                          {currentUserBelieversCount}명
+                          {Math.max(recentAffiliatedMembers?.length || 0, currentUserBelieversCount)}명
                         </div>
                       </div>
                       <div className="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
