@@ -617,7 +617,8 @@ export default function BulsaTab({
               </div>
             </section>
 
-            {/* 💳 (선택) 간편 온라인 시주 · 보시 결제 — 기본 접힘(아코디언) */}
+            {/* 💳 (선택) 간편 온라인 시주 · 보시 결제 — PG 실연동 전까지 임시 숨김 (false -> true 변경 시 즉시 복구) */}
+            {false && (
             <section className="rounded-2xl bg-[#FAF6EC] border border-[#DFCFA8] shadow-sm overflow-hidden">
               <button
                 type="button"
@@ -723,6 +724,7 @@ export default function BulsaTab({
                 </div>
               )}
             </section>
+            )}
           </main>
   )
 }
