@@ -1,5 +1,5 @@
 // Vercel Serverless Function: 제주 소원사 24시 AI 종무소 안내 챗봇 (Gemini REST API, Zero External Dependencies)
-// - 환경변수 GEMINI_API_KEY가 설정되어 있으면 Gemini 2.5 Flash로 실시간 따뜻한 불교식 종무소 상담을 수행합니다.
+// - 환경변수 GEMINI_API_KEY가 설정되어 있으면 최신 Gemini API(기본: gemini-4-hydrogen, 백업: gemini-3.5-flash-lite)로 실시간 종무소 상담을 수행합니다.
 // - 환경변수가 없거나 일시적 API 오류 시 fallback: true를 반환하여 프론트엔드가 무중단 로컬 안내로 매끄럽게 이어갑니다.
 
 const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24시 AI 종무소 안내원입니다.
@@ -96,8 +96,9 @@ export default async function handler(req, res) {
     })
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
+  const candidateModels = process.env.GEMINI_MODEL
+    ? [process.env.GEMINI_MODEL]
+    : ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']
 
   const contents = []
   for (const turn of history) {
@@ -112,62 +113,58 @@ export default async function handler(req, res) {
     parts: [{ text: message }],
   })
 
-  try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 12000)
+  for (const model of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
+    try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 12000)
 
-    const upstream = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 450,
-        },
-      }),
-    })
-
-    clearTimeout(timeout)
-
-    if (!upstream.ok) {
-      const errText = await upstream.text().catch(() => '')
-      console.error('[ai-jongmuso] Gemini API error:', upstream.status, errText.slice(0, 200))
-      return res.status(200).json({
-        mode: 'fallback',
-        reason: `upstream_${upstream.status}`,
+      const upstream = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }],
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 450,
+          },
+        }),
       })
+
+      clearTimeout(timeout)
+
+      if (!upstream.ok) {
+        const errText = await upstream.text().catch(() => '')
+        console.error(`[ai-jongmuso] Gemini API error (${model}):`, upstream.status, errText.slice(0, 200))
+        continue
+      }
+
+      const data = await upstream.json()
+      const reply =
+        data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p?.text || '')
+          .join('')
+          .trim() || ''
+
+      if (reply) {
+        return res.status(200).json({
+          mode: 'ai',
+          model,
+          reply,
+          actions: inferActionsFromConversation(message, reply),
+        })
+      }
+    } catch (err) {
+      console.error(`[ai-jongmuso] Fetch exception (${model}):`, err?.message || err)
     }
-
-    const data = await upstream.json()
-    const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p?.text || '')
-        .join('')
-        .trim() || ''
-
-    if (!reply) {
-      return res.status(200).json({
-        mode: 'fallback',
-        reason: 'empty_reply',
-      })
-    }
-
-    return res.status(200).json({
-      mode: 'ai',
-      model,
-      reply,
-      actions: inferActionsFromConversation(message, reply),
-    })
-  } catch (err) {
-    console.error('[ai-jongmuso] Fetch exception:', err?.message || err)
-    return res.status(200).json({
-      mode: 'fallback',
-      reason: 'network_error',
-    })
   }
+
+  return res.status(200).json({
+    mode: 'fallback',
+    reason: 'all_models_unavailable',
+  })
 }
