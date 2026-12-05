@@ -9,6 +9,10 @@ import {
   ChevronRight,
   ExternalLink,
   MessageCircleHeart,
+  Volume2,
+  Square,
+  Mic,
+  MicOff,
 } from 'lucide-react'
 import {
   JONGMUSO_QUICK_QUESTIONS,
@@ -86,15 +90,184 @@ function renderFormattedText(text = '') {
   })
 }
 
+/**
+ * 음성 읽기(TTS)를 위해 URL·이모지·마크다운 기호를 정제하고 200자 단위 문장으로 분할
+ */
+function splitTextForTts(rawText = '') {
+  const cleaned = String(rawText)
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1')
+    .replace(/https?:\/\/[^\s)]+/g, '')
+    .replace(/\*\*/g, '')
+    .replace(/[•·]/g, ', ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (!cleaned) return []
+
+  const sentences = cleaned.split(/(?<=[.!?다요죠])\s+/)
+  const chunks = []
+  let current = ''
+
+  for (const s of sentences) {
+    if (!s) continue
+    if ((current + ' ' + s).trim().length <= 190) {
+      current = (current + ' ' + s).trim()
+    } else {
+      if (current) chunks.push(current)
+      current = s.slice(0, 190)
+    }
+  }
+  if (current) chunks.push(current)
+  return chunks.slice(0, 8)
+}
+
 export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState([INITIAL_WELCOME_MESSAGE])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [speakingMsgId, setSpeakingMsgId] = useState(null)
+  const [isListening, setIsListening] = useState(false)
+  const [voiceNotice, setVoiceNotice] = useState('')
   const scrollEndRef = useRef(null)
   const inputRef = useRef(null)
   const chipBarRef = useRef(null)
   const dragStateRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false })
+  const audioRef = useRef(null)
+  const ttsCancelRef = useRef(false)
+  const recognitionRef = useRef(null)
+
+  const stopSpeaking = () => {
+    ttsCancelRef.current = true
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause()
+        audioRef.current.src = ''
+      } catch {}
+      audioRef.current = null
+    }
+    setSpeakingMsgId(null)
+  }
+
+  const handleToggleSpeak = async (msg) => {
+    if (!msg || !msg.text) return
+    if (speakingMsgId === msg.id) {
+      stopSpeaking()
+      return
+    }
+
+    stopSpeaking()
+    const chunks = splitTextForTts(msg.text)
+    if (chunks.length === 0) return
+
+    ttsCancelRef.current = false
+    setSpeakingMsgId(msg.id)
+
+    for (const chunk of chunks) {
+      if (ttsCancelRef.current) break
+      await new Promise((resolve) => {
+        try {
+          const audio = new Audio(`/api/tts?text=${encodeURIComponent(chunk)}`)
+          audioRef.current = audio
+          audio.onended = () => resolve()
+          audio.onerror = () => resolve()
+          const playPromise = audio.play()
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => resolve())
+          }
+        } catch {
+          resolve()
+        }
+      })
+    }
+
+    if (!ttsCancelRef.current) {
+      setSpeakingMsgId(null)
+      audioRef.current = null
+    }
+  }
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop()
+      } catch {}
+      recognitionRef.current = null
+    }
+    setIsListening(false)
+  }
+
+  const handleToggleVoiceInput = () => {
+    if (isListening) {
+      stopListening()
+      return
+    }
+
+    const SpeechRecognition =
+      typeof window !== 'undefined' &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition)
+
+    if (!SpeechRecognition) {
+      setVoiceNotice('현재 브라우저에서는 음성 입력이 지원되지 않습니다. 크롬·삼성인터넷에서 이용해 주세요.')
+      setTimeout(() => setVoiceNotice(''), 3500)
+      return
+    }
+
+    stopSpeaking()
+    setVoiceNotice('')
+
+    try {
+      const recognition = new SpeechRecognition()
+      recognition.lang = 'ko-KR'
+      recognition.interimResults = true
+      recognition.continuous = false
+      recognitionRef.current = recognition
+
+      recognition.onstart = () => {
+        setIsListening(true)
+      }
+
+      recognition.onresult = (event) => {
+        let transcript = ''
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0]?.transcript || ''
+        }
+        if (transcript.trim()) {
+          setInput(transcript.trim())
+        }
+      }
+
+      recognition.onerror = () => {
+        setIsListening(false)
+        setVoiceNotice('마이크 권한을 허용해 주시거나 조용한 곳에서 다시 말씀해 주세요.')
+        setTimeout(() => setVoiceNotice(''), 3500)
+      }
+
+      recognition.onend = () => {
+        setIsListening(false)
+        recognitionRef.current = null
+      }
+
+      recognition.start()
+    } catch {
+      setIsListening(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeaking()
+      stopListening()
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking()
+      stopListening()
+    }
+  }, [])
 
   const handleChipBarWheel = (e) => {
     const el = chipBarRef.current
@@ -353,6 +526,28 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
                             AI 실시간 답변
                           </span>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSpeak(msg)}
+                          aria-label={speakingMsgId === msg.id ? '음성 읽기 멈춤' : '음성으로 듣기'}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border transition cursor-pointer ${
+                            speakingMsgId === msg.id
+                              ? 'bg-[#C59B27] text-white border-[#A67C18] animate-pulse'
+                              : 'bg-white text-[#6E5620] border-[#DDD4C4] hover:border-[#C59B27]'
+                          }`}
+                        >
+                          {speakingMsgId === msg.id ? (
+                            <>
+                              <Square className="w-2.5 h-2.5 fill-current" />
+                              <span>멈춤</span>
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-3 h-3" />
+                              <span>듣기</span>
+                            </>
+                          )}
+                        </button>
                       </div>
                     )}
 
@@ -501,17 +696,38 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
               </div>
             )}
 
-            {/* 하단 입력창 */}
+            {/* 음성 안내 메시지 */}
+            {voiceNotice && (
+              <div className="shrink-0 bg-[#FFF8E6] border-t border-[#E6D39C] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#7A5B14]">
+                {voiceNotice}
+              </div>
+            )}
+
+            {/* 하단 입력창 (마이크 음성 질문 + 텍스트 입력) */}
             <form
               onSubmit={handleSend}
-              className="shrink-0 bg-white border-t border-[#E5DEC9] px-3 py-2.5 flex items-center gap-2"
+              className="shrink-0 bg-white border-t border-[#E5DEC9] px-3 py-2.5 flex items-center gap-1.5"
             >
+              <button
+                type="button"
+                onClick={handleToggleVoiceInput}
+                disabled={isLoading}
+                title={isListening ? '음성 입력 멈춤' : '말로 질문하기'}
+                aria-label={isListening ? '음성 입력 멈춤' : '말로 질문하기'}
+                className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border transition cursor-pointer disabled:opacity-40 ${
+                  isListening
+                    ? 'bg-red-500 text-white border-red-600 animate-pulse shadow-sm'
+                    : 'bg-[#F6F2EB] text-[#7A5B14] border-[#DDD4C4] hover:border-[#C59B27] hover:bg-[#FDF8EC]'
+                }`}
+              >
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="궁금한 점을 편하게 입력해 주세요..."
+                placeholder={isListening ? '말씀해 주세요... 듣고 있습니다 🎙️' : '궁금한 점을 편하게 입력해 주세요...'}
                 maxLength={300}
                 disabled={isLoading}
                 className="flex-1 min-w-0 bg-[#F6F2EB] text-[#211F1C] placeholder-[#8E8475] text-[14px] px-3.5 py-2.5 rounded-xl border border-[#DDD4C4] focus:outline-none focus:border-[#C59B27] transition"
