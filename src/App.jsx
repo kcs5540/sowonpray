@@ -6033,8 +6033,15 @@ function formatRelativeOrDate(dateStr) {
     }
 
     if (closeModal) {
+      const wasPaidBulsa = Boolean(draft?.isPaidPrayer)
       pendingPrayerDraftRef.current = null
       setShowSuccessModal(false)
+      if (!wasPaidBulsa) {
+        setActiveTab('lantern')
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }, 80)
+      }
     }
   }
 
