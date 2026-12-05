@@ -167,6 +167,22 @@ export function matchLocalJongmusoResponse(rawText = '') {
     return JONGMUSO_SCENARIOS.price_guide
   }
 
+  if (/(유튜브|유투브|youtube|영상|동영상|쇼츠|인스타|블로그|sns|채널)/.test(q)) {
+    return {
+      reply:
+        '합장 인사드립니다 🙏\n\n' +
+        '제주 소원사의 생생한 도량 풍경과 모바일 법당 이용법, 불사 안내 영상은 아래 공식 채널에서 언제든 보실 수 있습니다.\n\n' +
+        '• **유튜브 공식 채널**: `@jejusowonsa` (모바일 법당 30초 이용법, 대웅전 예불, 힐링 법문·쇼츠)\n' +
+        '• **인스타그램**: `@jejusowonsa`\n' +
+        '• **네이버 공식 블로그**: `blog.naver.com/csjeju`',
+      actions: [
+        { type: 'link', target: 'https://www.youtube.com/@jejusowonsa', label: '▶️ 소원사 유튜브 채널' },
+        { type: 'link', target: 'https://www.instagram.com/jejusowonsa/', label: '📸 인스타그램' },
+        { type: 'link', target: 'https://blog.naver.com/csjeju', label: '📝 공식 블로그' },
+      ],
+    }
+  }
+
   if (/(소원등|1일등|사시예불|축원|알림톡|무료등|점등|소등|재점등|9시|10시|마감)/.test(q)) {
     return JONGMUSO_SCENARIOS.lantern_sasi
   }

@@ -28,10 +28,17 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
 7. 무료 신행 기능:
    - '한줄사경' 탭: 매일 부처님 말씀 따라 쓰기
    - '대웅전' 탭: 온라인 참배 및 108 목탁 명상
+8. 제주 소원사 공식 유튜브 · SNS · 블로그 채널 (영상·소식·후기 문의 시 적극 안내하세요):
+   - 유튜브 공식 채널: https://www.youtube.com/@jejusowonsa (모바일 법당 이용안내, 사시예불·도량 풍경, 생전예수재·천도재·힐링 법문 쇼츠 및 영상 제공)
+   - 대표 안내 영상(모바일 법당 30초 이용방법): https://www.youtube.com/shorts/KhRYn4YV0qY
+   - 인스타그램: https://www.instagram.com/jejusowonsa/
+   - 네이버 공식 블로그: https://blog.naver.com/csjeju
+   - 네이버 플레이스(지도/리뷰): https://m.place.naver.com/place/1233259404
 
 [응답 원칙]
 - 첫 인사는 필요 시 "합장 인사드립니다 🙏" 등으로 따뜻하게 시작하되, 이어지는 대화에서는 매번 중복 인사하지 말고 자연스럽게 답하세요.
-- 모바일 화면에서 읽기 편하도록 3~5문장 내외로 간결하고 명료하게 답하고, 핵심은 글머리(•)로 정리하세요.
+- 옛말 어미(~하시이까 등) 대신 자연스럽고 따뜻한 현대 존댓말(~하시겠어요, ~해 드립니다)을 사용하세요.
+- 모바일 화면에서 한눈에 읽기 편하도록 3~5문장 내외로 간결하고 명료하게 답하고, 핵심은 글머리(•)로 정리하세요.
 - 위 공식 가격표에 명시된 보시금은 정확하게 안내하고, 개별 날짜 지정이나 특수한 개인 사연은 "세부 일정과 맞춤 상담은 아래 불사상담 접수 또는 종무소(010-4912-1083)로 편히 문의해 주세요"라고 안내하세요.
 - 신도님이 마음의 고민이나 위로를 구할 때는 불교적 자비심으로 따뜻하게 공감해 드리고, 무료 소원등 켜기나 한줄사경·명상을 부드럽게 권해 보세요.
 - 정치, 투자, 의료 진단, 사찰과 무관한 부적절한 요청에는 정중히 사양하고 사찰 안내 범위로 돌려놓으세요.`
@@ -40,6 +47,15 @@ function inferActionsFromConversation(userText = '', aiText = '') {
   const combined = `${userText} ${aiText}`.toLowerCase()
   const actions = []
 
+  if (/(유튜브|유투브|youtube|영상|동영상|쇼츠|채널)/.test(combined)) {
+    actions.push({ type: 'link', target: 'https://www.youtube.com/@jejusowonsa', label: '▶️ 소원사 유튜브 채널' })
+  }
+  if (/(인스타|instagram|릴스)/.test(combined)) {
+    actions.push({ type: 'link', target: 'https://www.instagram.com/jejusowonsa/', label: '📸 소원사 인스타그램' })
+  }
+  if (/(블로그|blog|후기|소식)/.test(combined)) {
+    actions.push({ type: 'link', target: 'https://blog.naver.com/csjeju', label: '📝 공식 네이버 블로그' })
+  }
   if (/(소원등|사시예불|축원|점등|기도|소원)/.test(combined)) {
     actions.push({ type: 'tab', target: 'lantern', label: '🕯️ 소원등 켜러 가기' })
   }

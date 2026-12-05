@@ -266,12 +266,12 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h2 className="font-serif-kr text-[15px] font-bold text-[#FAF8F5] truncate">
-                      제주 소원사 24시 AI 종무소
+                    <h2 className="font-serif-kr text-[14.5px] font-bold text-[#FAF8F5] whitespace-nowrap">
+                      제주 소원사 AI 종무소
                     </h2>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      응대중
+                      24시 응대중
                     </span>
                   </div>
                   <p className="text-[11px] text-[#CFC6B8] truncate mt-0.5">
