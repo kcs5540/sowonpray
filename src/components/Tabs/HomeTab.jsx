@@ -151,6 +151,26 @@ export default function HomeTab({
   const [showMeritInfoModal, setShowMeritInfoModal] = useState(false)
   const currentQuote = DAILY_QUOTES[quoteIdx] || DAILY_QUOTES[0]
 
+  // 오늘의 부처님 말씀 음성(Charon)을 백그라운드에서 미리 받아두어 🔊 버튼 클릭 시 0.01초 즉시 재생
+  useEffect(() => {
+    if (!currentQuote) return
+    const raw = `오늘의 부처님 말씀입니다. ${currentQuote.verse}. ${currentQuote.source}. ${currentQuote.commentary}`
+    const cleanText = String(raw)
+      .replace(/\([一-龥\s·,]+\)/g, '')
+      .replace(/[《》“”"']/g, ' ')
+      .replace(/[①②③④⑤]/g, '')
+      .replace(/·/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!cleanText) return
+    const timer = setTimeout(() => {
+      fetch('/api/tts?voice=Charon&v=3&text=' + encodeURIComponent(cleanText), {
+        cache: 'force-cache',
+      }).catch(() => {})
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [currentQuote])
+
   // 카카오톡 '오늘의 법문 마주하기' 버튼이나 공유 링크(?section=quote 또는 #daily-quote-section)로 접속 시
   // 상단 헤더 바로 아래 '오늘의 부처님 말씀' 카드가 정확히 걸리도록 정밀 스크롤
   useEffect(() => {
