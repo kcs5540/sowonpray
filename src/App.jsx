@@ -5897,7 +5897,9 @@ function formatRelativeOrDate(dateStr) {
         }
       }
 
+      let isNewBelieverBundleApplied = false
       if (!existingPrayerMember) {
+        if (!isBulsa) isNewBelieverBundleApplied = true
         const isBulsaReg = isBulsa
         const newBeliever = {
           code: prayerCode8,
@@ -5975,10 +5977,11 @@ function formatRelativeOrDate(dateStr) {
           }
 
           if (!isMasterOrAdmin && (isNewUserToday || (existingPrayerMember.merit_count || 0) === 0)) {
-            // 회원가입 후 첫 소원등을 켠 신규 불자님: 소원등(1,000) + 신규회원공덕(5,000) + 추천인(5,000)
+            // 회원가입 후 첫 소원등을 켠 신규 불자님: 소원등 + 신규회원공덕 + 추천인 공덕 번들 적립
+            isNewBelieverBundleApplied = true
             grantNewBelieverLanternBundle(existingPrayerMember.code).catch((err) => console.error('new believer bundle error:', err))
           } else {
-            // 기존 회원의 정기 점등: 오직 소원등 점등 1,000 공덕만 적립!
+            // 기존 회원의 정기 점등: 오직 소원등 점등 공덕(현재 300 공덕)만 적립!
             grantMeritFor('lantern', existingPrayerMember.code).catch((err) => console.error('lantern merit error:', err))
           }
         }
@@ -6026,7 +6029,7 @@ function formatRelativeOrDate(dateStr) {
         ? '🏔️ [삼성각 성전 건립 불사] 동참이 정식 접수되어 종무소로 알림이 전송되었습니다.'
         : isIndeungToast
         ? '🪔 [대웅전 1년 인등 불사]가 정식 접수되어 종무소로 알림이 전송되었습니다.'
-        : referrerCode
+        : isNewBelieverBundleApplied && referrerCode
         ? `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕)\n🌸 복덕 인연 맞이 (+${(Number(meritPolicy?.inyeon_receiver_points) || 1000).toLocaleString()} 공덕)가 함께 적립되었습니다!`
         : `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕 적립) 사시예불 축원 명부에 등재되었습니다.`
       showToast(toastMsg, 5000)
