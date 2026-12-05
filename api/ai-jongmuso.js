@@ -32,7 +32,7 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
    - 유튜브 공식 채널: https://www.youtube.com/@jejusowonsa (모바일 법당 이용안내, 사시예불·도량 풍경, 생전예수재·천도재·힐링 법문 쇼츠 및 영상 제공)
    - 대표 안내 영상(모바일 법당 30초 이용방법): https://www.youtube.com/shorts/KhRYn4YV0qY
    - 인스타그램: https://www.instagram.com/jejusowonsa/
-   - 네이버 공식 블로그: https://blog.naver.com/csjeju
+   - 네이버 공식 블로그 (제주소원사 전용 카테고리): https://blog.naver.com/PostList.naver?blogId=csjeju&from=postList&categoryNo=40
    - 네이버 플레이스(지도/리뷰): https://m.place.naver.com/place/1233259404
 
 [응답 원칙]
@@ -54,7 +54,7 @@ function inferActionsFromConversation(userText = '', aiText = '') {
     actions.push({ type: 'link', target: 'https://www.instagram.com/jejusowonsa/', label: '📸 소원사 인스타그램' })
   }
   if (/(블로그|blog|후기|소식)/.test(combined)) {
-    actions.push({ type: 'link', target: 'https://blog.naver.com/csjeju', label: '📝 공식 네이버 블로그' })
+    actions.push({ type: 'link', target: 'https://blog.naver.com/PostList.naver?blogId=csjeju&from=postList&categoryNo=40', label: '📝 제주소원사 공식 블로그' })
   }
   if (/(소원등|사시예불|축원|점등|기도|소원)/.test(combined)) {
     actions.push({ type: 'tab', target: 'lantern', label: '🕯️ 소원등 켜러 가기' })
