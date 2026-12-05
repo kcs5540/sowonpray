@@ -35,7 +35,6 @@ async function synthesizeWithGeminiTts(cleanText, apiKey) {
     : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
 
   const voiceName = process.env.GEMINI_TTS_VOICE || 'Kore'
-  const promptText = `따뜻하고 차분하며 정중한 한국어 사찰 안내원 목소리로 천천히 또박또박 읽어주세요:\n\n${cleanText}`
 
   for (const model of candidateModels) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
@@ -51,7 +50,7 @@ async function synthesizeWithGeminiTts(cleanText, apiKey) {
         },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
+          contents: [{ parts: [{ text: cleanText }] }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: {

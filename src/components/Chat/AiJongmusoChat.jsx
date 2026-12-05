@@ -171,7 +171,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
       if (ttsCancelRef.current) break
       await new Promise((resolve) => {
         try {
-          const audio = new Audio(`/api/tts?text=${encodeURIComponent(chunk)}`)
+          const audio = new Audio(`/api/tts?v=2&text=${encodeURIComponent(chunk)}`)
           audioRef.current = audio
           audio.onended = () => resolve()
           audio.onerror = () => resolve()
