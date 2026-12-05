@@ -406,7 +406,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
 
   // 관리자/포교위원장/명함 전용 화면에서는 플로팅 버튼 숨김 (업무 화면 방해 방지)
   const isHiddenTab =
-    activeTab === 'admin' || activeTab === 'agent' || activeTab === 'card'
+    activeTab === 'admin' || activeTab === 'agent' || activeTab === 'card' || activeTab === 'sanctuary'
 
   useEffect(() => {
     if (isOpen && scrollEndRef.current) {
