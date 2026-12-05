@@ -137,6 +137,9 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   const audioRef = useRef(null)
   const ttsCancelRef = useRef(false)
   const recognitionRef = useRef(null)
+  const wantListeningRef = useRef(false)
+  const voiceAutoStopTimerRef = useRef(null)
+  const finalTranscriptRef = useRef('')
 
   const stopSpeaking = () => {
     ttsCancelRef.current = true
@@ -189,8 +192,14 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   }
 
   const stopListening = () => {
+    wantListeningRef.current = false
+    if (voiceAutoStopTimerRef.current) {
+      clearTimeout(voiceAutoStopTimerRef.current)
+      voiceAutoStopTimerRef.current = null
+    }
     if (recognitionRef.current) {
       try {
+        recognitionRef.current.onend = null
         recognitionRef.current.stop()
       } catch {}
       recognitionRef.current = null
@@ -199,7 +208,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   }
 
   const handleToggleVoiceInput = () => {
-    if (isListening) {
+    if (isListening || wantListeningRef.current) {
       stopListening()
       return
     }
@@ -216,43 +225,85 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
 
     stopSpeaking()
     setVoiceNotice('')
+    wantListeningRef.current = true
+    finalTranscriptRef.current = input.trim()
 
-    try {
-      const recognition = new SpeechRecognition()
-      recognition.lang = 'ko-KR'
-      recognition.interimResults = true
-      recognition.continuous = false
-      recognitionRef.current = recognition
+    const startRecognitionSession = () => {
+      if (!wantListeningRef.current) return
+      try {
+        const recognition = new SpeechRecognition()
+        recognition.lang = 'ko-KR'
+        recognition.interimResults = true
+        recognition.continuous = true
+        recognitionRef.current = recognition
 
-      recognition.onstart = () => {
-        setIsListening(true)
-      }
-
-      recognition.onresult = (event) => {
-        let transcript = ''
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0]?.transcript || ''
+        recognition.onstart = () => {
+          setIsListening(true)
+          if (voiceAutoStopTimerRef.current) clearTimeout(voiceAutoStopTimerRef.current)
+          // 최대 15초 동안 넉넉히 대기 (말씀하시면 타이머 자동 연장)
+          voiceAutoStopTimerRef.current = setTimeout(() => {
+            stopListening()
+          }, 15000)
         }
-        if (transcript.trim()) {
-          setInput(transcript.trim())
+
+        recognition.onresult = (event) => {
+          let finalPart = ''
+          let interimPart = ''
+          for (let i = 0; i < event.results.length; i++) {
+            const text = event.results[i][0]?.transcript || ''
+            if (event.results[i].isFinal) {
+              finalPart += text + ' '
+            } else {
+              interimPart += text
+            }
+          }
+          const base = finalTranscriptRef.current
+          const combined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
+          if (combined) {
+            setInput(combined)
+          }
+          // 말씀이 감지되면 마지막 말씀 후 4초 뒤 자동 종료되도록 연장
+          if (voiceAutoStopTimerRef.current) clearTimeout(voiceAutoStopTimerRef.current)
+          voiceAutoStopTimerRef.current = setTimeout(() => {
+            stopListening()
+          }, 4000)
         }
-      }
 
-      recognition.onerror = () => {
-        setIsListening(false)
-        setVoiceNotice('마이크 권한을 허용해 주시거나 조용한 곳에서 다시 말씀해 주세요.')
-        setTimeout(() => setVoiceNotice(''), 3500)
-      }
+        recognition.onerror = (event) => {
+          const errCode = event?.error || ''
+          if (errCode === 'no-speech' && wantListeningRef.current) {
+            // 잠깐 말이 없어도 바로 끄지 않고 계속 듣기 유지
+            return
+          }
+          stopListening()
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            setVoiceNotice('브라우저 주소창 왼쪽 자물쇠(권한)에서 마이크를 허용해 주세요.')
+          } else {
+            setVoiceNotice('음성 인식이 잠시 중단되었습니다. 마이크 버튼을 다시 눌러주세요.')
+          }
+          setTimeout(() => setVoiceNotice(''), 4000)
+        }
 
-      recognition.onend = () => {
-        setIsListening(false)
-        recognitionRef.current = null
-      }
+        recognition.onend = () => {
+          recognitionRef.current = null
+          // 브라우저가 일찍 끊더라도 사용자가 끄기 전이면 매끄럽게 이어서 듣기
+          if (wantListeningRef.current) {
+            finalTranscriptRef.current = inputRef.current?.value?.trim() || finalTranscriptRef.current
+            setTimeout(() => {
+              if (wantListeningRef.current) startRecognitionSession()
+            }, 150)
+          } else {
+            setIsListening(false)
+          }
+        }
 
-      recognition.start()
-    } catch {
-      setIsListening(false)
+        recognition.start()
+      } catch {
+        stopListening()
+      }
     }
+
+    startRecognitionSession()
   }
 
   useEffect(() => {
@@ -362,6 +413,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   // 자유 입력 질문: 1차 Gemini AI(/api/ai-jongmuso) -> 미설정/오류 시 2차 로컬 스마트 엔진 무중단 폴백
   const handleSend = async (e) => {
     if (e) e.preventDefault()
+    stopListening()
     const trimmed = input.trim()
     if (!trimmed || isLoading) return
 
