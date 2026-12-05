@@ -1,5 +1,5 @@
 // src/components/Admin/MobileAdminView.jsx
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import {
   Phone,
   MessageSquare,
@@ -23,6 +23,8 @@ import {
   Printer,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   UserCheck,
   FileText,
   Banknote,
@@ -68,6 +70,54 @@ export default function MobileAdminView({
   showToast = () => {},
 }) {
   const [activeTab, setActiveTab] = useState('lanterns') // 기본 첫화면: 소원등 (오늘 축원 명부 우선)
+  const navScrollRef = useRef(null)
+  const navDragRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false })
+
+  const handleNavWheel = (e) => {
+    const el = navScrollRef.current
+    if (!el || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+    el.scrollLeft += e.deltaY
+  }
+
+  const handleNavMouseDown = (e) => {
+    const el = navScrollRef.current
+    if (!el) return
+    navDragRef.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    }
+  }
+
+  const handleNavMouseMove = (e) => {
+    const el = navScrollRef.current
+    if (!el || !navDragRef.current.isDown) return
+    const x = e.pageX - el.offsetLeft
+    const walk = x - navDragRef.current.startX
+    if (Math.abs(walk) > 4) {
+      navDragRef.current.moved = true
+    }
+    el.scrollLeft = navDragRef.current.scrollLeft - walk
+  }
+
+  const handleNavMouseUpOrLeave = () => {
+    navDragRef.current.isDown = false
+  }
+
+  const handleNavClickCapture = (e) => {
+    if (navDragRef.current.moved) {
+      e.preventDefault()
+      e.stopPropagation()
+      navDragRef.current.moved = false
+    }
+  }
+
+  const scrollNavBy = (delta) => {
+    const el = navScrollRef.current
+    if (!el) return
+    el.scrollBy({ left: delta, behavior: 'smooth' })
+  }
   const [bulsaStatusFilter, setBulsaStatusFilter] = useState('consulting') // 기본 첫화면: 대기 ('consulting') 목록
   const [bulsaSubFilter, setBulsaSubFilter] = useState('all') // 'all' | 'mine' | 'overdue'
   const [expandedBulsaId, setExpandedBulsaId] = useState(null)
@@ -1454,9 +1504,27 @@ export default function MobileAdminView({
         </div>
       </header>
 
-      {/* 2. 현대적 세그먼트 컨트롤 탭 (모바일 가로 스와이프 지원 & 슬림 콤팩트 높이) */}
-      <nav className="bg-[#DDD5C5] px-1.5 pt-2 pb-1.5 border-b-2 border-[#C5BBA7] shadow-[0_2px_5px_rgba(0,0,0,0.04)] shrink-0">
-        <div className="flex items-stretch gap-1.5 overflow-x-auto no-scrollbar pt-1">
+      {/* 2. 현대적 세그먼트 컨트롤 탭 (모바일 가로 스와이프 + PC 마우스 드래그·휠·화살표 지원) */}
+      <nav className="bg-[#DDD5C5] px-1 pt-2 pb-1.5 border-b-2 border-[#C5BBA7] shadow-[0_2px_5px_rgba(0,0,0,0.04)] shrink-0">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => scrollNavBy(-180)}
+            aria-label="이전 탭 보기"
+            className="shrink-0 w-6 h-9 rounded-lg bg-[#EDE6D8] hover:bg-white border border-[#C5BBA7] text-[#5C5346] flex items-center justify-center shadow-2xs transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <div
+            ref={navScrollRef}
+            onWheel={handleNavWheel}
+            onMouseDown={handleNavMouseDown}
+            onMouseMove={handleNavMouseMove}
+            onMouseUp={handleNavMouseUpOrLeave}
+            onMouseLeave={handleNavMouseUpOrLeave}
+            onClickCapture={handleNavClickCapture}
+            className="flex-1 min-w-0 flex items-stretch gap-1.5 overflow-x-auto no-scrollbar pt-1 select-none cursor-grab active:cursor-grabbing"
+          >
           {/* 1) 소원등 탭 (매일 아침 축원 명부 최우선) */}
           <button
             type="button"
@@ -1585,6 +1653,15 @@ export default function MobileAdminView({
               </div>
             </button>
           )}
+          </div>
+          <button
+            type="button"
+            onClick={() => scrollNavBy(180)}
+            aria-label="다음 탭 보기"
+            className="shrink-0 w-6 h-9 rounded-lg bg-[#EDE6D8] hover:bg-white border border-[#C5BBA7] text-[#5C5346] flex items-center justify-center shadow-2xs transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </nav>
 
