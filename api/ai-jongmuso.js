@@ -1,0 +1,173 @@
+// Vercel Serverless Function: 제주 소원사 24시 AI 종무소 안내 챗봇 (Gemini REST API, Zero External Dependencies)
+// - 환경변수 GEMINI_API_KEY가 설정되어 있으면 Gemini 2.5 Flash로 실시간 따뜻한 불교식 종무소 상담을 수행합니다.
+// - 환경변수가 없거나 일시적 API 오류 시 fallback: true를 반환하여 프론트엔드가 무중단 로컬 안내로 매끄럽게 이어갑니다.
+
+const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24시 AI 종무소 안내원입니다.
+항상 정중하고 따뜻하며, 어르신들도 이해하기 쉬운 부드러운 한국어(존댓말)로 답변하세요.
+
+[제주 소원사 공식 정보 - 이 사실 외의 일정·금액·정책은 절대 지어내지 마세요]
+1. 사찰명: 대한불교 조계종 제주 소원사 (모바일 법당: https://sowonpray.vercel.app)
+2. 위치: 제주특별자치도 제주시 죽성서길 75 (구주소: 오등동 935번지)
+3. 참배 시간: 매일 오전 06:00 ~ 오후 18:00 (연중무휴)
+4. 연락처: 종무소 유선 064-805-2007 / 직통 모바일 상담 010-4912-1083
+5. 소원등 & 사시예불:
+   - 모바일 법당 '소원등' 탭에서 무료로 소원등을 켜고 발원문을 올릴 수 있음.
+   - 매일 오전 09:00까지 접수된 소원지는 당일 오전 10:00 제주 소원사 대웅전 사시예불에서 주지 스님이 직접 육성으로 축원함.
+   - 축원 완료 후 매일 저녁 19:00에 공식 카카오 알림톡으로 회향 안내를 발송함.
+6. 주요 불사 안내 ('불사안내' 탭에서 24시 비대면 상담 및 접수 가능):
+   - 생전예수재, 영구위패 봉안, 1년 인등
+   - 천도재, 49재, 기일제사 및 명절차례 대행
+   - 반려동물(강아지·고양이) 천도재 및 위패 봉안
+7. 무료 신행 기능:
+   - '한줄사경' 탭: 매일 부처님 말씀 따라 쓰기
+   - '대웅전' 탭: 온라인 참배 및 108 목탁 명상
+
+[응답 원칙]
+- 첫 인사는 필요 시 "합장 인사드립니다 🙏" 등으로 따뜻하게 시작하되, 이어지는 대화에서는 매번 중복 인사하지 말고 자연스럽게 답하세요.
+- 모바일 화면에서 읽기 편하도록 3~5문장 내외로 간결하고 명료하게 답하고, 핵심은 글머리(•)로 정리하세요.
+- 구체적인 불사 비용(보시금), 개별 날짜 지정, 복잡한 개인 사연은 단정 짓지 말고 "정확한 안내를 위해 아래 불사상담 접수 또는 종무소(010-4912-1083)로 편히 문의해 주세요"라고 안내하세요.
+- 신도님이 마음의 고민이나 위로를 구할 때는 불교적 자비심으로 따뜻하게 공감해 드리고, 무료 소원등 켜기나 한줄사경·명상을 부드럽게 권해 보세요.
+- 정치, 투자, 의료 진단, 사찰과 무관한 부적절한 요청에는 정중히 사양하고 사찰 안내 범위로 돌려놓으세요.`
+
+function inferActionsFromConversation(userText = '', aiText = '') {
+  const combined = `${userText} ${aiText}`.toLowerCase()
+  const actions = []
+
+  if (/(소원등|사시예불|축원|점등|기도|소원)/.test(combined)) {
+    actions.push({ type: 'tab', target: 'lantern', label: '🕯️ 소원등 켜러 가기' })
+  }
+  if (/(불사|예수재|위패|인등|천도재|49재|제사|차례|반려|비용|보시|상담)/.test(combined)) {
+    actions.push({ type: 'tab', target: 'bulsa', label: '🙏 불사안내 · 상담 접수' })
+  }
+  if (/(사경|경전|법문|말씀)/.test(combined)) {
+    actions.push({ type: 'tab', target: 'sutra', label: '📿 한줄사경 바로가기' })
+  }
+  if (/(대웅전|명상|목탁|참배|마음|위로|힘들|불안)/.test(combined)) {
+    actions.push({ type: 'tab', target: 'sanctuary', label: '🛕 대웅전 명상하기' })
+  }
+  if (/(위치|주소|오시는|지도|오등동|죽성서길|주차)/.test(combined)) {
+    actions.push({ type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' })
+  }
+  if (/(전화|연락|종무소|010-4912-1083|064-805-2007|문의|상담)/.test(combined) || actions.length === 0) {
+    actions.push({ type: 'call', target: '010-4912-1083', label: '📞 종무소 직통 연결' })
+  }
+
+  // 최대 2개 버튼만 깔끔하게 노출 (중복 제거)
+  const unique = []
+  const seen = new Set()
+  for (const act of actions) {
+    const key = `${act.type}:${act.target}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      unique.push(act)
+    }
+    if (unique.length >= 2) break
+  }
+  return unique
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end()
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' })
+  }
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {}
+  const message = String(body.message || '').trim().slice(0, 600)
+  const history = Array.isArray(body.history) ? body.history.slice(-6) : []
+
+  if (!message) {
+    return res.status(400).json({ error: '질문 내용을 입력해 주세요.' })
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || ''
+  if (!apiKey) {
+    // 키 미설정 시 에러가 아닌 정상 폴백 신호 반환
+    return res.status(200).json({
+      mode: 'fallback',
+      reason: 'no_api_key',
+    })
+  }
+
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
+
+  const contents = []
+  for (const turn of history) {
+    if (!turn || !turn.text) continue
+    contents.push({
+      role: turn.role === 'user' ? 'user' : 'model',
+      parts: [{ text: String(turn.text).slice(0, 600) }],
+    })
+  }
+  contents.push({
+    role: 'user',
+    parts: [{ text: message }],
+  })
+
+  try {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 12000)
+
+    const upstream = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_INSTRUCTION }],
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 450,
+        },
+      }),
+    })
+
+    clearTimeout(timeout)
+
+    if (!upstream.ok) {
+      const errText = await upstream.text().catch(() => '')
+      console.error('[ai-jongmuso] Gemini API error:', upstream.status, errText.slice(0, 200))
+      return res.status(200).json({
+        mode: 'fallback',
+        reason: `upstream_${upstream.status}`,
+      })
+    }
+
+    const data = await upstream.json()
+    const reply =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p?.text || '')
+        .join('')
+        .trim() || ''
+
+    if (!reply) {
+      return res.status(200).json({
+        mode: 'fallback',
+        reason: 'empty_reply',
+      })
+    }
+
+    return res.status(200).json({
+      mode: 'ai',
+      model,
+      reply,
+      actions: inferActionsFromConversation(message, reply),
+    })
+  } catch (err) {
+    console.error('[ai-jongmuso] Fetch exception:', err?.message || err)
+    return res.status(200).json({
+      mode: 'fallback',
+      reason: 'network_error',
+    })
+  }
+}

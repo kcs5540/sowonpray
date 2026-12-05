@@ -80,6 +80,7 @@ import AgentTab from './components/Tabs/AgentTab'
 import HomeTab from './components/Tabs/HomeTab'
 import SowonsaSanctuaryModal from './components/Meditate/SowonsaSanctuaryModal'
 import ProfileTab from './components/Tabs/ProfileTab'
+import AiJongmusoChat from './components/Chat/AiJongmusoChat'
 import { awardMerit, MERIT_RULES, getDailyMeritInfo, grantMerit, fetchTodayLedger, getTodayKey, getKoreaTime, fetchTempleMeritPolicy, getActiveMeritPolicy, subscribeMeritPolicy } from './lib/meritSystem'
 import { recordAnonymousVisit } from './lib/visitTracker'
 import { playMoktakSound, preloadMoktakAudio, prefetchMoktakBytes } from './lib/moktakAudio'
@@ -12243,6 +12244,9 @@ function formatRelativeOrDate(dateStr) {
         )}
 
         
+        {/* 24시 AI 종무소 안내 챗봇 (독립 모듈) */}
+        <AiJongmusoChat activeTab={activeTab} onNavigateTab={setActiveTab} />
+
         {/* 하단 네비게이션 바 (제주 소원사 정통 신행 6대 메뉴 바 - 대웅전 참배 & 연등·사경·불사 통합) */}
         <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#14110E]/95 backdrop-blur-md border-t border-[#C59B27]/40 px-1.5 py-1.5 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.65)]">
           {[

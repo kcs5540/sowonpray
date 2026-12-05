@@ -1,0 +1,426 @@
+import React, { useState, useRef, useEffect } from 'react'
+import {
+  X,
+  Send,
+  Sparkles,
+  RotateCcw,
+  Phone,
+  ChevronRight,
+  ExternalLink,
+  MessageCircleHeart,
+} from 'lucide-react'
+import {
+  JONGMUSO_QUICK_QUESTIONS,
+  JONGMUSO_SCENARIOS,
+  matchLocalJongmusoResponse,
+} from '../../lib/jongmusoKnowledge'
+
+const INITIAL_WELCOME_MESSAGE = {
+  id: 'welcome',
+  role: 'assistant',
+  source: 'official',
+  text:
+    '합장 인사드립니다 🙏\n' +
+    '**제주 소원사 24시 AI 종무소**입니다.\n\n' +
+    '소원등 켜기, 사시예불, 생전예수재·영구위패, 천도재·반려동물 천도재, 오시는 길 등 궁금하신 내용을 아래 버튼으로 누르시거나 편하게 질문해 주세요.',
+  actions: [],
+}
+
+/**
+ * 마크다운 라이브러리 없이 **굵게** 텍스트와 줄바꿈만 안전하게 렌더링
+ */
+function renderFormattedText(text = '') {
+  const lines = String(text).split('\n')
+  return lines.map((line, lineIdx) => {
+    const parts = line.split(/(\*\*[^*]+\*\*)/g)
+    return (
+      <React.Fragment key={lineIdx}>
+        {parts.map((part, partIdx) => {
+          if (part.startsWith('**') && part.endsWith('**')) {
+            return (
+              <strong key={partIdx} className="font-bold text-[#1B1815]">
+                {part.slice(2, -2)}
+              </strong>
+            )
+          }
+          return <React.Fragment key={partIdx}>{part}</React.Fragment>
+        })}
+        {lineIdx < lines.length - 1 && <br />}
+      </React.Fragment>
+    )
+  })
+}
+
+export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [messages, setMessages] = useState([INITIAL_WELCOME_MESSAGE])
+  const [input, setInput] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const scrollEndRef = useRef(null)
+  const inputRef = useRef(null)
+
+  // 관리자/포교위원장/명함 전용 화면에서는 플로팅 버튼 숨김 (업무 화면 방해 방지)
+  const isHiddenTab =
+    activeTab === 'admin' || activeTab === 'agent' || activeTab === 'card'
+
+  useEffect(() => {
+    if (isOpen && scrollEndRef.current) {
+      scrollEndRef.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [messages, isLoading, isOpen])
+
+  if (isHiddenTab) {
+    return null
+  }
+
+  const handleReset = () => {
+    setMessages([INITIAL_WELCOME_MESSAGE])
+    setInput('')
+    setIsLoading(false)
+  }
+
+  const handleActionClick = (action) => {
+    if (!action) return
+    if (action.type === 'tab' && typeof onNavigateTab === 'function') {
+      setIsOpen(false)
+      onNavigateTab(action.target)
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } catch {}
+    }
+  }
+
+  // 원클릭 자주 묻는 질문: 0원 · 0.01초 즉시 정확한 공식 안내
+  const handleQuickQuestion = (item) => {
+    if (isLoading) return
+    const scenario = JONGMUSO_SCENARIOS[item.id]
+    if (!scenario) return
+
+    const userMsg = {
+      id: `u_${Date.now()}`,
+      role: 'user',
+      text: item.prompt,
+    }
+    const botMsg = {
+      id: `b_${Date.now() + 1}`,
+      role: 'assistant',
+      source: 'official',
+      text: scenario.reply,
+      actions: scenario.actions || [],
+    }
+    setMessages((prev) => [...prev, userMsg, botMsg])
+  }
+
+  // 자유 입력 질문: 1차 Gemini AI(/api/ai-jongmuso) -> 미설정/오류 시 2차 로컬 스마트 엔진 무중단 폴백
+  const handleSend = async (e) => {
+    if (e) e.preventDefault()
+    const trimmed = input.trim()
+    if (!trimmed || isLoading) return
+
+    const userMsg = {
+      id: `u_${Date.now()}`,
+      role: 'user',
+      text: trimmed,
+    }
+
+    const recentHistory = messages
+      .filter((m) => m.id !== 'welcome')
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.text }))
+
+    setMessages((prev) => [...prev, userMsg])
+    setInput('')
+    setIsLoading(true)
+
+    try {
+      const res = await fetch('/api/ai-jongmuso', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: trimmed,
+          history: recentHistory,
+        }),
+      })
+
+      if (res.ok) {
+        const data = await res.json()
+        if (data && data.mode === 'ai' && data.reply) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `b_${Date.now()}`,
+              role: 'assistant',
+              source: 'ai',
+              text: data.reply,
+              actions: Array.isArray(data.actions) ? data.actions : [],
+            },
+          ])
+          setIsLoading(false)
+          return
+        }
+      }
+    } catch {
+      // 네트워크 오류 또는 로컬 개발환경 API 미실행 시 조용히 로컬 엔진으로 폴백
+    }
+
+    // 무중단 로컬 스마트 키워드 응답
+    const fallback = matchLocalJongmusoResponse(trimmed)
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `b_${Date.now()}`,
+        role: 'assistant',
+        source: 'official',
+        text: fallback.reply,
+        actions: fallback.actions || [],
+      },
+    ])
+    setIsLoading(false)
+  }
+
+  return (
+    <>
+      {/* 1. 플로팅 진입 버튼 (하단 네비게이션 바로 위 우측, 480px 컨테이너 정렬) */}
+      {!isOpen && (
+        <div className="fixed bottom-[74px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 pointer-events-none px-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label="24시 AI 종무소 안내 열기"
+            className="pointer-events-auto group flex items-center gap-2 pl-3 pr-3.5 py-2.5 rounded-full bg-gradient-to-r from-[#241E18] via-[#1B1612] to-[#2B2216] text-[#FAF8F5] border border-[#C59B27]/75 shadow-[0_6px_22px_rgba(0,0,0,0.55),0_0_14px_rgba(197,155,39,0.28)] hover:border-[#F5D061] active:scale-95 transition-all cursor-pointer"
+          >
+            <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#F5D061] to-[#B88918] text-[#1B1612] shadow-inner">
+              <MessageCircleHeart className="w-3.5 h-3.5 stroke-[2.3px]" />
+              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-[#1B1612]" />
+              </span>
+            </span>
+            <div className="flex flex-col items-start leading-none">
+              <span className="text-[10px] font-semibold text-[#F5D061] tracking-tight">
+                24시 실시간
+              </span>
+              <span className="text-[12.5px] font-extrabold text-white tracking-tight mt-0.5">
+                AI 종무소
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* 2. 24시 AI 종무소 대화 모달 (바텀 시트) */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOpen(false)
+          }}
+        >
+          <div className="w-full max-w-[480px] h-[86vh] max-h-[700px] bg-[#FAF8F5] rounded-t-3xl sm:rounded-3xl border border-[#C59B27]/50 shadow-2xl flex flex-col overflow-hidden">
+            {/* 헤더 */}
+            <header className="shrink-0 bg-gradient-to-r from-[#1E1915] via-[#262019] to-[#1B1713] text-[#FAF8F5] px-4 py-3.5 border-b border-[#C59B27]/40 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F5D061] to-[#B88918] text-[#1B1612] flex items-center justify-center shrink-0 shadow-md">
+                  <Sparkles className="w-4.5 h-4.5 stroke-[2.2px]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="font-serif-kr text-[15px] font-bold text-[#FAF8F5] truncate">
+                      제주 소원사 24시 AI 종무소
+                    </h2>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      응대중
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#CFC6B8] truncate mt-0.5">
+                    소원등 · 사시예불 · 불사상담 · 오시는 길 안내
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="대화 초기화"
+                  className="p-2 rounded-full text-[#CFC6B8] hover:text-[#F5D061] hover:bg-white/10 transition cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  title="닫기"
+                  className="p-2 rounded-full text-[#CFC6B8] hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </header>
+
+            {/* 메시지 영역 */}
+            <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-3.5 bg-[#F6F2EB]">
+              {messages.map((msg) => {
+                const isUser = msg.role === 'user'
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                  >
+                    {!isUser && (
+                      <div className="flex items-center gap-1.5 mb-1 pl-1">
+                        <span className="text-[11px] font-bold text-[#7A5B14]">
+                          🪷 AI 종무소 안내원
+                        </span>
+                        {msg.source === 'ai' && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-[#C59B27]/15 text-[#8A6510] border border-[#C59B27]/30">
+                            AI 실시간 답변
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-3 text-[14px] leading-[1.6] shadow-xs ${
+                        isUser
+                          ? 'bg-[#231D17] text-[#FAF8F5] rounded-tr-sm border border-[#C59B27]/30'
+                          : 'bg-white text-[#2A2622] rounded-tl-sm border border-[#E5DEC9]'
+                      }`}
+                    >
+                      {isUser ? msg.text : renderFormattedText(msg.text)}
+                    </div>
+
+                    {/* 바로가기 CTA 버튼 */}
+                    {!isUser && Array.isArray(msg.actions) && msg.actions.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2 max-w-[92%]">
+                        {msg.actions.map((act, idx) => {
+                          if (act.type === 'call') {
+                            return (
+                              <a
+                                key={idx}
+                                href={`tel:${act.target.replace(/[^0-9]/g, '')}`}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#231D17] hover:bg-[#332A21] text-[#F5D061] text-[12.5px] font-bold border border-[#C59B27]/50 shadow-xs transition"
+                              >
+                                <Phone className="w-3.5 h-3.5 shrink-0" />
+                                <span>{act.label.replace(/^📞\s*/, '')}</span>
+                              </a>
+                            )
+                          }
+                          if (act.type === 'link') {
+                            return (
+                              <a
+                                key={idx}
+                                href={act.target}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-[#FAF5E8] text-[#7A5B14] text-[12.5px] font-bold border border-[#C59B27]/60 shadow-xs transition"
+                              >
+                                <span>{act.label}</span>
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                              </a>
+                            )
+                          }
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => handleActionClick(act)}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#C59B27] to-[#A67C18] hover:brightness-105 text-white text-[12.5px] font-bold shadow-xs transition cursor-pointer"
+                            >
+                              <span>{act.label}</span>
+                              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+
+              {/* 초기 화면 원클릭 자주 묻는 질문 6종 그리드 */}
+              {messages.length === 1 && (
+                <div className="pt-1">
+                  <div className="text-[11.5px] font-bold text-[#7D7265] mb-2 pl-1">
+                    자주 묻는 안내 (눌러서 바로 확인)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {JONGMUSO_QUICK_QUESTIONS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleQuickQuestion(item)}
+                        className="text-left px-3 py-2.5 rounded-xl bg-white hover:bg-[#FDF8EC] border border-[#DDD4C4] hover:border-[#C59B27] text-[12.5px] font-bold text-[#2A2622] shadow-2xs active:scale-[0.98] transition cursor-pointer leading-snug"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* AI 응답 로딩 표시 */}
+              {isLoading && (
+                <div className="flex items-start gap-2">
+                  <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white border border-[#E5DEC9] text-[13px] text-[#7A5B14] font-semibold flex items-center gap-2 shadow-2xs">
+                    <span className="inline-flex gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C59B27] animate-bounce" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C59B27] animate-bounce [animation-delay:120ms]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C59B27] animate-bounce [animation-delay:240ms]" />
+                    </span>
+                    <span>정성껏 답변을 준비하고 있습니다...</span>
+                  </div>
+                </div>
+              )}
+
+              <div ref={scrollEndRef} />
+            </div>
+
+            {/* 대화 진행 중 빠른 질문 칩 가로 스크롤 바 */}
+            {messages.length > 1 && (
+              <div className="shrink-0 bg-[#EFE9DD] border-t border-[#E0D6C4] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {JONGMUSO_QUICK_QUESTIONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleQuickQuestion(item)}
+                    className="shrink-0 px-2.5 py-1.5 rounded-full bg-white hover:bg-[#FDF8EC] border border-[#D8CCB7] text-[11.5px] font-bold text-[#3D352C] whitespace-nowrap transition cursor-pointer disabled:opacity-50"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 하단 입력창 */}
+            <form
+              onSubmit={handleSend}
+              className="shrink-0 bg-white border-t border-[#E5DEC9] px-3 py-2.5 flex items-center gap-2"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="궁금한 점을 편하게 입력해 주세요..."
+                maxLength={300}
+                disabled={isLoading}
+                className="flex-1 min-w-0 bg-[#F6F2EB] text-[#211F1C] placeholder-[#8E8475] text-[14px] px-3.5 py-2.5 rounded-xl border border-[#DDD4C4] focus:outline-none focus:border-[#C59B27] transition"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isLoading}
+                aria-label="질문 보내기"
+                className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-[#C59B27] to-[#9E7614] hover:brightness-105 disabled:opacity-40 text-white flex items-center justify-center shadow-sm transition cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
