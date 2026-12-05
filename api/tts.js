@@ -29,12 +29,16 @@ function wrapPcmAsWav(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSample
   return Buffer.concat([header, pcmBuffer])
 }
 
-async function synthesizeWithGeminiTts(cleanText, apiKey) {
+const ALLOWED_VOICES = new Set(['Kore', 'Charon', 'Orus', 'Aoede', 'Puck', 'Fenrir', 'Leda', 'Zephyr'])
+
+async function synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice = '') {
   const candidateModels = process.env.GEMINI_TTS_MODEL
     ? [process.env.GEMINI_TTS_MODEL]
     : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
 
-  const voiceName = process.env.GEMINI_TTS_VOICE || 'Kore'
+  const voiceName = ALLOWED_VOICES.has(requestedVoice)
+    ? requestedVoice
+    : (process.env.GEMINI_TTS_VOICE || 'Kore')
 
   for (const model of candidateModels) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
@@ -123,10 +127,11 @@ export default async function handler(req, res) {
     .trim()
     .slice(0, 400)
 
-  // 1순위: Gemini Neural 한국어 AI 음성
+  // 1순위: Gemini Neural 한국어 AI 음성 (기본: Kore 여성 / ?voice=Charon 등 선택 가능)
+  const requestedVoice = String(req.query.voice || '').trim()
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || ''
   if (apiKey) {
-    const aiAudio = await synthesizeWithGeminiTts(cleanText, apiKey)
+    const aiAudio = await synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice)
     if (aiAudio && aiAudio.buffer && aiAudio.buffer.length > 100) {
       res.setHeader('Content-Type', aiAudio.contentType)
       res.setHeader('X-TTS-Engine', `gemini:${aiAudio.model}`)
