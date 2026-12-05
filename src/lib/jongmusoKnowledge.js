@@ -67,7 +67,8 @@ export const JONGMUSO_SCENARIOS = {
       '모든 불사는 육지에 계셔도 비대면으로 신청하실 수 있으며, 세부 일정은 **불사안내** 또는 종무소(**010-4912-1083**)에서 친절히 안내해 드립니다.',
     actions: [
       { type: 'tab', target: 'bulsa', label: '🙏 불사안내 · 상담 접수' },
-      { type: 'call', target: '010-4912-1083', label: '📞 종무소 직통 연결' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
     ],
   },
   yesujae_wipae: {
@@ -81,7 +82,8 @@ export const JONGMUSO_SCENARIOS = {
       '비대면으로도 간편히 신청하실 수 있으니 아래 버튼으로 편히 접수해 주세요.',
     actions: [
       { type: 'tab', target: 'bulsa', label: '🙏 위패 · 인등 상담 접수' },
-      { type: 'call', target: '010-4912-1083', label: '📞 직통 종무소 연결' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
     ],
   },
   cheondojae_pet: {
@@ -94,7 +96,8 @@ export const JONGMUSO_SCENARIOS = {
       '원하시는 일정과 사연을 남겨주시면 종무소에서 정성껏 안내해 드리겠습니다.',
     actions: [
       { type: 'tab', target: 'bulsa', label: '🕊️ 천도재 · 제사 상담 접수' },
-      { type: 'call', target: '010-4912-1083', label: '📞 종무소 직통 상담' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
     ],
   },
   sutra_sanctuary: {
@@ -120,6 +123,7 @@ export const JONGMUSO_SCENARIOS = {
       '• **종무소 유선 전화**: **064-805-2007**',
     actions: [
       { type: 'call', target: '010-4912-1083', label: '📞 직통 전화 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
       { type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' },
     ],
   },
@@ -132,6 +136,7 @@ export const JONGMUSO_SCENARIOS = {
       '• **24시 비대면 접수**: 밤늦은 시간이나 통화가 어려우실 때는 아래 **불사안내 · 상담 접수**에 남겨주시면 담당자가 확인 후 차례로 연락드립니다.',
     actions: [
       { type: 'call', target: '010-4912-1083', label: '📞 직통 전화 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
       { type: 'tab', target: 'bulsa', label: '🙏 24시 불사상담 접수' },
     ],
   },
@@ -194,8 +199,8 @@ export function matchLocalJongmusoResponse(rawText = '') {
       '아래 **불사상담 접수**에 사연을 남겨주시거나, 종무소 직통 전화(**010-4912-1083**)로 편히 연락 주시면 정성껏 도와드리겠습니다. 자주 묻는 안내 버튼을 눌러보셔도 좋습니다.',
     actions: [
       { type: 'tab', target: 'bulsa', label: '🙏 불사상담 남기기' },
-      { type: 'call', target: '010-4912-1083', label: '📞 종무소 직통 연결' },
-      { type: 'tab', target: 'lantern', label: '🕯️ 1일 무료 소원등 켜기' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+      { type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' },
     ],
   }
 }

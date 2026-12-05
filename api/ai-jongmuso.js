@@ -56,10 +56,11 @@ function inferActionsFromConversation(userText = '', aiText = '') {
     actions.push({ type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' })
   }
   if (/(전화|연락|종무소|010-4912-1083|064-805-2007|문의|상담)/.test(combined) || actions.length === 0) {
-    actions.push({ type: 'call', target: '010-4912-1083', label: '📞 종무소 직통 연결' })
+    actions.push({ type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' })
+    actions.push({ type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' })
   }
 
-  // 최대 2개 버튼만 깔끔하게 노출 (중복 제거)
+  // 최대 3개 버튼만 깔끔하게 노출 (중복 제거)
   const unique = []
   const seen = new Set()
   for (const act of actions) {
@@ -68,7 +69,7 @@ function inferActionsFromConversation(userText = '', aiText = '') {
       seen.add(key)
       unique.push(act)
     }
-    if (unique.length >= 2) break
+    if (unique.length >= 3) break
   }
   return unique
 }
