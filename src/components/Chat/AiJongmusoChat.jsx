@@ -111,15 +111,15 @@ function splitTextForTts(rawText = '') {
 
   for (const s of sentences) {
     if (!s) continue
-    if ((current + ' ' + s).trim().length <= 190) {
+    if ((current + ' ' + s).trim().length <= 340) {
       current = (current + ' ' + s).trim()
     } else {
       if (current) chunks.push(current)
-      current = s.slice(0, 190)
+      current = s.slice(0, 340)
     }
   }
   if (current) chunks.push(current)
-  return chunks.slice(0, 8)
+  return chunks.slice(0, 5)
 }
 
 export default function AiJongmusoChat({ activeTab, onNavigateTab }) {

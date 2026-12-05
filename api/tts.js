@@ -1,8 +1,108 @@
-// Vercel Serverless Function: High-Fidelity Korean TTS Audio Streamer (ESM)
-// 대한민국 모든 모바일폰(안드로이드/아이폰/카카오톡/삼성인터넷) 100% 무조건 음성 재생 보장
+// Vercel Serverless Function: High-Fidelity Korean AI TTS Audio Streamer (ESM, Zero Dependencies)
+// 1순위: Gemini Neural TTS (gemini-3.8-flash-lite-tts / gemini-3.8-flash-tts, Kore 따뜻한 한국어 음성 -> WAV)
+// 2순위: 무료 폴백 (Google Translate TTS -> MP3) — API 한도 초과·장애 시에도 100% 무중단 음성 재생 보장
+
+/**
+ * Gemini가 반환하는 Raw PCM (24kHz, 16-bit, Mono, Little-Endian)에
+ * 표준 44바이트 WAV 헤더를 붙여 모든 모바일·PC 브라우저에서 100% 재생 가능하게 변환
+ */
+function wrapPcmAsWav(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+  const byteRate = (sampleRate * channels * bitsPerSample) / 8
+  const blockAlign = (channels * bitsPerSample) / 8
+  const dataSize = pcmBuffer.length
+  const header = Buffer.alloc(44)
+
+  header.write('RIFF', 0)
+  header.writeUInt32LE(36 + dataSize, 4)
+  header.write('WAVE', 8)
+  header.write('fmt ', 12)
+  header.writeUInt32LE(16, 16) // PCM fmt chunk size
+  header.writeUInt16LE(1, 20) // AudioFormat = 1 (PCM)
+  header.writeUInt16LE(channels, 22)
+  header.writeUInt32LE(sampleRate, 24)
+  header.writeUInt32LE(byteRate, 28)
+  header.writeUInt16LE(blockAlign, 32)
+  header.writeUInt16LE(bitsPerSample, 34)
+  header.write('data', 36)
+  header.writeUInt32LE(dataSize, 40)
+
+  return Buffer.concat([header, pcmBuffer])
+}
+
+async function synthesizeWithGeminiTts(cleanText, apiKey) {
+  const candidateModels = process.env.GEMINI_TTS_MODEL
+    ? [process.env.GEMINI_TTS_MODEL]
+    : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
+
+  const voiceName = process.env.GEMINI_TTS_VOICE || 'Kore'
+  const promptText = `따뜻하고 차분하며 정중한 한국어 사찰 안내원 목소리로 천천히 또박또박 읽어주세요:\n\n${cleanText}`
+
+  for (const model of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+    try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 14000)
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName,
+                },
+              },
+            },
+          },
+        }),
+      })
+
+      clearTimeout(timeout)
+
+      if (!res.ok) {
+        const errSnippet = await res.text().catch(() => '')
+        console.error(`[tts] Gemini TTS error (${model}):`, res.status, errSnippet.slice(0, 180))
+        continue
+      }
+
+      const data = await res.json()
+      const parts = data?.candidates?.[0]?.content?.parts || []
+      const audioPart = parts.find((p) => p?.inlineData?.data || p?.inline_data?.data)
+      const inline = audioPart?.inlineData || audioPart?.inline_data
+
+      if (!inline?.data) {
+        continue
+      }
+
+      const rawBuf = Buffer.from(inline.data, 'base64')
+      const mime = String(inline.mimeType || inline.mime_type || 'audio/pcm').toLowerCase()
+
+      if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3') || mime.includes('ogg')) {
+        return { buffer: rawBuf, contentType: mime.split(';')[0], model }
+      }
+
+      // 기본 L16 / audio/pcm -> 24kHz WAV 래핑
+      const rateMatch = mime.match(/rate=(\d+)/)
+      const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000
+      const wavBuf = wrapPcmAsWav(rawBuf, sampleRate, 1, 16)
+      return { buffer: wavBuf, contentType: 'audio/wav', model }
+    } catch (err) {
+      console.error(`[tts] Gemini TTS exception (${model}):`, err?.message || err)
+    }
+  }
+
+  return null
+}
 
 export default async function handler(req, res) {
-  // CORS 허용
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
   if (req.method === 'OPTIONS') {
@@ -10,7 +110,7 @@ export default async function handler(req, res) {
   }
 
   const rawText = req.query.text || ''
-  if (!rawText || !rawText.trim()) {
+  if (!rawText || !String(rawText).trim()) {
     return res.status(400).json({ error: 'Text is required' })
   }
 
@@ -22,9 +122,25 @@ export default async function handler(req, res) {
     .replace(/·/g, ', ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 300)
+    .slice(0, 400)
 
-  const targetUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(cleanText)}`
+  // 1순위: Gemini Neural 한국어 AI 음성
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || ''
+  if (apiKey) {
+    const aiAudio = await synthesizeWithGeminiTts(cleanText, apiKey)
+    if (aiAudio && aiAudio.buffer && aiAudio.buffer.length > 100) {
+      res.setHeader('Content-Type', aiAudio.contentType)
+      res.setHeader('X-TTS-Engine', `gemini:${aiAudio.model}`)
+      // Edge CDN 캐싱 7일 (동일 법문·FAQ는 0.01초 만에 즉각 스트리밍 + API 호출 절감)
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400')
+      res.setHeader('Content-Length', aiAudio.buffer.length)
+      return res.status(200).send(aiAudio.buffer)
+    }
+  }
+
+  // 2순위: 무중단 폴백 (Google Translate TTS)
+  const fallbackText = cleanText.slice(0, 200)
+  const targetUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(fallbackText)}`
 
   try {
     const upstreamRes = await fetch(targetUrl, {
@@ -44,7 +160,7 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(arrayBuffer)
 
     res.setHeader('Content-Type', 'audio/mpeg')
-    // Edge CDN 캐싱 7일 (동일 구절은 0.01초 만에 즉각 스트리밍)
+    res.setHeader('X-TTS-Engine', 'google-translate-fallback')
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400')
     res.setHeader('Content-Length', buffer.length)
 
