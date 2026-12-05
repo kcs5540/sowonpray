@@ -6031,7 +6031,7 @@ function formatRelativeOrDate(dateStr) {
         ? '🪔 [대웅전 1년 인등 불사]가 정식 접수되어 종무소로 알림이 전송되었습니다.'
         : isNewBelieverBundleApplied && referrerCode
         ? `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕)\n🌸 복덕 인연 맞이 (+${(Number(meritPolicy?.inyeon_receiver_points) || 1000).toLocaleString()} 공덕)가 함께 적립되었습니다!`
-        : `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕 적립) 사시예불 축원 명부에 등재되었습니다.`
+        : `🙏 소원등 점등 완료! (+${(Number(meritPolicy?.lantern_points) || 300).toLocaleString()} 공덕 적립) 사시예불 축원 명부에 등재되었습니다.\n💛 사시예불 회향 후 카카오 알림톡으로 안내드립니다.`
       showToast(toastMsg, 5000)
     }
 

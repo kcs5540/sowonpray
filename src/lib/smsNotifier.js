@@ -205,8 +205,9 @@ export async function notifyPrayerSubmission({
     })
   }
 
-  // (2) 신청 신도님 휴대폰으로 접수 완료 안내 발송 (무료 소원등은 공식 카카오 알림톡 우선 발송!)
-  if (config.autoNotifyBeliever && believerPhone) {
+  // (2) 신청 신도님 접수 안내: 유료 불사·위패만 문자 발송 (입금 안내 필요).
+  //     무료 소원등은 앱 팝업으로 접수를 안내하고, 알림톡은 사시예불 '회향 완료' 때 1회만 발송 (비용 절감)
+  if (config.autoNotifyBeliever && believerPhone && isPaidPrayer) {
     const cleanName = cleanBelieverName(believerName)
     const safeCategory = String(category || '소원성취').trim()
     const safeWish = String(wishText || '가정의 평안과 소원성취를 발원합니다.').trim().slice(0, 90)
