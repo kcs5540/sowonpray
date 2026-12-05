@@ -5,6 +5,7 @@ import {
   Sparkles,
   RotateCcw,
   Phone,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   MessageCircleHeart,
@@ -58,6 +59,46 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   const [isLoading, setIsLoading] = useState(false)
   const scrollEndRef = useRef(null)
   const inputRef = useRef(null)
+  const chipBarRef = useRef(null)
+  const dragStateRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false })
+
+  const handleChipBarWheel = (e) => {
+    const el = chipBarRef.current
+    if (!el || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+    el.scrollLeft += e.deltaY
+  }
+
+  const handleChipBarMouseDown = (e) => {
+    const el = chipBarRef.current
+    if (!el) return
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    }
+  }
+
+  const handleChipBarMouseMove = (e) => {
+    const el = chipBarRef.current
+    if (!el || !dragStateRef.current.isDown) return
+    const x = e.pageX - el.offsetLeft
+    const walk = x - dragStateRef.current.startX
+    if (Math.abs(walk) > 4) {
+      dragStateRef.current.moved = true
+    }
+    el.scrollLeft = dragStateRef.current.scrollLeft - walk
+  }
+
+  const handleChipBarMouseUpOrLeave = () => {
+    dragStateRef.current.isDown = false
+  }
+
+  const scrollChipBarBy = (delta) => {
+    const el = chipBarRef.current
+    if (!el) return
+    el.scrollBy({ left: delta, behavior: 'smooth' })
+  }
 
   // 관리자/포교위원장/명함 전용 화면에서는 플로팅 버튼 숨김 (업무 화면 방해 방지)
   const isHiddenTab =
@@ -377,20 +418,52 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
               <div ref={scrollEndRef} />
             </div>
 
-            {/* 대화 진행 중 빠른 질문 칩 가로 스크롤 바 */}
+            {/* 대화 진행 중 빠른 질문 칩 가로 스크롤 바 (모바일 스와이프 + PC 화살표·휠·드래그 모두 지원) */}
             {messages.length > 1 && (
-              <div className="shrink-0 bg-[#EFE9DD] border-t border-[#E0D6C4] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {JONGMUSO_QUICK_QUESTIONS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => handleQuickQuestion(item)}
-                    className="shrink-0 px-2.5 py-1.5 rounded-full bg-white hover:bg-[#FDF8EC] border border-[#D8CCB7] text-[11.5px] font-bold text-[#3D352C] whitespace-nowrap transition cursor-pointer disabled:opacity-50"
-                  >
-                    {item.label}
-                  </button>
-                ))}
+              <div className="shrink-0 bg-[#EFE9DD] border-t border-[#E0D6C4] px-1.5 py-2 flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollChipBarBy(-180)}
+                  aria-label="이전 질문 보기"
+                  className="shrink-0 w-6 h-6 rounded-full bg-white/90 hover:bg-[#FDF8EC] border border-[#D8CCB7] text-[#6B5B45] flex items-center justify-center shadow-2xs transition cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <div
+                  ref={chipBarRef}
+                  onWheel={handleChipBarWheel}
+                  onMouseDown={handleChipBarMouseDown}
+                  onMouseMove={handleChipBarMouseMove}
+                  onMouseUp={handleChipBarMouseUpOrLeave}
+                  onMouseLeave={handleChipBarMouseUpOrLeave}
+                  className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar select-none cursor-grab active:cursor-grabbing"
+                >
+                  {JONGMUSO_QUICK_QUESTIONS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => {
+                        if (dragStateRef.current.moved) {
+                          dragStateRef.current.moved = false
+                          return
+                        }
+                        handleQuickQuestion(item)
+                      }}
+                      className="shrink-0 px-2.5 py-1.5 rounded-full bg-white hover:bg-[#FDF8EC] border border-[#D8CCB7] text-[11.5px] font-bold text-[#3D352C] whitespace-nowrap transition cursor-pointer disabled:opacity-50"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollChipBarBy(180)}
+                  aria-label="다음 질문 보기"
+                  className="shrink-0 w-6 h-6 rounded-full bg-white/90 hover:bg-[#FDF8EC] border border-[#D8CCB7] text-[#6B5B45] flex items-center justify-center shadow-2xs transition cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             )}
 
