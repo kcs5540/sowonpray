@@ -111,15 +111,19 @@ function splitTextForTts(rawText = '') {
 
   for (const s of sentences) {
     if (!s) continue
-    if ((current + ' ' + s).trim().length <= 340) {
+    // 첫 번째 청크는 85자 이하로 짧게 끊어 1초대 초고속 첫 음성 시작 유도, 이후 청크는 260자로 자연스럽게 연결
+    const maxLen = chunks.length === 0 ? 85 : 260
+    if (!current) {
+      current = s.slice(0, maxLen)
+    } else if ((current + ' ' + s).trim().length <= maxLen) {
       current = (current + ' ' + s).trim()
     } else {
-      if (current) chunks.push(current)
-      current = s.slice(0, 340)
+      chunks.push(current)
+      current = s.slice(0, 260)
     }
   }
   if (current) chunks.push(current)
-  return chunks.slice(0, 5)
+  return chunks.slice(0, 6)
 }
 
 export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
@@ -128,6 +132,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [speakingMsgId, setSpeakingMsgId] = useState(null)
+  const [ttsLoadingMsgId, setTtsLoadingMsgId] = useState(null)
   const [isListening, setIsListening] = useState(false)
   const [voiceNotice, setVoiceNotice] = useState('')
   const scrollEndRef = useRef(null)
@@ -151,11 +156,12 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
       audioRef.current = null
     }
     setSpeakingMsgId(null)
+    setTtsLoadingMsgId(null)
   }
 
   const handleToggleSpeak = async (msg) => {
     if (!msg || !msg.text) return
-    if (speakingMsgId === msg.id) {
+    if (speakingMsgId === msg.id || ttsLoadingMsgId === msg.id) {
       stopSpeaking()
       return
     }
@@ -165,21 +171,60 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
     if (chunks.length === 0) return
 
     ttsCancelRef.current = false
+    setTtsLoadingMsgId(msg.id)
     setSpeakingMsgId(msg.id)
 
-    for (const chunk of chunks) {
+    const fetchChunkBlobUrl = async (textChunk) => {
+      try {
+        const res = await fetch(`/api/tts?v=2&text=${encodeURIComponent(textChunk)}`)
+        if (!res.ok) return null
+        const blob = await res.blob()
+        return URL.createObjectURL(blob)
+      } catch {
+        return null
+      }
+    }
+
+    // 첫 청크 즉시 생성 시작 + 두 번째 청크부터는 재생 중 백그라운드 프리페치
+    let nextPromise = fetchChunkBlobUrl(chunks[0])
+
+    for (let i = 0; i < chunks.length; i++) {
       if (ttsCancelRef.current) break
+      const blobUrl = await nextPromise
+      if (ttsCancelRef.current) {
+        if (blobUrl) URL.revokeObjectURL(blobUrl)
+        break
+      }
+
+      // 다음 청크가 있으면 현재 청크 재생과 동시에 미리 백그라운드 생성
+      if (i + 1 < chunks.length) {
+        nextPromise = fetchChunkBlobUrl(chunks[i + 1])
+      }
+
+      if (!blobUrl) continue
+      if (i === 0) setTtsLoadingMsgId(null)
+
       await new Promise((resolve) => {
         try {
-          const audio = new Audio(`/api/tts?v=2&text=${encodeURIComponent(chunk)}`)
+          const audio = new Audio(blobUrl)
           audioRef.current = audio
-          audio.onended = () => resolve()
-          audio.onerror = () => resolve()
+          audio.onended = () => {
+            URL.revokeObjectURL(blobUrl)
+            resolve()
+          }
+          audio.onerror = () => {
+            URL.revokeObjectURL(blobUrl)
+            resolve()
+          }
           const playPromise = audio.play()
           if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => resolve())
+            playPromise.catch(() => {
+              URL.revokeObjectURL(blobUrl)
+              resolve()
+            })
           }
         } catch {
+          URL.revokeObjectURL(blobUrl)
           resolve()
         }
       })
@@ -187,6 +232,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
 
     if (!ttsCancelRef.current) {
       setSpeakingMsgId(null)
+      setTtsLoadingMsgId(null)
       audioRef.current = null
     }
   }
@@ -591,7 +637,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
                           {speakingMsgId === msg.id ? (
                             <>
                               <Square className="w-2.5 h-2.5 fill-current" />
-                              <span>멈춤</span>
+                              <span>{ttsLoadingMsgId === msg.id ? '준비중...' : '멈춤'}</span>
                             </>
                           ) : (
                             <>
