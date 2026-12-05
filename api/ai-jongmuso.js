@@ -44,33 +44,30 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
 - 정치, 투자, 의료 진단, 사찰과 무관한 부적절한 요청에는 정중히 사양하고 사찰 안내 범위로 돌려놓으세요.`
 
 function inferActionsFromConversation(userText = '', aiText = '') {
+  const userLower = String(userText).toLowerCase()
   const combined = `${userText} ${aiText}`.toLowerCase()
   const actions = []
 
-  if (/(유튜브|유투브|youtube|영상|동영상|쇼츠|채널)/.test(combined)) {
-    actions.push({ type: 'link', target: 'https://www.youtube.com/@jejusowonsa', label: '▶️ 소원사 유튜브 채널' })
+  const rules = [
+    { re: /(블로그|blog|후기|소식)/, item: { type: 'link', target: 'https://blog.naver.com/PostList.naver?blogId=csjeju&from=postList&categoryNo=40', label: '📝 제주소원사 공식 블로그' } },
+    { re: /(유튜브|유투브|youtube|영상|동영상|쇼츠|채널)/, item: { type: 'link', target: 'https://www.youtube.com/@jejusowonsa', label: '▶️ 소원사 유튜브 채널' } },
+    { re: /(인스타|instagram|릴스)/, item: { type: 'link', target: 'https://www.instagram.com/jejusowonsa/', label: '📸 소원사 인스타그램' } },
+    { re: /(소원등|사시예불|축원|점등|기도|소원)/, item: { type: 'tab', target: 'lantern', label: '🕯️ 소원등 켜러 가기' } },
+    { re: /(불사|예수재|위패|인등|천도재|49재|제사|차례|반려|비용|보시|상담)/, item: { type: 'tab', target: 'bulsa', label: '🙏 불사안내 · 상담 접수' } },
+    { re: /(사경|경전|법문|말씀)/, item: { type: 'tab', target: 'sutra', label: '📿 한줄사경 바로가기' } },
+    { re: /(대웅전|명상|목탁|참배|마음|위로|힘들|불안)/, item: { type: 'tab', target: 'sanctuary', label: '🛕 대웅전 명상하기' } },
+    { re: /(위치|주소|오시는|지도|오등동|죽성서길|주차)/, item: { type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' } },
+  ]
+
+  // 1순위: 신도님이 직접 질문한 키워드 매칭
+  for (const r of rules) {
+    if (r.re.test(userLower)) actions.push(r.item)
   }
-  if (/(인스타|instagram|릴스)/.test(combined)) {
-    actions.push({ type: 'link', target: 'https://www.instagram.com/jejusowonsa/', label: '📸 소원사 인스타그램' })
+  // 2순위: AI 답변 내용 기반 매칭
+  for (const r of rules) {
+    if (r.re.test(combined)) actions.push(r.item)
   }
-  if (/(블로그|blog|후기|소식)/.test(combined)) {
-    actions.push({ type: 'link', target: 'https://blog.naver.com/PostList.naver?blogId=csjeju&from=postList&categoryNo=40', label: '📝 제주소원사 공식 블로그' })
-  }
-  if (/(소원등|사시예불|축원|점등|기도|소원)/.test(combined)) {
-    actions.push({ type: 'tab', target: 'lantern', label: '🕯️ 소원등 켜러 가기' })
-  }
-  if (/(불사|예수재|위패|인등|천도재|49재|제사|차례|반려|비용|보시|상담)/.test(combined)) {
-    actions.push({ type: 'tab', target: 'bulsa', label: '🙏 불사안내 · 상담 접수' })
-  }
-  if (/(사경|경전|법문|말씀)/.test(combined)) {
-    actions.push({ type: 'tab', target: 'sutra', label: '📿 한줄사경 바로가기' })
-  }
-  if (/(대웅전|명상|목탁|참배|마음|위로|힘들|불안)/.test(combined)) {
-    actions.push({ type: 'tab', target: 'sanctuary', label: '🛕 대웅전 명상하기' })
-  }
-  if (/(위치|주소|오시는|지도|오등동|죽성서길|주차)/.test(combined)) {
-    actions.push({ type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' })
-  }
+
   if (/(전화|연락|종무소|010-4912-1083|064-805-2007|문의|상담)/.test(combined) || actions.length === 0) {
     actions.push({ type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' })
     actions.push({ type: 'call', target: '064-805-2007', label: '📞 종무소 (064-805-2007)' })

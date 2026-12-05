@@ -28,20 +28,54 @@ const INITIAL_WELCOME_MESSAGE = {
 }
 
 /**
- * 마크다운 라이브러리 없이 **굵게** 텍스트와 줄바꿈만 안전하게 렌더링
+ * 마크다운 라이브러리 없이 **굵게**, [텍스트](https://...), 일반 https://... 링크를 안전하게 클릭 가능하도록 렌더링
  */
 function renderFormattedText(text = '') {
   const lines = String(text).split('\n')
+  const tokenRegex = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)]+)/g
+
   return lines.map((line, lineIdx) => {
-    const parts = line.split(/(\*\*[^*]+\*\*)/g)
+    const parts = line.split(tokenRegex)
     return (
       <React.Fragment key={lineIdx}>
         {parts.map((part, partIdx) => {
+          if (!part) return null
           if (part.startsWith('**') && part.endsWith('**')) {
             return (
               <strong key={partIdx} className="font-bold text-[#1B1815]">
                 {part.slice(2, -2)}
               </strong>
+            )
+          }
+          const mdLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/)
+          if (mdLink) {
+            return (
+              <a
+                key={partIdx}
+                href={mdLink[2]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#8A6510] underline decoration-[#C59B27]/70 underline-offset-2 font-semibold hover:text-[#B8860B] break-all"
+              >
+                {mdLink[1]}
+              </a>
+            )
+          }
+          if (/^https?:\/\//.test(part)) {
+            const cleanUrl = part.replace(/[.,!?]+$/, '')
+            const trailing = part.slice(cleanUrl.length)
+            return (
+              <React.Fragment key={partIdx}>
+                <a
+                  href={cleanUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#8A6510] underline decoration-[#C59B27]/70 underline-offset-2 font-semibold hover:text-[#B8860B] break-all"
+                >
+                  {cleanUrl}
+                </a>
+                {trailing}
+              </React.Fragment>
             )
           }
           return <React.Fragment key={partIdx}>{part}</React.Fragment>
