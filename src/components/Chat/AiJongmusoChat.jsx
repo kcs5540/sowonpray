@@ -20,15 +20,29 @@ import {
   matchLocalJongmusoResponse,
 } from '../../lib/jongmusoKnowledge'
 
-const INITIAL_WELCOME_MESSAGE = {
-  id: 'welcome',
-  role: 'assistant',
-  source: 'official',
-  text:
-    '합장 인사드립니다 🙏\n' +
-    '**제주 소원사 24시 AI 종무소**입니다.\n\n' +
-    '소원등 켜기, 사시예불, 생전예수재·영구위패, 천도재·반려동물 천도재, 오시는 길 등 궁금하신 내용을 아래 버튼으로 누르시거나 편하게 질문해 주세요.',
-  actions: [],
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'
+
+function formatBelieverLabel(currentUser) {
+  if (!currentUser?.name) return ''
+  return currentUser.dharma_name
+    ? `${currentUser.name}(${currentUser.dharma_name}) 불자님`
+    : `${currentUser.name} 불자님`
+}
+
+function buildWelcomeMessage(currentUser) {
+  const believerLabel = formatBelieverLabel(currentUser)
+  const greeting = believerLabel ? `${believerLabel}, 합장 인사드립니다 🙏` : '합장 인사드립니다 🙏'
+  return {
+    id: 'welcome',
+    role: 'assistant',
+    source: 'official',
+    text:
+      `${greeting}\n` +
+      '**제주 소원사 24시 AI 종무소**입니다.\n\n' +
+      '소원등 켜기, 사시예불, 생전예수재·영구위패, 천도재·반려동물 천도재, 오시는 길 등 궁금하신 내용을 아래 버튼으로 누르시거나 편하게 질문해 주세요.',
+    actions: [],
+  }
 }
 
 /**
@@ -126,9 +140,15 @@ function splitTextForTts(rawText = '') {
   return chunks.slice(0, 6)
 }
 
-export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
+export default function AiJongmusoChat({
+  activeTab,
+  onNavigateTab,
+  currentUser,
+  onPrefillBulsaCounsel,
+  onOpenVisitForm,
+}) {
   const [isOpen, setIsOpen] = useState(false)
-  const [messages, setMessages] = useState([INITIAL_WELCOME_MESSAGE])
+  const [messages, setMessages] = useState(() => [buildWelcomeMessage(currentUser)])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [speakingMsgId, setSpeakingMsgId] = useState(null)
@@ -174,6 +194,20 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
     setTtsLoadingMsgId(msg.id)
     setSpeakingMsgId(msg.id)
 
+    // iOS Safari 자동재생 정책 대응: 클릭 직후 동기 컨텍스트에서 무음 WAV로 오디오 객체 잠금 해제
+    let player = null
+    try {
+      player = new Audio(SILENT_WAV_DATA_URI)
+      player.setAttribute('playsinline', 'true')
+      audioRef.current = player
+      const unlockPromise = player.play()
+      if (unlockPromise && typeof unlockPromise.catch === 'function') {
+        unlockPromise.catch(() => {})
+      }
+    } catch {
+      player = null
+    }
+
     const fetchChunkBlobUrl = async (textChunk) => {
       try {
         const res = await fetch(`/api/tts?v=2&text=${encodeURIComponent(textChunk)}`)
@@ -206,7 +240,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
 
       await new Promise((resolve) => {
         try {
-          const audio = new Audio(blobUrl)
+          const audio = player || new Audio()
           audioRef.current = audio
           audio.onended = () => {
             URL.revokeObjectURL(blobUrl)
@@ -216,6 +250,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
             URL.revokeObjectURL(blobUrl)
             resolve()
           }
+          audio.src = blobUrl
           const playPromise = audio.play()
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
@@ -409,6 +444,15 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
     activeTab === 'admin' || activeTab === 'agent' || activeTab === 'card' || activeTab === 'sanctuary'
 
   useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.id === 'welcome') {
+        return [buildWelcomeMessage(currentUser)]
+      }
+      return prev
+    })
+  }, [currentUser?.name, currentUser?.dharma_name])
+
+  useEffect(() => {
     if (isOpen && scrollEndRef.current) {
       scrollEndRef.current.scrollIntoView({ behavior: 'smooth' })
     }
@@ -419,19 +463,42 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
   }
 
   const handleReset = () => {
-    setMessages([INITIAL_WELCOME_MESSAGE])
+    setMessages([buildWelcomeMessage(currentUser)])
     setInput('')
     setIsLoading(false)
   }
 
   const handleActionClick = (action) => {
     if (!action) return
+    if (action.type === 'visit' && typeof onOpenVisitForm === 'function') {
+      setIsOpen(false)
+      onOpenVisitForm()
+      return
+    }
     if (action.type === 'tab' && typeof onNavigateTab === 'function') {
+      if (action.target === 'bulsa' && typeof onPrefillBulsaCounsel === 'function') {
+        const userQueries = messages
+          .filter((m) => m.role === 'user')
+          .map((m) => String(m.text || '').trim())
+          .filter(Boolean)
+        if (userQueries.length > 0) {
+          onPrefillBulsaCounsel(userQueries.slice(-3).join(' / '))
+        }
+      }
       setIsOpen(false)
       onNavigateTab(action.target)
-      try {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      } catch {}
+      setTimeout(() => {
+        try {
+          if (action.target === 'bulsa') {
+            const formEl = document.getElementById('bulsa-application-form')
+            if (formEl) {
+              formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              return
+            }
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        } catch {}
+      }, 180)
     }
   }
 
@@ -485,6 +552,7 @@ export default function AiJongmusoChat({ activeTab, onNavigateTab }) {
         body: JSON.stringify({
           message: trimmed,
           history: recentHistory,
+          userName: formatBelieverLabel(currentUser),
         }),
       })
 

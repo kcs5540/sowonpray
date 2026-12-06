@@ -6382,7 +6382,30 @@ export default function App() {
 
         
         {/* 24시 AI 종무소 안내 챗봇 (독립 모듈) */}
-        <AiJongmusoChat activeTab={activeTab} onNavigateTab={setActiveTab} />
+        <AiJongmusoChat
+          activeTab={activeTab}
+          onNavigateTab={setActiveTab}
+          currentUser={currentUser}
+          onPrefillBulsaCounsel={(summary) => {
+            if (!summary) return
+            const prefix = `[AI 종무소 상담 연계] ${summary}`
+            setWishText((prev) => {
+              const cleanPrev = String(prev || '').trim()
+              if (cleanPrev.includes(summary)) return prev
+              return cleanPrev ? `${prefix}\n${cleanPrev}` : prefix
+            })
+            showToast('AI 종무소 문의 내용이 상담 신청란에 자동 입력되었습니다 🙏')
+          }}
+          onOpenVisitForm={() => {
+            setActiveTab('home')
+            setShowVisitForm(true)
+            setTimeout(() => {
+              try {
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              } catch {}
+            }, 120)
+          }}
+        />
 
         {/* 하단 네비게이션 바 (제주 소원사 정통 신행 6대 메뉴 바 - 대웅전 참배 & 연등·사경·불사 통합) */}
         <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#14110E]/95 backdrop-blur-md border-t border-[#C59B27]/40 px-1.5 py-1.5 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.65)]">

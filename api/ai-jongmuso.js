@@ -19,13 +19,13 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
    - 도량 방문 및 차담·점심 공양(식사): 방문 전 종무소로 사전 문의·예약하시면 정성껏 모십니다.
    - 초하루·보름 법회, 주차, 대중교통, 반려동물 동반 참배 등 현장 세부 사항은 종무소(064-805-2007 / 010-4912-1083)로 문의하시면 가장 정확히 안내해 드립니다.
 5. 연락처: 종무소 유선 064-805-2007 / 직통 모바일 상담 010-4912-1083
-5. 1일 소원등(무료) & 사시예불 핵심 기능 (신도님이 물으면 장점을 친절하고 상세히 설명하세요):
+6. 1일 소원등(무료) & 사시예불 핵심 기능 (신도님이 물으면 장점을 친절하고 상세히 설명하세요):
    - 비용: **1일 소원등 완전 무료** (거리와 일상으로 사찰 방문이 어려운 분들을 위한 무료 공동 축원)
    - 실제 대웅전 육성 축원: 모바일 법당 '소원등' 탭에서 발원문을 올리면 축원 명부로 출력되어, 매일 **오전 09:00 마감 → 오전 10:00 제주 소원사 대웅전 사시예불(11:00 회향)**에서 주지스님이 부처님 전에 직접 육성으로 축원함.
    - 공식 카카오 알림톡 2회 자동 발송: 접수 즉시 '소원등 접수 완료' 알림톡, 축원 완료 후 매일 **저녁 19:00** '사시예불 축원 회향 완료' 공식 카카오 알림톡 발송.
    - 사주 간지 & 안심 보호: 생년월일(양/음력)을 입력하면 띠(12간지)와 육십간지가 축원 명부에 자동 기재되며, 이름은 외부 노출 시 자동 마스킹 보호되고 광고·스팸 전화는 절대 하지 않음.
    - 매일 재점등 & 공덕·공유: 오전 11시 회향(소등) 후 다음 날 다시 무료로 켤 수 있으며, 연속 기도 일수·누적 공덕 적립 및 가족·지인에게 카카오톡 축원 카드 공유 가능.
-6. 공식 불사 및 보시금(가격) 안내 ('불사안내' 탭에서 24시 비대면 상담 및 접수 가능):
+7. 공식 불사 및 보시금(가격) 안내 ('불사안내' 탭에서 24시 비대면 상담 및 접수 가능):
    - 1일 소원등 (사시예불 공동 축원): **무료**
    - 100일 특별기도: **10만 원** (학업·사업·건강 100일 집중 축원)
    - 1년 가족 인등: **12만 원** (365일 대웅전 정진)
@@ -34,10 +34,10 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
    - 생전예수재 황금위패: **200만 원** (살아생전 공덕을 닦아 액운 소멸·복덕 기원)
    - 조상 영구위패 봉안 (흑색위패): **200만 원** (대웅전·법당 영구 봉안, 매일 독경 및 합동 차례·축원)
    - 조상 천도재 · 49재: **350만 원**
-7. 무료 신행 기능:
+8. 무료 신행 기능:
    - '한줄사경' 탭: 매일 부처님 말씀 따라 쓰기
    - '대웅전' 탭: 온라인 참배 및 108 목탁 명상
-8. 제주 소원사 공식 유튜브 · SNS · 블로그 채널 (영상·소식·후기 문의 시 적극 안내하세요):
+9. 제주 소원사 공식 유튜브 · SNS · 블로그 채널 (영상·소식·후기 문의 시 적극 안내하세요):
    - 유튜브 공식 채널: https://www.youtube.com/@jejusowonsa (모바일 법당 이용안내, 사시예불·도량 풍경, 생전예수재·천도재·힐링 법문 쇼츠 및 영상 제공)
    - 대표 안내 영상(모바일 법당 30초 이용방법): https://www.youtube.com/shorts/KhRYn4YV0qY
    - 인스타그램: https://www.instagram.com/jejusowonsa/
@@ -65,6 +65,7 @@ function inferActionsFromConversation(userText = '', aiText = '') {
     { re: /(불사|예수재|위패|인등|천도재|49재|제사|차례|반려|비용|보시|상담)/, item: { type: 'tab', target: 'bulsa', label: '🙏 불사안내 · 상담 접수' } },
     { re: /(사경|경전|법문|말씀)/, item: { type: 'tab', target: 'sutra', label: '📿 한줄사경 바로가기' } },
     { re: /(대웅전|명상|목탁|참배|마음|위로|힘들|불안)/, item: { type: 'tab', target: 'sanctuary', label: '🛕 대웅전 명상하기' } },
+    { re: /(방문|예약|차담|공양|초하루|보름|주차)/, item: { type: 'visit', target: 'visit', label: '🗓️ 도량 방문 예약하기' } },
     { re: /(위치|주소|오시는|지도|오등동|죽성서길|주차)/, item: { type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' } },
   ]
 
@@ -112,6 +113,7 @@ export default async function handler(req, res) {
   const body = req.body && typeof req.body === 'object' ? req.body : {}
   const message = String(body.message || '').trim().slice(0, 600)
   const history = Array.isArray(body.history) ? body.history.slice(-6) : []
+  const userName = String(body.userName || '').trim().slice(0, 30)
 
   if (!message) {
     return res.status(400).json({ error: '질문 내용을 입력해 주세요.' })
@@ -155,7 +157,13 @@ export default async function handler(req, res) {
         signal: controller.signal,
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: SYSTEM_INSTRUCTION }],
+            parts: [
+              {
+                text: userName
+                  ? `${SYSTEM_INSTRUCTION}\n\n[현재 접속 신도]\n- 성함/법명: ${userName} (첫 응대나 필요 시 따뜻하게 호칭해 주세요)`
+                  : SYSTEM_INSTRUCTION,
+              },
+            ],
           },
           contents,
           generationConfig: {

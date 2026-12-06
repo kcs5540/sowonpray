@@ -37,6 +37,16 @@ export const JONGMUSO_QUICK_QUESTIONS = [
     label: '📍 오시는 길 · 종무소 전화',
     prompt: '제주 소원사 위치, 참배 시간, 종무소 전화번호를 알려주세요.',
   },
+  {
+    id: 'lantern_alimtalk',
+    label: '🔔 알림톡 · 재점등 시간',
+    prompt: '소원등 알림톡 발송 시간과 다음 날 재점등(다시 켜기) 방법을 알려주세요.',
+  },
+  {
+    id: 'temple_visit_info',
+    label: '🗓️ 법회 · 주차 · 방문예약',
+    prompt: '초하루·보름 법회, 주차, 차담·점심공양 및 도량 방문 예약을 알고 싶어요.',
+  },
 ]
 
 export const JONGMUSO_SCENARIOS = {
@@ -140,6 +150,32 @@ export const JONGMUSO_SCENARIOS = {
       { type: 'tab', target: 'bulsa', label: '🙏 24시 불사상담 접수' },
     ],
   },
+  lantern_alimtalk: {
+    reply:
+      '합장 인사드립니다 🙏\n\n' +
+      '소원등 알림톡 및 매일 재점등 시간 안내입니다.\n\n' +
+      '• **마감 및 축원 시간**: 매일 **오전 09:00**까지 접수된 소원등은 당일 **오전 10:00 사시예불**에서 스님이 직접 축원합니다.\n' +
+      '• **재점등(다시 켜기) 시간**: 오전 11:00 회향(소등) 이후부터 다음 소원등을 다시 무료로 켜실 수 있습니다.\n' +
+      '• **알림톡 발송 시간**: 축원 완료 후 매일 **저녁 19:00**에 공식 카카오 알림톡이 발송됩니다.\n' +
+      '• **알림톡이 안 올 때**: 카카오톡에서 `제주 소원사` 채널 차단 여부를 확인해 주시고, 번호 오입력 시 종무소(**010-4912-1083**)로 알려주시면 바로 확인해 드립니다.',
+    actions: [
+      { type: 'tab', target: 'lantern', label: '🕯️ 소원등 상태 확인하기' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+    ],
+  },
+  temple_visit_info: {
+    reply:
+      '합장 인사드립니다 🙏\n\n' +
+      '제주 소원사 도량 참배 및 법회·방문 안내입니다.\n\n' +
+      '• **도량 참배**: 연중무휴 **오전 06:00 ~ 오후 18:00** (주차 가능)\n' +
+      '• **초하루 · 보름 법회 및 명절·백중**: 법회 세부 일정과 합동 기도 안내는 종무소에서 친절히 안내해 드립니다.\n' +
+      '• **차담 · 점심 공양**: 도량 방문 전 아래 **도량 방문 예약** 또는 종무소 전화로 미리 말씀해 주시면 정성껏 모십니다.',
+    actions: [
+      { type: 'visit', target: 'visit', label: '🗓️ 도량 방문 예약하기' },
+      { type: 'link', target: 'https://m.place.naver.com/place/1233259404', label: '🗺️ 네이버 지도 보기' },
+      { type: 'call', target: '010-4912-1083', label: '📞 직통 (010-4912-1083)' },
+    ],
+  },
 }
 
 /**
@@ -183,7 +219,11 @@ export function matchLocalJongmusoResponse(rawText = '') {
     }
   }
 
-  if (/(소원등|1일등|사시예불|축원|알림톡|무료등|점등|소등|재점등|9시|10시|마감)/.test(q)) {
+  if (/(알림톡|카톡안와|문자안와|안와|재점등|소등|다시켜|언제켜|11시|회향)/.test(q)) {
+    return JONGMUSO_SCENARIOS.lantern_alimtalk
+  }
+
+  if (/(소원등|1일등|사시예불|축원|무료등|점등|9시|10시|마감)/.test(q)) {
     return JONGMUSO_SCENARIOS.lantern_sasi
   }
 
@@ -199,7 +239,11 @@ export function matchLocalJongmusoResponse(rawText = '') {
     return JONGMUSO_SCENARIOS.sutra_sanctuary
   }
 
-  if (/(위치|주소|오시는길|찾아가는|어디|제주|오등동|죽성서길|주차|시간|몇시|열려|참배|공양|차담|법회|초하루|보름)/.test(q)) {
+  if (/(초하루|보름|법회|백중|동지|주차|차담|점심|공양|방문|예약)/.test(q)) {
+    return JONGMUSO_SCENARIOS.temple_visit_info
+  }
+
+  if (/(위치|주소|오시는길|찾아가는|어디|제주|오등동|죽성서길|시간|몇시|열려|참배)/.test(q)) {
     return JONGMUSO_SCENARIOS.location_hours
   }
 
