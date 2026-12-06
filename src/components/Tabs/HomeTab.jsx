@@ -500,8 +500,8 @@ export default function HomeTab({
               <blockquote className="font-serif-kr text-[17px] sm:text-[18px] font-bold text-[#231F1C] leading-relaxed mb-2.5 break-keep">
                 “{currentQuote.verse}”
               </blockquote>
-              <p className="text-xs sm:text-[13px] font-semibold text-[#8C7A5B] mb-2">— {currentQuote.source}</p>
-              <p className="text-xs sm:text-[13px] text-[#575049] bg-[#FAF8F5] p-3 rounded-xl border border-[#EFE9DD] leading-relaxed break-keep">
+              <p className="text-sm sm:text-[15px] font-semibold text-[#8C7A5B] mb-2">— {currentQuote.source}</p>
+              <p className="text-sm sm:text-[15px] text-[#575049] bg-[#FAF8F5] p-3 rounded-xl border border-[#EFE9DD] leading-relaxed break-keep">
                 💡 {currentQuote.commentary}
               </p>
             </section>
