@@ -746,7 +746,7 @@ export default function SowonsaSanctuaryModal({
       {/* 멍스테이 모드 안내 플로팅 팁 */}
       {isZenMode && (
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 flex justify-center pointer-events-none animate-pulse">
-          <div className="px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#F5D061] text-xs font-serif-kr shadow-2xl">
+          <div className="px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#F5D061] text-sm font-serif-kr shadow-2xl">
             🍃 고요 멍스테이 중입니다 (화면을 터치하면 메뉴가 나타납니다)
           </div>
         </div>
@@ -759,8 +759,8 @@ export default function SowonsaSanctuaryModal({
         <div className="flex items-center gap-1.5">
           <div className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#F5D061]/30 flex items-center gap-1.5 shadow">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-            <span className="text-[11px] sm:text-xs font-serif-kr text-[#F5D061] font-bold whitespace-nowrap">대웅전 참배</span>
-            <span className="text-[9.5px] sm:text-[10px] text-[#D6CEC2] border-l border-white/20 pl-1.5">
+            <span className="text-[13px] sm:text-sm font-serif-kr text-[#F5D061] font-bold whitespace-nowrap">대웅전 참배</span>
+            <span className="text-[11px] sm:text-xs text-[#D6CEC2] border-l border-white/20 pl-1.5">
               실시간 {liveDevoteeCount}명
             </span>
           </div>
@@ -773,7 +773,7 @@ export default function SowonsaSanctuaryModal({
             <button
               type="button"
               onClick={toggleChant}
-              className={`pl-2.5 pr-1.5 py-1.5 text-[11px] font-serif-kr flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer ${
+              className={`pl-2.5 pr-1.5 py-1.5 text-[13px] font-serif-kr flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer ${
                 isPlayingChant
                   ? 'bg-[#F5D061] text-[#1B1815] font-bold shadow-[0_0_12px_rgba(245,208,97,0.5)]'
                   : 'text-[#D6CEC2] hover:text-white'
@@ -781,9 +781,9 @@ export default function SowonsaSanctuaryModal({
               title={isPlayingChant ? '일시 정지' : `${selectedTrack.title} 듣기`}
             >
               {isPlayingChant ? (
-                <span className="w-3.5 h-3.5 flex items-center justify-center text-xs animate-pulse">🔊</span>
+                <span className="w-3.5 h-3.5 flex items-center justify-center text-sm animate-pulse">🔊</span>
               ) : (
-                <span className="text-xs">{selectedTrack.icon}</span>
+                <span className="text-sm">{selectedTrack.icon}</span>
               )}
               <span className="whitespace-nowrap tracking-tight font-medium">{selectedTrack.shortTitle}</span>
             </button>
@@ -795,7 +795,7 @@ export default function SowonsaSanctuaryModal({
                 e.stopPropagation()
                 setShowAudioDrawer((prev) => !prev)
               }}
-              className={`px-1.5 py-1.5 border-l border-white/15 text-[10px] transition cursor-pointer ${
+              className={`px-1.5 py-1.5 border-l border-white/15 text-xs transition cursor-pointer ${
                 isPlayingChant
                   ? 'bg-[#F5D061]/90 text-[#1B1815] hover:bg-[#F5D061]'
                   : 'text-[#D6CEC2] hover:text-white bg-black/40'
@@ -860,12 +860,12 @@ export default function SowonsaSanctuaryModal({
             {/* 상단 타이틀 */}
             <div className="px-4 py-3 bg-[#2D2217] border-b border-[#F5D061]/25 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
-                <span className="text-base">📿</span>
+                <span className="text-lg">📿</span>
                 <div>
-                  <h3 className="font-serif-kr font-bold text-sm text-[#F5D061]">
+                  <h3 className="font-serif-kr font-bold text-base text-[#F5D061]">
                     대웅전 법음 · 염불 선택
                   </h3>
-                  <p className="text-[10px] text-[#C5BBAA]">
+                  <p className="text-xs text-[#C5BBAA]">
                     마음에 닿는 독경과 치유음을 선택해 보세요
                   </p>
                 </div>
@@ -886,17 +886,17 @@ export default function SowonsaSanctuaryModal({
                 <span className="text-xl shrink-0">{selectedTrack.icon}</span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[#F5D061] font-bold bg-[#F5D061]/15 px-1.5 py-0.5 rounded border border-[#F5D061]/30">
+                    <span className="text-xs text-[#F5D061] font-bold bg-[#F5D061]/15 px-1.5 py-0.5 rounded border border-[#F5D061]/30">
                       {selectedTrack.tag}
                     </span>
                     {isPlayingChant && (
-                      <span className="text-[9.5px] text-[#4ADE80] font-bold flex items-center gap-1">
+                      <span className="text-[11px] text-[#4ADE80] font-bold flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-ping" />
                         법음 봉독 중
                       </span>
                     )}
                   </div>
-                  <div className="text-xs font-bold text-white truncate mt-0.5">
+                  <div className="text-sm font-bold text-white truncate mt-0.5">
                     {selectedTrack.title}
                   </div>
                 </div>
@@ -904,7 +904,7 @@ export default function SowonsaSanctuaryModal({
               <button
                 type="button"
                 onClick={toggleChant}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shrink-0 transition active:scale-95 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-1 shrink-0 transition active:scale-95 cursor-pointer ${
                   isPlayingChant
                     ? 'bg-[#F5D061] text-[#1B1815] shadow-[0_0_12px_rgba(245,208,97,0.4)]'
                     : 'bg-white/15 text-white hover:bg-white/25 border border-white/20'
@@ -940,7 +940,7 @@ export default function SowonsaSanctuaryModal({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-base ${
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-lg ${
                         isCurrent
                           ? 'bg-[#F5D061] text-[#1B1815] shadow'
                           : 'bg-white/10 text-white'
@@ -949,21 +949,21 @@ export default function SowonsaSanctuaryModal({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[9.5px] font-bold text-[#F5D061]/90">
+                          <span className="text-[11px] font-bold text-[#F5D061]/90">
                             {track.tag}
                           </span>
                           {isCurrent && isPlayingChant && (
-                            <span className="text-[9px] text-[#4ADE80] font-bold">
+                            <span className="text-[11px] text-[#4ADE80] font-bold">
                               ● 봉독 중
                             </span>
                           )}
                         </div>
-                        <div className={`text-xs font-bold truncate mt-0.5 ${
+                        <div className={`text-sm font-bold truncate mt-0.5 ${
                           isCurrent ? 'text-[#F5D061]' : 'text-white'
                         }`}>
                           {track.title}
                         </div>
-                        <div className="text-[10px] text-[#A89F91] truncate mt-0.5">
+                        <div className="text-xs text-[#A89F91] truncate mt-0.5">
                           {track.subtitle}
                         </div>
                       </div>
@@ -990,7 +990,7 @@ export default function SowonsaSanctuaryModal({
               <button
                 type="button"
                 onClick={() => setShowAudioDrawer(false)}
-                className="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-[#D6CEC2] font-medium transition cursor-pointer"
+                className="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-sm text-[#D6CEC2] font-medium transition cursor-pointer"
               >
                 닫기
               </button>
@@ -1015,7 +1015,7 @@ export default function SowonsaSanctuaryModal({
         <div className="relative w-full max-w-sm flex items-end justify-center gap-2 sm:gap-4 px-1 mb-2 sm:mb-3">
           {/* 좌측 동행 불자님 (제주 불자님) */}
           <div className="flex flex-col items-center opacity-70 hover:opacity-100 transition-opacity">
-            <div className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-[8.5px] text-[#D6CEC2] border border-white/20 mb-1">
+            <div className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-[11px] text-[#D6CEC2] border border-white/20 mb-1">
               제주 불자님
             </div>
             <div className={`transition-all duration-500 flex flex-col items-center ${
@@ -1135,7 +1135,7 @@ export default function SowonsaSanctuaryModal({
 
           {/* 우측 동행 불자님 (해운대 보살님) */}
           <div className="flex flex-col items-center opacity-70 hover:opacity-100 transition-opacity">
-            <div className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-[8.5px] text-[#D6CEC2] border border-white/20 mb-1">
+            <div className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-[11px] text-[#D6CEC2] border border-white/20 mb-1">
               해운대 보살님
             </div>
             <div className={`transition-all duration-500 flex flex-col items-center ${
@@ -1151,33 +1151,33 @@ export default function SowonsaSanctuaryModal({
 
         {/* 동자승과 아래 텍스트 사이: 대표님 지정 여유로운 1칸 공간 (mt-5 / mb-2) - 팝업 제거하고 평온한 실시간 도량 온기만 유지 */}
         {entranceStep === 'entering' ? (
-          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/40 text-[10.5px] text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-pulse max-w-xs">
-            <span className="text-xs shrink-0">👣</span>
+          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/40 text-xs text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-pulse max-w-xs">
+            <span className="text-sm shrink-0">👣</span>
             <span className="font-bold shrink-0">동자승</span>
             <span className="truncate text-white/90">법당 마루를 사뿐사뿐 걸어 들어섭니다...</span>
           </div>
         ) : entranceStep === 'hapjang' ? (
-          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/60 text-[10.5px] text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
-            <span className="text-xs shrink-0">🙏</span>
+          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/60 text-xs text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
+            <span className="text-sm shrink-0">🙏</span>
             <span className="font-bold shrink-0">동자승</span>
             <span className="truncate text-white/90">부처님 전 공손히 합장 반배를 올립니다</span>
           </div>
         ) : entranceStep === 'exiting' ? (
-          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/80 text-[10.5px] text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
-            <span className="text-xs shrink-0">🙏</span>
+          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/80 text-xs text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
+            <span className="text-sm shrink-0">🙏</span>
             <span className="font-bold shrink-0">동자승</span>
             <span className="truncate text-white/90">부처님 전 하직 합장 반배를 올립니다...</span>
           </div>
         ) : entranceStep === 'retreating' ? (
-          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/80 text-[10.5px] text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
-            <span className="text-xs shrink-0">🚪</span>
+          <div className="mt-4 sm:mt-5 mb-1.5 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/80 text-xs text-[#F5D061] flex items-center gap-1.5 shadow-lg animate-in fade-in max-w-xs">
+            <span className="text-sm shrink-0">🚪</span>
             <span className="font-bold shrink-0">동자승</span>
             <span className="truncate text-white/90">삼존불을 마주한 채 조용히 뒤로 물러납니다...</span>
           </div>
         ) : (
           /* 실시간 다른 불자님들의 정진 발원 티커 (동자승과 한 칸 띄움 적용) */
-          <div className="mt-4 sm:mt-5 mb-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/25 text-[10.5px] text-[#E8DFD1] flex items-center gap-1.5 shadow-lg transition-all duration-500 max-w-xs">
-            <span className="text-xs shrink-0">{liveStreamMsg.icon}</span>
+          <div className="mt-4 sm:mt-5 mb-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-[#F5D061]/25 text-xs text-[#E8DFD1] flex items-center gap-1.5 shadow-lg transition-all duration-500 max-w-xs">
+            <span className="text-sm shrink-0">{liveStreamMsg.icon}</span>
             <span className="font-bold text-[#F5D061] shrink-0">{liveStreamMsg.name}</span>
             <span className="truncate text-white/85">{liveStreamMsg.action}</span>
           </div>
@@ -1185,14 +1185,14 @@ export default function SowonsaSanctuaryModal({
 
         {/* 나의 실시간 정진 기록 가로형 바 (향 N공양 · 절 N배 · 목탁 N타 · 염주 N알) + 복 나눔 버튼 */}
         <div className="flex items-center justify-center gap-2 mt-1">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-xs font-serif-kr shadow-sm">
-            <span className="font-bold text-[#F5D061] text-[11px] sm:text-xs tracking-tight">{incenseCount}향</span>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-sm font-serif-kr shadow-sm">
+            <span className="font-bold text-[#F5D061] text-[13px] sm:text-sm tracking-tight">{incenseCount}향</span>
             <span className="w-px h-2.5 bg-white/20" />
-            <span className="font-bold text-[#F5D061] text-[11px] sm:text-xs tracking-tight">{bowCount}배</span>
+            <span className="font-bold text-[#F5D061] text-[13px] sm:text-sm tracking-tight">{bowCount}배</span>
             <span className="w-px h-2.5 bg-white/20" />
-            <span className="font-bold text-[#F5D061] text-[11px] sm:text-xs tracking-tight">{moktakTapCount}타</span>
+            <span className="font-bold text-[#F5D061] text-[13px] sm:text-sm tracking-tight">{moktakTapCount}타</span>
             <span className="w-px h-2.5 bg-white/20" />
-            <span className="font-bold text-[#F5D061] text-[11px] sm:text-xs tracking-tight">{yeomjuCount}알</span>
+            <span className="font-bold text-[#F5D061] text-[13px] sm:text-sm tracking-tight">{yeomjuCount}알</span>
           </div>
 
           <button
@@ -1212,7 +1212,7 @@ export default function SowonsaSanctuaryModal({
                 showToast('💌 가족·도반에게 대웅전 참배 복(福) 카드가 공유되었습니다.')
               }
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 hover:bg-black/80 active:scale-95 backdrop-blur-md border border-[#F5D061]/35 hover:border-[#F5D061]/70 text-xs font-serif-kr shadow-sm transition-all cursor-pointer group"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 hover:bg-black/80 active:scale-95 backdrop-blur-md border border-[#F5D061]/35 hover:border-[#F5D061]/70 text-sm font-serif-kr shadow-sm transition-all cursor-pointer group"
             title="가족·도반에게 참배 복(福) 나누기 (카카오톡)"
           >
             <svg 
@@ -1222,7 +1222,7 @@ export default function SowonsaSanctuaryModal({
             >
               <path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z" />
             </svg>
-            <span className="text-[10.5px] font-bold text-[#F5D061] group-hover:text-yellow-300 tracking-tight whitespace-nowrap">
+            <span className="text-xs font-bold text-[#F5D061] group-hover:text-yellow-300 tracking-tight whitespace-nowrap">
               나눔
             </span>
           </button>
@@ -1254,7 +1254,7 @@ export default function SowonsaSanctuaryModal({
                   : 'drop-shadow-[0_2px_8px_rgba(245,208,97,0.5)]'
               }`} 
             />
-            <span className={`text-[11px] sm:text-xs font-bold whitespace-nowrap ${
+            <span className={`text-[13px] sm:text-sm font-bold whitespace-nowrap ${
               isSmokingIncense ? 'text-[#F5D061]' : 'text-[#E8DFD1] group-hover:text-[#F5D061]'
             }`}>
               {isSmokingIncense ? '향끄기' : '향올리기'}
@@ -1273,7 +1273,7 @@ export default function SowonsaSanctuaryModal({
               alt="3D 절하기" 
               className="h-6 sm:h-7 object-contain mb-0.5 group-hover:scale-110 group-active:translate-y-0.5 transition filter drop-shadow-[0_2px_8px_rgba(245,208,97,0.5)]" 
             />
-            <span className="text-[11px] sm:text-xs font-bold text-[#E8DFD1] group-hover:text-[#F5D061] whitespace-nowrap">
+            <span className="text-[13px] sm:text-sm font-bold text-[#E8DFD1] group-hover:text-[#F5D061] whitespace-nowrap">
               절하기
             </span>
           </button>
@@ -1290,7 +1290,7 @@ export default function SowonsaSanctuaryModal({
               alt="3D 목탁" 
               className="h-6 sm:h-7 object-contain mb-0.5 group-hover:scale-110 group-active:rotate-12 transition filter drop-shadow-[0_2px_8px_rgba(245,208,97,0.5)]" 
             />
-            <span className="text-[11px] sm:text-xs font-bold text-[#E8DFD1] group-hover:text-[#F5D061]">
+            <span className="text-[13px] sm:text-sm font-bold text-[#E8DFD1] group-hover:text-[#F5D061]">
               목탁
             </span>
           </button>
@@ -1307,7 +1307,7 @@ export default function SowonsaSanctuaryModal({
               alt="3D 108 염주" 
               className="h-6 sm:h-7 object-contain mb-0.5 group-hover:scale-110 group-active:rotate-45 transition filter drop-shadow-[0_2px_8px_rgba(245,208,97,0.5)]" 
             />
-            <span className="text-[11px] sm:text-xs font-bold text-[#E8DFD1] group-hover:text-[#F5D061]">
+            <span className="text-[13px] sm:text-sm font-bold text-[#E8DFD1] group-hover:text-[#F5D061]">
               염주
             </span>
           </button>

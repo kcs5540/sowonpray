@@ -218,7 +218,7 @@ export default function LanternTab({
 ﻿          <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
             {/* 인터랙티브 3D 광명 연등 */}
             <div id="lantern-top-view" className="rounded-2xl bg-gradient-to-b from-[#16120E] via-[#221C15] to-[#16120E] text-white p-6 text-center relative overflow-hidden border border-[#C59B27]/40 shadow-xl scroll-mt-20">
-              <div className="flex items-center justify-center gap-1.5 text-xs text-[#F5D061] font-semibold mb-1">
+              <div className="flex items-center justify-center gap-1.5 text-sm text-[#F5D061] font-semibold mb-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
                 <span>제주 소원사 대웅전 실시간 연동</span>
               </div>
@@ -229,7 +229,7 @@ export default function LanternTab({
                     <span className="block sm:inline">소원등이 켜져 있습니다</span>
                   </h1>
                   <div className="flex items-center justify-center mb-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#F5D061]/15 border border-[#F5D061]/35 text-[11px] sm:text-xs font-semibold text-[#FFE58A] shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#F5D061]/15 border border-[#F5D061]/35 text-[13px] sm:text-sm font-semibold text-[#FFE58A] shadow-xs">
                       <span>🙏</span>
                       <span>매일 오전 10시 사시예불 축원 (11시 회향)</span>
                     </span>
@@ -241,7 +241,7 @@ export default function LanternTab({
                     <span className="block sm:inline">소원등 켜고, </span>
                     <span className="block sm:inline">간절한 소원을 올려보세요</span>
                   </h1>
-                  <p className="text-xs text-[#D6CEC2] max-w-xs mx-auto leading-relaxed mb-4 break-keep">
+                  <p className="text-sm text-[#D6CEC2] max-w-xs mx-auto leading-relaxed mb-4 break-keep">
                     정성으로 발원문을 올리시면 대웅전에 소원등이 밝혀지고 매일 오전 10시 사시예불(11시 회향)에서 축원해 드립니다.
                   </p>
                 </>
@@ -316,7 +316,7 @@ export default function LanternTab({
                         }`}
                       />
                       <span
-                        className={`mt-1.5 font-serif-kr font-bold text-xs ${
+                        className={`mt-1.5 font-serif-kr font-bold text-sm ${
                           isLanternExpired
                             ? 'text-[#D4AF37]'
                             : 'text-[#C2B8AB]'
@@ -339,12 +339,12 @@ export default function LanternTab({
                       : 'from-[#241E18] to-[#16120E] border-[#6E5D46]'
                   }`}
                 >
-                  <div className="text-[10px] text-[#F5D061] font-bold tracking-widest border-b border-[#D4AF37]/30 pb-1 mb-1.5 whitespace-nowrap">
+                  <div className="text-xs text-[#F5D061] font-bold tracking-widest border-b border-[#D4AF37]/30 pb-1 mb-1.5 whitespace-nowrap">
                     卍 제주 소원사 대웅전 축원 명패
                   </div>
                   {/* 만세력 사주 간지 실시간 자동 표기 뱃지 (양력/음력 명시) */}
                   {liveGanjiInfo.ganji ? (
-                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-gradient-to-r from-[#D4AF37]/25 to-[#F5D061]/25 text-[#FFE899] border border-[#F5D061]/50 text-[11px] font-bold shadow-xs animate-fadeIn">
+                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-gradient-to-r from-[#D4AF37]/25 to-[#F5D061]/25 text-[#FFE899] border border-[#F5D061]/50 text-[13px] font-bold shadow-xs animate-fadeIn">
                       <Sparkles className="w-3 h-3 text-[#F5D061]" />
                       <span>{liveGanjiInfo.ganji} ({liveGanjiInfo.animal}) · {activeLunarSolar}</span>
                     </div>
@@ -361,14 +361,14 @@ export default function LanternTab({
                           if (formEl) formEl.scrollIntoView({ behavior: 'smooth' })
                         }
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFE899] border border-[#D4AF37]/50 text-[10.5px] font-semibold cursor-pointer transition active:scale-95"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFE899] border border-[#D4AF37]/50 text-xs font-semibold cursor-pointer transition active:scale-95"
                       title="아래 생년월일 입력란으로 바로 이동합니다"
                     >
                       <Sparkles className="w-3 h-3 text-[#F5D061]" />
                       <span>사주간지(생년) 등록하기 ✎</span>
                     </button>
                   ) : null}
-                  <div className="font-serif-kr text-lg sm:text-xl font-bold text-white tracking-wide my-0.5">
+                  <div className="font-serif-kr text-xl sm:text-xl font-bold text-white tracking-wide my-0.5">
                     {isLanternLit
                       ? `${stripTargetFromName(lanternData?.believer_name)} 불자님`
                       : wishName.trim()
@@ -380,21 +380,21 @@ export default function LanternTab({
                   {/* 축원 대상이 있는 경우 명패에 기원 대상 표기 */}
                   {((isLanternLit && lanternData?.wish_target && lanternData.wish_target !== '본인') ||
                     (!isLanternLit && wishTarget.trim() && wishTarget.trim() !== '본인')) && (
-                    <div className="text-[11px] text-[#F5E6BE] mt-0.5 font-medium">
+                    <div className="text-[13px] text-[#F5E6BE] mt-0.5 font-medium">
                       (기원 대상: {isLanternLit ? lanternData.wish_target : wishTarget.trim()})
                     </div>
                   )}
                   {currentUser?.address && (
-                    <div className="text-[10px] text-[#C8C0B7] mt-0.5 truncate max-w-[200px] mx-auto">
+                    <div className="text-xs text-[#C8C0B7] mt-0.5 truncate max-w-[200px] mx-auto">
                       {currentUser.address}
                     </div>
                   )}
-                  <div className="text-sm sm:text-base mt-1 font-bold flex items-center justify-center gap-1.5">
+                  <div className="text-base sm:text-lg mt-1 font-bold flex items-center justify-center gap-1.5">
                     <span className={isLanternLit ? 'text-[#F5D061]' : 'text-[#A89C8A]'}>
                       [{isLanternLit ? lanternData?.wish_category : wishCategory}]
                     </span>
                     {!isLanternLit && (
-                      <span className="px-2 py-0.5 rounded bg-white/10 text-[#C2B8AB] text-xs font-normal">
+                      <span className="px-2 py-0.5 rounded bg-white/10 text-[#C2B8AB] text-sm font-normal">
                         매일 무료 사시예불 축원
                       </span>
                     )}
@@ -406,13 +406,13 @@ export default function LanternTab({
               <div className="mt-3">
                 {isLanternLit ? (
                   <>
-                  <div className="bg-[#FAF3DF]/10 border border-[#F5D061]/35 rounded-xl p-3 text-xs text-[#FAF8F5] leading-relaxed break-keep text-center">
+                  <div className="bg-[#FAF3DF]/10 border border-[#F5D061]/35 rounded-xl p-3 text-sm text-[#FAF8F5] leading-relaxed break-keep text-center">
                     <div className="flex items-center justify-center mb-1.5">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5D061]/20 text-[#F5D061] border border-[#F5D061]/40 text-xs font-extrabold whitespace-nowrap shadow-xs">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5D061]/20 text-[#F5D061] border border-[#F5D061]/40 text-sm font-extrabold whitespace-nowrap shadow-xs">
                         🪔 누적 {userLanternStats.totalCount}회 점등 · 🔥 {userLanternStats.streak}일 연속 정진
                       </span>
                     </div>
-                    <p className="text-xs text-[#FAF8F5] text-center font-medium">
+                    <p className="text-sm text-[#FAF8F5] text-center font-medium">
                       내일 11시 사시예불 회향 후 다시 등불을 밝히세요.
                     </p>
                   </div>
@@ -421,7 +421,7 @@ export default function LanternTab({
                   <button
                     type="button"
                     onClick={handleShareLitLantern}
-                    className="w-full mt-2.5 py-3 px-4 rounded-xl bg-[#FEE500] hover:bg-[#FADA0A] active:scale-[0.98] text-[#191919] font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#E6CF00]"
+                    className="w-full mt-2.5 py-3 px-4 rounded-xl bg-[#FEE500] hover:bg-[#FADA0A] active:scale-[0.98] text-[#191919] font-bold text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#E6CF00]"
                   >
                     <svg viewBox="0 24 24" className="w-4 h-4 fill-[#191919] shrink-0">
                       <path d="M12 3C6.477 3 2 6.477 2 10.767c0 2.766 1.87 5.187 4.697 6.495-.205.772-.751 2.802-.86 3.235-.136.541.198.534.417.389.172-.114 2.73-1.859 3.82-2.607.625.09 1.268.138 1.926.138 5.523 0 10-3.477 10-7.767S17.523 3 12 3z" />
@@ -436,7 +436,7 @@ export default function LanternTab({
                       const formEl = document.getElementById('lantern-prayer-form')
                       if (formEl) formEl.scrollIntoView({ behavior: 'smooth' })
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1B1815] font-bold text-xs shadow hover:brightness-105 transition flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1B1815] font-bold text-sm shadow hover:brightness-105 transition flex items-center justify-center gap-1.5"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>오늘의 기도가 회향되었습니다 · 내일 새 발원으로 다시 밝히기</span>
@@ -448,7 +448,7 @@ export default function LanternTab({
                       const formEl = document.getElementById('lantern-prayer-form')
                       if (formEl) formEl.scrollIntoView({ behavior: 'smooth' })
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F5D061]/20 text-[#F5D061] border border-[#F5D061]/40 text-xs font-bold hover:bg-[#F5D061]/30 transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F5D061]/20 text-[#F5D061] border border-[#F5D061]/40 text-sm font-bold hover:bg-[#F5D061]/30 transition"
                   >
                     <span>아래에서 소원등 신청하기</span>
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -467,10 +467,10 @@ export default function LanternTab({
               <div className="border-b border-[#EFE9DD] pb-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="block text-[10.5px] font-bold text-[#9A7418]">
+                    <span className="block text-xs font-bold text-[#9A7418]">
                       매일 오전 10시 사시예불 공동 축원 (11시 회향)
                     </span>
-                    <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] mt-0.5 break-keep">
+                    <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] mt-0.5 break-keep">
                       대웅전 소원등 신청
                     </h3>
                   </div>
@@ -478,7 +478,7 @@ export default function LanternTab({
                     <button
                       type="button"
                       onClick={() => setShowLanternGuide((prev) => !prev)}
-                      className="text-[10.5px] px-2.5 py-1 rounded-full bg-[#FAF8F5] hover:bg-[#FAF3DF] text-[#7A6B58] font-bold border border-[#E6DEC8] transition cursor-pointer"
+                      className="text-xs px-2.5 py-1 rounded-full bg-[#FAF8F5] hover:bg-[#FAF3DF] text-[#7A6B58] font-bold border border-[#E6DEC8] transition cursor-pointer"
                     >
                       {showLanternGuide ? '안내 닫기 ▲' : 'ⓘ 소원등 안내'}
                     </button>
@@ -486,7 +486,7 @@ export default function LanternTab({
                 </div>
 
                 {/* 사찰 원력 안내 문구 (방문이 어려운 분들을 위한 무료 사시예불 축원) */}
-                <div className="px-3 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#DFC994] text-[11.5px] sm:text-xs text-[#3B3022] leading-relaxed break-keep font-serif-kr">
+                <div className="px-3 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#DFC994] text-[13px] sm:text-sm text-[#3B3022] leading-relaxed break-keep font-serif-kr">
                   제주 소원사에서는 거리와 일상으로 사찰 방문이 어려운 분들을 위해, 올려주신 간절한 발원을 매일{' '}
                   <strong className="text-[#8A5A00]">오전 10시 대웅전 사시예불</strong>에서 주지스님께서{' '}
                   <strong className="text-[#8A5A00]">무료로 정성껏 축원</strong>해 드립니다.
@@ -494,7 +494,7 @@ export default function LanternTab({
 
                 {/* 접이식 상세 안내 (궁금한 분만 터치해서 확인) */}
                 {showLanternGuide && (
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6DEC8] text-[11.5px] text-[#4A423A] space-y-1.5 leading-relaxed break-keep">
+                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6DEC8] text-[13px] text-[#4A423A] space-y-1.5 leading-relaxed break-keep">
                     <p>• <strong className="text-[#231F1C]">무료 공동 축원:</strong> 접수하신 소원은 명부로 출력되어 매일 <strong>오전 10시 사시예불(11시 회향)</strong> 때 스님이 대웅전 부처님 전에 직접 축원해 드립니다.</p>
                     <p>• <strong className="text-[#231F1C]">안심 보호:</strong> 입력하신 연락처는 본인 축원 확인 및 공덕 적립용이며, 광고·스팸 전화는 절대 하지 않습니다.</p>
                     <p>• <strong className="text-[#231F1C]">실물 연등·정식 불사:</strong> 대웅전 1년 가족연등·인등·49재·천도재·위패봉안 등은 하단 <strong>[불사 안내]</strong> 탭에서 별도 신청하실 수 있습니다.</p>
@@ -506,13 +506,13 @@ export default function LanternTab({
               <div className="space-y-3.5">
                 {/* 1. 기원 분야 선택 콤보박스 */}
                 <div>
-                  <label className="block text-xs font-bold text-[#3D3630] mb-1.5 flex items-center justify-between">
+                  <label className="block text-sm font-bold text-[#3D3630] mb-1.5 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
                       <span>기원 분야 선택</span>
                       <span className="text-[#B8860B]">*</span>
                     </span>
-                    <span className="text-[10.5px] font-medium text-[#8A6510]">
+                    <span className="text-xs font-medium text-[#8A6510]">
                       원터치 선택
                     </span>
                   </label>
@@ -534,7 +534,7 @@ export default function LanternTab({
                         playMoktakSound()
                         handleSelectWishCategory(e.target.value)
                       }}
-                      className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#C59B27] text-xs sm:text-sm font-bold text-[#231F1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/40 shadow-sm cursor-pointer transition"
+                      className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#C59B27] text-sm sm:text-base font-bold text-[#231F1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/40 shadow-sm cursor-pointer transition"
                     >
                       <option value="가족건강">🙏 1. 온 가족 건강과 평안 (무병장수)</option>
                       <option value="사업번창">💼 2. 사업번창 · 재물운 만복성취</option>
@@ -552,7 +552,7 @@ export default function LanternTab({
                 {/* 2. 성함 & 연락처 (2열) + 생년월일(사주간지) 전용 넓이 행 (숫자 잘림 방지) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center gap-1">
+                    <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
                       <span>신청자 성함(법명)</span>
                       <span className="text-[#B8860B]">*</span>
@@ -562,11 +562,11 @@ export default function LanternTab({
                       value={wishName}
                       onChange={(e) => setWishName(e.target.value)}
                       placeholder="예: 홍길동 (무량심)"
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-xs sm:text-sm font-bold text-[#231F1C] shadow-inner transition"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-sm sm:text-base font-bold text-[#231F1C] shadow-inner transition"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center gap-1">
+                    <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
                       <span>휴대폰 번호</span>
                       <span className="text-[#B8860B]">*</span>
@@ -576,15 +576,15 @@ export default function LanternTab({
                       value={wishPhone}
                       onChange={(e) => setWishPhone(e.target.value)}
                       placeholder="010-0000-0000"
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-xs sm:text-sm font-bold text-[#231F1C] shadow-inner transition"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-sm sm:text-base font-bold text-[#231F1C] shadow-inner transition"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <div className="text-xs font-bold text-[#3D3630] mb-1.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="text-sm font-bold text-[#3D3630] mb-1.5 flex items-center justify-between gap-2 flex-wrap">
                       <label htmlFor="lantern-birth-input" className="flex items-center gap-1 flex-wrap">
                         <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27] shrink-0" />
                         <span>생년월일</span>
-                        <span className="text-[11px] font-semibold text-[#8A6510]">
+                        <span className="text-[13px] font-semibold text-[#8A6510]">
                           (사주간지를 넣으면 축원이 더욱 깊어집니다)
                         </span>
                       </label>
@@ -600,13 +600,13 @@ export default function LanternTab({
                             setTimeout(scrollToProfileInfo, 120)
                             setTimeout(scrollToProfileInfo, 380)
                           }}
-                          className="text-[10.5px] text-[#B8860B] hover:text-[#8A6510] font-bold underline flex items-center gap-0.5 cursor-pointer shrink-0"
+                          className="text-xs text-[#B8860B] hover:text-[#8A6510] font-bold underline flex items-center gap-0.5 cursor-pointer shrink-0"
                         >
                           <span>내정보 수정</span>
                           <ChevronRight className="w-3 h-3" />
                         </button>
                       ) : (
-                        <span className="text-[10px] font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399] shrink-0">
+                        <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399] shrink-0">
                           선택사항
                         </span>
                       )}
@@ -624,7 +624,7 @@ export default function LanternTab({
                             }
                           }}
                           disabled={hasDbBirth}
-                          className={`px-2 py-1.5 rounded-lg text-xs font-bold transition ${
+                          className={`px-2 py-1.5 rounded-lg text-sm font-bold transition ${
                             activeLunarSolar === '음력'
                               ? 'bg-[#8A6510] text-white shadow-xs'
                               : 'text-[#7A6B58] hover:text-[#231F1C]'
@@ -641,7 +641,7 @@ export default function LanternTab({
                             }
                           }}
                           disabled={hasDbBirth}
-                          className={`px-2 py-1.5 rounded-lg text-xs font-bold transition ${
+                          className={`px-2 py-1.5 rounded-lg text-sm font-bold transition ${
                             activeLunarSolar === '양력'
                               ? 'bg-[#8A6510] text-white shadow-xs'
                               : 'text-[#7A6B58] hover:text-[#231F1C]'
@@ -665,7 +665,7 @@ export default function LanternTab({
                         maxLength={10}
                         readOnly={hasDbBirth}
                         placeholder={hasDbBirth ? currentUser.birth_date : "0000-00-00"}
-                        className={`${liveGanjiInfo.ganji ? 'w-[116px] sm:w-[126px] shrink-0' : 'flex-1 min-w-0'} px-2.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold shadow-inner transition ${
+                        className={`${liveGanjiInfo.ganji ? 'w-[116px] sm:w-[126px] shrink-0' : 'flex-1 min-w-0'} px-2.5 py-2 rounded-xl border-2 text-sm sm:text-base font-bold shadow-inner transition ${
                           hasDbBirth
                             ? 'bg-[#F3EFE6] border-[#D5C59B]/70 text-[#5A5046] cursor-not-allowed'
                             : 'bg-[#FAF8F5] border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-[#231F1C]'
@@ -674,7 +674,7 @@ export default function LanternTab({
 
                       {/* 만세력 사주 간지 인라인 1줄 배지 */}
                       {liveGanjiInfo.ganji && (
-                        <div className="flex-1 min-w-[140px] px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#FAF3DF] via-[#FFF9E6] to-[#FAF3DF] border border-[#E5D399] flex items-center justify-center gap-1 text-xs font-extrabold text-[#8A6510] whitespace-nowrap">
+                        <div className="flex-1 min-w-[140px] px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#FAF3DF] via-[#FFF9E6] to-[#FAF3DF] border border-[#E5D399] flex items-center justify-center gap-1 text-sm font-extrabold text-[#8A6510] whitespace-nowrap">
                           <Sparkles className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
                           <span>
                             {liveGanjiInfo.ganji} ({liveGanjiInfo.animal}) · {activeLunarSolar}
@@ -687,12 +687,12 @@ export default function LanternTab({
 
                 {/* 3. 축원 대상란 (소원발원 대상) */}
                 <div>
-                  <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center justify-between">
+                  <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center justify-between">
                     <span className="flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
                       <span>소원발원 대상 (축원 대상자)</span>
                     </span>
-                    <span className="text-[10.5px] font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
+                    <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
                       선택사항
                     </span>
                   </label>
@@ -701,18 +701,18 @@ export default function LanternTab({
                     value={wishTarget}
                     onChange={(e) => setWishTarget(e.target.value)}
                     placeholder="예: 가족 전체, 부모님, 자녀 (비워두시면 본인 축원)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-sm font-bold text-[#231F1C] shadow-inner transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner transition"
                   />
                 </div>
 
                 {/* 4. 부처님께 올리는 한 줄 소원 (발원문) */}
                 <div>
-                  <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center justify-between">
+                  <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center justify-between">
                     <span className="flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
                       <span>부처님께 올리는 한 줄 소원 (발원문)</span>
                     </span>
-                    <span className="text-[10.5px] font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
+                    <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
                       선택사항
                     </span>
                   </label>
@@ -724,9 +724,9 @@ export default function LanternTab({
                       PRAYER_CATEGORY_TEMPLATES[wishCategory] ||
                       '예: 우리 가족 올 한 해 무병장수하고 하는 일마다 순조롭게 풀리기를 발원합니다.'
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-sm text-[#231F1C] shadow-inner leading-relaxed transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-base text-[#231F1C] shadow-inner leading-relaxed transition"
                   />
-                  <div className="flex items-center justify-between text-[11px] text-[#7A7065] mt-1.5 px-0.5">
+                  <div className="flex items-center justify-between text-[13px] text-[#7A7065] mt-1.5 px-0.5">
                     <span className="flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#B8860B] shrink-0" />
                       <span>
@@ -737,7 +737,7 @@ export default function LanternTab({
                       <button
                         type="button"
                         onClick={() => setWishText('')}
-                        className="text-[#998877] hover:text-[#554433] underline text-[10.5px] ml-2 shrink-0"
+                        className="text-[#998877] hover:text-[#554433] underline text-xs ml-2 shrink-0"
                       >
                         지우기
                       </button>
@@ -746,7 +746,7 @@ export default function LanternTab({
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#FAF3DF] border border-[#E5D399] text-[11px] text-[#6E5617] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#FAF3DF] border border-[#E5D399] text-[13px] text-[#6E5617] flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-[#9A7418] shrink-0 mt-0.5" />
                 <div className="break-keep">
                   <strong>제주 소원사 대웅전 매일 축원:</strong> 소원등을 밝히고 남겨주신 발원문은 매일 오전 10시 사시예불(11시 회향)마다 부처님 전에 정성껏 축원 올립니다.
@@ -768,7 +768,7 @@ export default function LanternTab({
                       }
                     : undefined
                 }
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#C59B27] to-[#AA8010] text-[#1B1815] font-bold text-xs sm:text-sm shadow-md hover:brightness-105 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#C59B27] to-[#AA8010] text-[#1B1815] font-bold text-sm sm:text-base shadow-md hover:brightness-105 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <Flame className="w-4 h-4 fill-current shrink-0" />
                 <span>
@@ -794,13 +794,13 @@ export default function LanternTab({
                   }
                 }, 80)
               }}
-              className="py-3 px-4 rounded-xl bg-[#FAF6EC] border border-[#D5C59B] text-[#7A5B10] hover:bg-[#F5EDD8] cursor-pointer transition flex items-center justify-between text-xs font-bold shadow-xs active:scale-98"
+              className="py-3 px-4 rounded-xl bg-[#FAF6EC] border border-[#D5C59B] text-[#7A5B10] hover:bg-[#F5EDD8] cursor-pointer transition flex items-center justify-between text-sm font-bold shadow-xs active:scale-98"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-base shrink-0">🪔</span>
+                <span className="text-lg shrink-0">🪔</span>
                 <span className="truncate">365일 대웅전 1년 인등(가족등) 불사 안내</span>
               </div>
-              <span className="text-[11px] text-[#A67C1E] shrink-0 flex items-center font-extrabold ml-1">
+              <span className="text-[13px] text-[#A67C1E] shrink-0 flex items-center font-extrabold ml-1">
                 <span>자세히 보기</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
@@ -855,15 +855,15 @@ export default function LanternTab({
                 <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#E6DEC8]">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div>
-                      <h3 className="font-serif-kr font-bold text-base text-[#231F1C]">
+                      <h3 className="font-serif-kr font-bold text-lg text-[#231F1C]">
                         실시간 소원사 대웅전 소원등 ({deduped.length}위)
                       </h3>
-                      <span className="text-[10.5px] text-[#7A6B56] flex items-center gap-1 mt-0.5">
+                      <span className="text-xs text-[#7A6B56] flex items-center gap-1 mt-0.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 inline" />
                         개인정보 안심 마스킹 보호 중
                       </span>
                     </div>
-                    <span className="text-[11px] font-bold text-[#8A6510] bg-[#FAF3DF] px-2.5 py-0.5 rounded-full border border-[#E5D399] shrink-0">
+                    <span className="text-[13px] font-bold text-[#8A6510] bg-[#FAF3DF] px-2.5 py-0.5 rounded-full border border-[#E5D399] shrink-0">
                       실시간 점등중
                     </span>
                   </div>
@@ -883,15 +883,15 @@ export default function LanternTab({
                           className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#231F1C] truncate">
+                            <span className="text-sm font-bold text-[#231F1C] truncate">
                               🕯️ {displayName} ({p.display_category})
                             </span>
-                            <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[#EFE7D6] text-[#7D6320] font-medium whitespace-nowrap shrink-0">
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-[#EFE7D6] text-[#7D6320] font-medium whitespace-nowrap shrink-0">
                               {isMyPrayer ? '★ 내 소원등' : '대웅전 점등중'}
                             </span>
                           </div>
-                        <p className="text-xs text-[#4A433C] leading-relaxed break-keep">“{p.display_text}”</p>
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#8C7A5B] pt-1">
+                        <p className="text-sm text-[#4A433C] leading-relaxed break-keep">“{p.display_text}”</p>
+                        <div className="flex items-center justify-between gap-2 text-[13px] text-[#8C7A5B] pt-1">
                           <span className="whitespace-nowrap">✓ {p.prayed_at}</span>
                           <span className="whitespace-nowrap shrink-0">{formatPrayerDate(p.created_at)}</span>
                         </div>
@@ -903,7 +903,7 @@ export default function LanternTab({
                     <button
                       type="button"
                       onClick={() => setShowAllRecentLanterns((prev) => !prev)}
-                      className="w-full mt-3.5 py-2.5 rounded-xl bg-[#FAF3DF] hover:bg-[#F3E6C3] text-[#7A5608] font-extrabold text-xs border border-[#E5D399] transition flex items-center justify-center gap-1 cursor-pointer"
+                      className="w-full mt-3.5 py-2.5 rounded-xl bg-[#FAF3DF] hover:bg-[#F3E6C3] text-[#7A5608] font-extrabold text-sm border border-[#E5D399] transition flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <span>{showAllRecentLanterns ? '▲ 소원등 목록 접기' : `▼ 대웅전 점등 소원등 전체 더보기 (${deduped.length}위)`}</span>
                     </button>
@@ -917,11 +917,11 @@ export default function LanternTab({
               <div className="border-b border-[#EFE9DD] pb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <HelpCircle className="w-4 h-4 text-[#C59B27] shrink-0" />
-                  <h3 className="font-serif-kr text-base font-bold text-[#231F1C]">
+                  <h3 className="font-serif-kr text-lg font-bold text-[#231F1C]">
                     소원등 자주 묻는 질문 (FAQ)
                   </h3>
                 </div>
-                <span className="text-[10.5px] text-[#8A6510] font-bold bg-[#FAF5E6] px-2 py-0.5 rounded-full border border-[#E5D399]">
+                <span className="text-xs text-[#8A6510] font-bold bg-[#FAF5E6] px-2 py-0.5 rounded-full border border-[#E5D399]">
                   궁금증 안내
                 </span>
               </div>
@@ -930,15 +930,15 @@ export default function LanternTab({
                 {/* Q1 */}
                 <details className="group rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] transition" open>
                   <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none">
-                    <span className="text-xs sm:text-sm font-bold text-[#231F1C] flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    <span className="text-sm sm:text-base font-bold text-[#231F1C] flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-xs font-extrabold flex items-center justify-center shrink-0">
                         Q
                       </span>
                       <span>소원등은 며칠 동안 켜지며 어떻게 유지되나요?</span>
                     </span>
                     <ChevronDown className="w-4 h-4 text-[#8C7A5B] transition-transform duration-200 group-open:rotate-180 shrink-0 ml-2" />
                   </summary>
-                  <div className="px-3.5 pb-3.5 pt-1 text-xs text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
+                  <div className="px-3.5 pb-3.5 pt-1 text-sm text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
                     발원문을 접수하시면 화면에서 즉시 황금빛 소원등이 밝혀지며, <strong>다음 날 오전 대웅전 사시예불(10:00~11:00) 축원 회향 시점인 오전 11시경까지 환하게 유지</strong>됩니다. 
                     주지 스님께서 부처님 전에 직접 정성껏 축원을 올리고 회향을 마친 <strong>매일 오전 11시 이후, 새로운 원력과 발원으로 1일 1소원등</strong>을 무료로 다시 밝히실 수 있습니다.
                   </div>
@@ -947,15 +947,15 @@ export default function LanternTab({
                 {/* Q2 */}
                 <details className="group rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] transition">
                   <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none">
-                    <span className="text-xs sm:text-sm font-bold text-[#231F1C] flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    <span className="text-sm sm:text-base font-bold text-[#231F1C] flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-xs font-extrabold flex items-center justify-center shrink-0">
                         Q
                       </span>
                       <span>스님께서 정말 매일 아침 사시예불에 축원해 주시나요?</span>
                     </span>
                     <ChevronDown className="w-4 h-4 text-[#8C7A5B] transition-transform duration-200 group-open:rotate-180 shrink-0 ml-2" />
                   </summary>
-                  <div className="px-3.5 pb-3.5 pt-1 text-xs text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
+                  <div className="px-3.5 pb-3.5 pt-1 text-sm text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
                     네, 그렇습니다. 접수해주신 성함과 발원문은 <strong>제주 소원사 대웅전 사시예불 축원 전산 명부</strong>에 정식으로 등재됩니다. 
                     주지 스님께서 <strong>매일 아침 10시 사시예불(巳時禮佛)</strong>마다 부처님 전에 불자님의 발원 내용을 올리며 정성껏 직접 축원 올립니다.
                   </div>
@@ -964,15 +964,15 @@ export default function LanternTab({
                 {/* Q3 */}
                 <details className="group rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] transition">
                   <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none">
-                    <span className="text-xs sm:text-sm font-bold text-[#231F1C] flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    <span className="text-sm sm:text-base font-bold text-[#231F1C] flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-xs font-extrabold flex items-center justify-center shrink-0">
                         Q
                       </span>
                       <span>소원등 켜기에 별도의 비용이 드나요?</span>
                     </span>
                     <ChevronDown className="w-4 h-4 text-[#8C7A5B] transition-transform duration-200 group-open:rotate-180 shrink-0 ml-2" />
                   </summary>
-                  <div className="px-3.5 pb-3.5 pt-1 text-xs text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
+                  <div className="px-3.5 pb-3.5 pt-1 text-sm text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep">
                     <strong>비용은 일체 들지 않습니다.</strong> 소원등 켜기는 거리에 상관없이 전국 어디서나 부처님께 정성을 올리고 마음의 평안을 얻으실 수 있도록 마련된 <strong>100% 무료 비대면 정진 공덕</strong>입니다. 
                     (평생 위패 봉안이나 영구축원명패 등 사찰 불사 동참을 원하시는 경우에만 '불사안내' 탭에서 별도 상담 신청하실 수 있습니다.)
                   </div>
@@ -981,19 +981,19 @@ export default function LanternTab({
                 {/* Q4 */}
                 <details className="group rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] transition">
                   <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none">
-                    <span className="text-xs sm:text-sm font-bold text-[#231F1C] flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    <span className="text-sm sm:text-base font-bold text-[#231F1C] flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#231F1C] text-[#F5D061] text-xs font-extrabold flex items-center justify-center shrink-0">
                         Q
                       </span>
                       <span>가족이나 지인의 소원등도 대신 켜줄 수 있나요?</span>
                     </span>
                     <ChevronDown className="w-4 h-4 text-[#8C7A5B] transition-transform duration-200 group-open:rotate-180 shrink-0 ml-2" />
                   </summary>
-                  <div className="px-3.5 pb-3.5 pt-1 text-xs text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep space-y-1.5">
+                  <div className="px-3.5 pb-3.5 pt-1 text-sm text-[#575049] leading-relaxed border-t border-[#EFE9DD] break-keep space-y-1.5">
                     <p>
                       <strong>네, 물론 가능합니다.</strong> 아래 2가지 편한 방법 중 하나로 신청해 주시면 주지 스님께서 부처님 전에 정확히 축원 올립니다:
                     </p>
-                    <div className="bg-white p-2.5 rounded-lg border border-[#E5D399] space-y-1 text-[11.5px]">
+                    <div className="bg-white p-2.5 rounded-lg border border-[#E5D399] space-y-1 text-[13px]">
                       <p>
                         <strong className="text-[#8A6510]">방법 1 (가장 추천):</strong> 성함란에 <strong className="text-[#231F1C]">김영희 (자녀: 김철수)</strong> 처럼 가족 성함을 괄호 안에 함께 적기 (연락처는 본인 휴대폰 번호 입력 가능)
                       </p>
@@ -1001,7 +1001,7 @@ export default function LanternTab({
                         <strong className="text-[#8A6510]">방법 2:</strong> 발원문 내용에 <strong className="text-[#231F1C]">“사랑하는 아들 김철수(28세) 시험 합격과 취업 성취 발원”</strong> 처럼 가족의 이름과 소원을 적기
                       </p>
                     </div>
-                    <p className="text-[11px] text-[#7A7065]">
+                    <p className="text-[13px] text-[#7A7065]">
                       ※ 접수 즉시 대웅전 전산 명부에 등록되어 사시예불마다 스님께서 해당 가족의 이름을 부처님 전에 정성껏 올려드립니다.
                     </p>
                   </div>

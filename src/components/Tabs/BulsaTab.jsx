@@ -39,13 +39,13 @@ export default function BulsaTab({
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
             {/* 상단 불사안내 헤더 */}
             <section className="rounded-2xl bg-gradient-to-br from-[#231F1C] to-[#151210] text-white p-5 border border-[#C59B27]/50 shadow-md">
-              <span className="block text-xs sm:text-sm text-[#F5D061] font-bold whitespace-nowrap">
+              <span className="block text-sm sm:text-base text-[#F5D061] font-bold whitespace-nowrap">
                 제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
               </span>
               <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep">
                 현세의 복덕과 자손만대 번창을 발원합니다
               </h1>
-              <p className="text-sm sm:text-base text-[#E8DFD1] mt-2 leading-relaxed break-keep">
+              <p className="text-base sm:text-lg text-[#E8DFD1] mt-2 leading-relaxed break-keep">
                 원하시는 불사 항목을 터치하여 선택하시고 아래 신청란에 남겨주시면 제주 소원사 종무소에서 정성껏 안내 및 축원을 도와드립니다.
               </p>
             </section>
@@ -59,8 +59,8 @@ export default function BulsaTab({
                 }}
                 className="py-2.5 px-1.5 rounded-xl bg-white border border-[#E6DEC8] text-center shadow-sm hover:border-[#C59B27] transition active:scale-95"
               >
-                <span className="block text-[10px] text-[#8A6510] font-bold">1. 상시 기도</span>
-                <span className="block text-xs font-black text-[#231F1C] mt-0.5 truncate">공양미 · 인등</span>
+                <span className="block text-xs text-[#8A6510] font-bold">1. 상시 기도</span>
+                <span className="block text-sm font-black text-[#231F1C] mt-0.5 truncate">공양미 · 인등</span>
               </button>
               <button
                 type="button"
@@ -69,8 +69,8 @@ export default function BulsaTab({
                 }}
                 className="py-2.5 px-1.5 rounded-xl bg-white border border-[#E6DEC8] text-center shadow-sm hover:border-[#C59B27] transition active:scale-95"
               >
-                <span className="block text-[10px] text-[#8A6510] font-bold">2. 영구 위패</span>
-                <span className="block text-xs font-black text-[#231F1C] mt-0.5 truncate">황금 · 흑색</span>
+                <span className="block text-xs text-[#8A6510] font-bold">2. 영구 위패</span>
+                <span className="block text-sm font-black text-[#231F1C] mt-0.5 truncate">황금 · 흑색</span>
               </button>
               <button
                 type="button"
@@ -79,8 +79,8 @@ export default function BulsaTab({
                 }}
                 className="py-2.5 px-1.5 rounded-xl bg-white border border-[#E6DEC8] text-center shadow-sm hover:border-[#C59B27] transition active:scale-95"
               >
-                <span className="block text-[10px] text-[#8A6510] font-bold">3. 반려동물</span>
-                <span className="block text-xs font-black text-[#231F1C] mt-0.5 truncate">천도재 · 위패</span>
+                <span className="block text-xs text-[#8A6510] font-bold">3. 반려동물</span>
+                <span className="block text-sm font-black text-[#231F1C] mt-0.5 truncate">천도재 · 위패</span>
               </button>
             </div>
 
@@ -90,13 +90,13 @@ export default function BulsaTab({
               className="bg-white rounded-2xl p-5 shadow-md border-2 border-[#C59B27] space-y-3.5 scroll-mt-20"
             >
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[11.5px] font-black whitespace-nowrap shadow-sm mb-1.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[13px] font-black whitespace-nowrap shadow-sm mb-1.5">
                   1. 상시 기도 및 공덕 불사 (6종)
                 </span>
-                <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] break-keep">
+                <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
                   공양미·초 시주 · 1년 가족 인등 · 100일 특별기도 · 49재 · 조상 천도재 · 기일제사
                 </h3>
-                <p className="text-xs text-[#575049] mt-1 leading-relaxed break-keep">
+                <p className="text-sm text-[#575049] mt-1 leading-relaxed break-keep">
                   부처님 전에 정성 어린 공양을 올리고 온 가족의 건강·평안과 조상 영가님의 극락왕생을 발원하는 상시 기도입니다.
                 </p>
               </div>
@@ -156,10 +156,10 @@ export default function BulsaTab({
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                        <span className="text-xs font-bold text-[#231F1C] break-keep">
+                        <span className="text-sm font-bold text-[#231F1C] break-keep">
                           {item.title}
                         </span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold shrink-0 ${
+                        <span className={`text-xs px-2 py-0.5 rounded-full border font-bold shrink-0 ${
                           isSelected
                             ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27]'
                             : 'bg-white text-[#8A6510] border-[#E5D399]'
@@ -167,7 +167,7 @@ export default function BulsaTab({
                           {isSelected ? `✓ 선택됨 · ${item.badge}` : item.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#575049] leading-relaxed break-keep">{item.desc}</p>
+                      <p className="text-sm text-[#575049] leading-relaxed break-keep">{item.desc}</p>
                     </div>
                   )
                 })}
@@ -181,10 +181,10 @@ export default function BulsaTab({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[11.5px] font-black whitespace-nowrap shadow-sm mb-1.5">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[13px] font-black whitespace-nowrap shadow-sm mb-1.5">
                     2. 명당 위패 봉안 불사 (2종)
                   </span>
-                  <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] break-keep">
+                  <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
                     생전 예수재 황금위패 · 조상 영구위패
                   </h3>
                 </div>
@@ -197,7 +197,7 @@ export default function BulsaTab({
                   alt="생전 예수재 황금위패와 조상 흑색 위패 실물"
                   className="w-full h-44 object-cover"
                 />
-                <div className="bg-[#1B1815] text-white px-3 py-2 flex flex-col sm:flex-row sm:justify-between items-center gap-1 text-[10.5px] font-bold text-center">
+                <div className="bg-[#1B1815] text-white px-3 py-2 flex flex-col sm:flex-row sm:justify-between items-center gap-1 text-xs font-bold text-center">
                   <span className="text-[#F5D061]">◀ 좌측: 생전 예수재 황금위패</span>
                   <span className="text-[#E2DAD0]">우측: 조상 영가 흑색위패 ▶</span>
                 </div>
@@ -218,17 +218,17 @@ export default function BulsaTab({
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#D4AF37] text-[#1B1815] break-keep">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#D4AF37] text-[#1B1815] break-keep">
                       살아계신 분 · 현세 복덕과 무병장수
                     </span>
-                    <span className="text-xs font-extrabold text-[#8A6510] shrink-0">
+                    <span className="text-sm font-extrabold text-[#8A6510] shrink-0">
                       영구 봉안
                     </span>
                   </div>
-                  <h4 className="font-serif-kr font-bold text-base text-[#231F1C] break-keep">
+                  <h4 className="font-serif-kr font-bold text-lg text-[#231F1C] break-keep">
                     ① 생전 예수재 황금빛 위패
                   </h4>
-                  <p className="text-xs text-[#575049] leading-relaxed break-keep">
+                  <p className="text-sm text-[#575049] leading-relaxed break-keep">
                     살아생전에 미리 선업과 공덕을 닦아 삼재팔난과 액난을 소멸하고, 부모님과 가족의 무병장수·수복증장을 기원하는 찬란한 황금 위패입니다.
                   </p>
                 </div>
@@ -247,17 +247,17 @@ export default function BulsaTab({
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#C59B27]/30 text-[#FCE18B] border border-[#F5D061]/50 break-keep">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#C59B27]/30 text-[#FCE18B] border border-[#F5D061]/50 break-keep">
                       돌아가신 조상님 · 극락왕생 천도
                     </span>
-                    <span className="text-xs font-extrabold text-[#FCE18B] shrink-0">
+                    <span className="text-sm font-extrabold text-[#FCE18B] shrink-0">
                       영구 봉안
                     </span>
                   </div>
-                  <h4 className="font-serif-kr font-bold text-base text-white break-keep">
+                  <h4 className="font-serif-kr font-bold text-lg text-white break-keep">
                     ② 조상 영가 품격 흑색 영구위패
                   </h4>
-                  <p className="text-xs text-[#D8D0C5] leading-relaxed break-keep">
+                  <p className="text-sm text-[#D8D0C5] leading-relaxed break-keep">
                     중후한 흑색 바탕에 순금빛 존함을 새겨 후손들의 제사 부담을 덜어드리고, 사찰에서 영구히 독경과 합동 차례·천도 축원을 올립니다.
                   </p>
                 </div>
@@ -271,13 +271,13 @@ export default function BulsaTab({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[11.5px] font-black whitespace-nowrap shadow-sm mb-1.5">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAF3DF] text-[#7A5707] border-2 border-[#C59B27] text-[13px] font-black whitespace-nowrap shadow-sm mb-1.5">
                     3. 무지개다리 반려동물 천도 · 추모 위패 (3종)
                   </span>
-                  <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] break-keep">
+                  <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
                     소중한 가족, 반려동물 극락왕생 · 무병장수 기도
                   </h3>
-                  <p className="text-xs text-[#575049] mt-1 leading-relaxed break-keep">
+                  <p className="text-sm text-[#575049] mt-1 leading-relaxed break-keep">
                     무지개다리를 건넌 아이의 평안한 극락왕생과 지금 곁에 있는 아이의 무병장수를 부처님 전에 정성껏 발원합니다.{' '}
                     <span className="text-[#8A6510] font-semibold">
                       (천도재·위패 동시 봉안도 종무소 맞춤 상담 가능)
@@ -324,10 +324,10 @@ export default function BulsaTab({
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                        <span className="text-xs font-bold text-[#231F1C] break-keep">
+                        <span className="text-sm font-bold text-[#231F1C] break-keep">
                           {item.title}
                         </span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold whitespace-nowrap shrink-0 ${
+                        <span className={`text-xs px-2 py-0.5 rounded-full border font-bold whitespace-nowrap shrink-0 ${
                           isSelected
                             ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27]'
                             : 'bg-white text-[#8A6510] border-[#E5D399]'
@@ -335,7 +335,7 @@ export default function BulsaTab({
                           {isSelected ? `✓ 선택됨 · ${item.badge}` : item.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#575049] leading-relaxed break-keep">
+                      <p className="text-sm text-[#575049] leading-relaxed break-keep">
                         {item.desc}
                       </p>
                     </div>
@@ -351,10 +351,10 @@ export default function BulsaTab({
               className="bg-gradient-to-b from-[#F7EED8] via-[#FAF3E1] to-[#F4E9CE] rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-[#B8860B] ring-1 ring-[#C59B27]/30 space-y-4 scroll-mt-20"
             >
               <div className="border-b border-[#DFCEAA] pb-3">
-                <span className="block text-[10.5px] font-extrabold text-[#8A6510] tracking-wide">
+                <span className="block text-xs font-extrabold text-[#8A6510] tracking-wide">
                   ONLINE APPLICATION
                 </span>
-                <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] break-keep">
+                <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
                   기도 · 위패 · 불사 동참 신청란
                 </h3>
               </div>
@@ -362,13 +362,13 @@ export default function BulsaTab({
               {/* STEP 1. 종목 선택 영역 (세련된 콤보박스 / 드롭다운) */}
               <div className="p-3 sm:p-3.5 rounded-2xl bg-[#FFFDF7] border border-[#E2CFA2] shadow-sm space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <label htmlFor="bulsa-category-select" className="flex items-center gap-1.5 text-xs font-extrabold text-[#231F1C]">
-                    <span className="px-2 py-0.5 rounded-md bg-[#231F1C] text-[#F5D061] text-[10px] font-extrabold shrink-0">
+                  <label htmlFor="bulsa-category-select" className="flex items-center gap-1.5 text-sm font-extrabold text-[#231F1C]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#231F1C] text-[#F5D061] text-xs font-extrabold shrink-0">
                       1단계
                     </span>
                     <span>기도 · 위패 · 불사 종목 선택</span>
                   </label>
-                  <span className="text-[11px] font-bold text-[#9A7418] shrink-0">
+                  <span className="text-[13px] font-bold text-[#9A7418] shrink-0">
                     ▼ 콤보박스 선택
                   </span>
                 </div>
@@ -378,7 +378,7 @@ export default function BulsaTab({
                     type="button"
                     id="bulsa-category-select-btn"
                     onClick={() => setShowBulsaCategorySheet(true)}
-                    className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-white border-2 border-[#C59B27] text-left text-xs sm:text-sm font-bold text-[#231F1C] focus:outline-none focus:ring-2 focus:ring-[#C59B27]/50 shadow-sm cursor-pointer flex items-center justify-between"
+                    className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-white border-2 border-[#C59B27] text-left text-sm sm:text-base font-bold text-[#231F1C] focus:outline-none focus:ring-2 focus:ring-[#C59B27]/50 shadow-sm cursor-pointer flex items-center justify-between"
                   >
                     <span className={wishCategory ? "text-[#231F1C] truncate" : "text-[#8C8071] truncate"}>
                       {wishCategory ? (
@@ -437,7 +437,7 @@ export default function BulsaTab({
                   '반려동물 무병장수 기도·인등',
                   '기타 특별기도 상담',
                 ].includes(wishCategory) ? (
-                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/80 border border-[#E5D399] text-xs">
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/80 border border-[#E5D399] text-sm">
                     <span className="text-[#7A5B10] font-medium flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#C59B27] inline-block animate-pulse" />
                       선택된 종목:
@@ -447,7 +447,7 @@ export default function BulsaTab({
                     </strong>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[#8A7456] leading-tight pl-1">
+                  <p className="text-[13px] text-[#8A7456] leading-tight pl-1">
                     ※ 위 1·2·3번 안내 카드를 터치하셔도 해당 종목이 자동 선택됩니다.
                   </p>
                 )}
@@ -459,20 +459,20 @@ export default function BulsaTab({
               {/* STEP 2. 신청자 정보 및 발원 내용 입력 영역 */}
               <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFDF7] border border-[#DFD2B8] shadow-sm space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#231F1C]">
-                    <span className="px-2 py-0.5 rounded-md bg-[#8A6510] text-white text-[10px] font-extrabold shrink-0">
+                  <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#231F1C]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#8A6510] text-white text-xs font-extrabold shrink-0">
                       2단계
                     </span>
                     <span>신청자 성함 · 발원문 접수</span>
                   </div>
-                  <span className="text-[10.5px] text-[#7A7065] font-medium shrink-0">
+                  <span className="text-xs text-[#7A7065] font-medium shrink-0">
                     ✎ 직접 입력
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#3D3630] mb-1">
+                    <label className="block text-sm font-bold text-[#3D3630] mb-1">
                       신청자 성함 (법명) <span className="text-[#B8860B]">*</span>
                     </label>
                     <input
@@ -480,11 +480,11 @@ export default function BulsaTab({
                       value={wishName}
                       onChange={(e) => setWishName(e.target.value)}
                       placeholder="예: 홍길동 (무량심)"
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-sm font-bold text-[#231F1C] shadow-inner"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#3D3630] mb-1">
+                    <label className="block text-sm font-bold text-[#3D3630] mb-1">
                       연락처 (상담 안내용) <span className="text-[#B8860B]">*</span>
                     </label>
                     <input
@@ -492,16 +492,16 @@ export default function BulsaTab({
                       value={wishPhone}
                       onChange={(e) => setWishPhone(e.target.value)}
                       placeholder="010-0000-0000"
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-sm font-bold text-[#231F1C] shadow-inner"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner"
                     />
                   </div>
                 </div>
 
                 {/* 축원 대상란 (소원발원 대상) */}
                 <div>
-                  <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center gap-1.5">
+                  <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center gap-1.5">
                     <span>소원발원 대상 (축원 대상자)</span>
-                    <span className="text-[10px] font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
+                    <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
                       선택
                     </span>
                   </label>
@@ -510,9 +510,9 @@ export default function BulsaTab({
                     value={wishTarget}
                     onChange={(e) => setWishTarget(e.target.value)}
                     placeholder="예: 자녀 김철수, 부모님, 가족 전체"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-sm font-bold text-[#231F1C] shadow-inner"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner"
                   />
-                  <div className="flex items-center gap-1 text-[11px] text-[#7A7065] mt-1.5 px-0.5">
+                  <div className="flex items-center gap-1 text-[13px] text-[#7A7065] mt-1.5 px-0.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#B8860B] shrink-0" />
                     <span>
                       비워두시면 <strong>[신청자 본인]</strong>으로 축원됩니다
@@ -521,9 +521,9 @@ export default function BulsaTab({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#3D3630] mb-1 flex items-center gap-1.5">
+                  <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center gap-1.5">
                     <span>봉안 대상자 정보 및 발원 내용</span>
-                    <span className="text-[10px] font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
+                    <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399]">
                       선택
                     </span>
                   </label>
@@ -535,9 +535,9 @@ export default function BulsaTab({
                       PRAYER_CATEGORY_TEMPLATES[wishCategory] ||
                       '예: 부모님 생전예수재 황금위패 2기 봉안 상담 희망합니다 / 가족 1년 인등 신청합니다.'
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-sm text-[#231F1C] shadow-inner leading-relaxed"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-white border-2 border-[#C8BFA8] focus:border-[#C59B27] focus:outline-none text-base text-[#231F1C] shadow-inner leading-relaxed"
                   />
-                  <div className="mt-2 p-2.5 sm:p-3 rounded-xl bg-[#FAF5E6] border border-[#E5D399] text-xs text-[#5C4A28] space-y-1">
+                  <div className="mt-2 p-2.5 sm:p-3 rounded-xl bg-[#FAF5E6] border border-[#E5D399] text-sm text-[#5C4A28] space-y-1">
                     <div className="flex items-start justify-between gap-1.5">
                       <div className="flex items-start gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-[#B8860B] shrink-0 mt-0.5" />
@@ -550,7 +550,7 @@ export default function BulsaTab({
                         <button
                           type="button"
                           onClick={() => setWishText('')}
-                          className="text-[#998877] hover:text-[#554433] underline text-[10.5px] shrink-0 ml-1 font-semibold"
+                          className="text-[#998877] hover:text-[#554433] underline text-xs shrink-0 ml-1 font-semibold"
                         >
                           지우기
                         </button>
@@ -563,12 +563,12 @@ export default function BulsaTab({
               <div className="space-y-2">
                 <button
                   type="submit"
-                  className="w-full py-3.5 px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#C59B27] to-[#AA8010] text-[#1B1815] font-extrabold text-xs sm:text-sm shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5 cursor-pointer overflow-hidden"
+                  className="w-full py-3.5 px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#C59B27] to-[#AA8010] text-[#1B1815] font-extrabold text-sm sm:text-base shadow-md hover:brightness-105 transition flex items-center justify-center gap-1.5 cursor-pointer overflow-hidden"
                 >
                   <Award className="w-4 h-4 shrink-0" />
                   <span className="truncate">기도 · 위패 · 불사 신청 접수하기</span>
                 </button>
-                <p className="text-[11px] text-[#7A6338] text-center font-medium leading-snug break-keep">
+                <p className="text-[13px] text-[#7A6338] text-center font-medium leading-snug break-keep">
                   ※ 비용 결제 없이 먼저 신청·상담만 접수되며, 종무소에서 친절히 안내해 드립니다.
                 </p>
               </div>
@@ -579,23 +579,23 @@ export default function BulsaTab({
               <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#F5D061] animate-pulse shrink-0" />
-                  <span className="text-xs font-black text-[#F5D061] tracking-wide">
+                  <span className="text-sm font-black text-[#F5D061] tracking-wide">
                     제주 소원사 공식 시주 · 불사 동참 계좌
                   </span>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C59B27]/25 text-[#FCE18B] border border-[#F5D061]/30 font-bold whitespace-nowrap shrink-0">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-[#C59B27]/25 text-[#FCE18B] border border-[#F5D061]/30 font-bold whitespace-nowrap shrink-0">
                   종무소 공식
                 </span>
               </div>
-              <p className="text-[11.5px] text-[#D6CEC2] leading-relaxed break-keep">
+              <p className="text-[13px] text-[#D6CEC2] leading-relaxed break-keep">
                 불사 및 상시기도 신청·상담 후 아래 사찰 공식 계좌로 시주금을 입금해 주시면, 입금 확인 즉시 종무소 대웅전 축원 대장에 등재되어 매일 오전 10시 사시예불 축원이 정성껏 봉행됩니다.
               </p>
               <div className="p-3 rounded-xl bg-[#28221C] border border-[#C59B27]/40 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] text-[#A89E90] font-semibold">
+                  <div className="text-[13px] text-[#A89E90] font-semibold">
                     농협은행 (예금주: 소원사)
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-[#F5D061] tracking-wider mt-0.5 select-all truncate">
+                  <div className="text-base sm:text-lg font-extrabold text-[#F5D061] tracking-wider mt-0.5 select-all truncate">
                     301-0324-0024-41
                   </div>
                 </div>
@@ -605,13 +605,13 @@ export default function BulsaTab({
                     navigator.clipboard.writeText('301-0324-0024-41')
                     showToast('📋 소원사 농협 계좌번호(301-0324-0024-41)가 복사되었습니다!')
                   }}
-                  className="px-2.5 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#1B1815] font-extrabold text-xs flex items-center gap-1 shadow active:scale-95 transition shrink-0 whitespace-nowrap"
+                  className="px-2.5 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#1B1815] font-extrabold text-sm flex items-center gap-1 shadow active:scale-95 transition shrink-0 whitespace-nowrap"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>복사</span>
                 </button>
               </div>
-              <div className="text-[10.5px] text-[#A89E90] flex items-center gap-1.5 pt-0.5">
+              <div className="text-xs text-[#A89E90] flex items-center gap-1.5 pt-0.5">
                 <HelpCircle className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
                 <span>입금 시 신청자 성함(또는 법명)으로 입금해 주시면 종무소 확인이 가장 빠릅니다.</span>
               </div>
@@ -628,15 +628,15 @@ export default function BulsaTab({
                 <div className="flex items-center gap-2 min-w-0">
                   <CreditCard className="w-4 h-4 text-[#8A6510] shrink-0" />
                   <div className="min-w-0">
-                    <span className="block text-xs font-extrabold text-[#231F1C] truncate">
+                    <span className="block text-sm font-extrabold text-[#231F1C] truncate">
                       (선택) 소액 공양미 · 간편 온라인 시주 결제
                     </span>
-                    <span className="block text-[10.5px] text-[#7A6E5D] truncate">
+                    <span className="block text-xs text-[#7A6E5D] truncate">
                       카드 · 간편결제로 소액 시주를 올리실 때 펼쳐서 이용하세요
                     </span>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8A6510] shrink-0 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 text-[13px] font-bold text-[#8A6510] shrink-0 whitespace-nowrap">
                   <span>{isOnlinePayOpen ? '접기' : '펼치기'}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-200 ${
@@ -648,7 +648,7 @@ export default function BulsaTab({
 
               {isOnlinePayOpen && (
                 <div className="px-4 pb-4 pt-1 border-t border-[#E6DAC0] space-y-2.5">
-                  <div className="grid grid-cols-3 gap-1.5 text-[11px] sm:text-xs pt-2">
+                  <div className="grid grid-cols-3 gap-1.5 text-[13px] sm:text-sm pt-2">
                     {['카드', '계좌이체', '가상계좌'].map((m) => (
                       <button
                         key={m}
@@ -681,7 +681,7 @@ export default function BulsaTab({
                             key={chip.val}
                             type="button"
                             onClick={() => setCustomPayAmount(chip.val)}
-                            className={`py-1.5 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${
+                            className={`py-1.5 rounded-lg text-[13px] font-extrabold border transition cursor-pointer ${
                               active
                                 ? 'bg-[#FAF0D7] text-[#8A6510] border-[#C59B27]'
                                 : 'bg-white text-[#6E655C] border-[#E4DDD0] hover:bg-[#FAF8F5]'
@@ -693,7 +693,7 @@ export default function BulsaTab({
                       })}
                     </div>
                     <div className="flex items-center justify-between bg-white rounded-xl border-2 border-[#D5C59B] focus-within:border-[#C59B27] px-3.5 py-2.5">
-                      <span className="text-xs font-bold text-[#6E655C] shrink-0">보시금액 입력</span>
+                      <span className="text-sm font-bold text-[#6E655C] shrink-0">보시금액 입력</span>
                       <div className="flex items-center gap-1 flex-1 justify-end min-w-0">
                         <input
                           type="text"
@@ -704,21 +704,21 @@ export default function BulsaTab({
                             setCustomPayAmount(raw)
                           }}
                           placeholder="10,000"
-                          className="w-full text-right font-mono font-extrabold text-base text-[#231F1C] focus:outline-none min-w-0"
+                          className="w-full text-right font-mono font-extrabold text-lg text-[#231F1C] focus:outline-none min-w-0"
                         />
-                        <span className="text-xs font-extrabold text-[#231F1C] shrink-0">원</span>
+                        <span className="text-sm font-extrabold text-[#231F1C] shrink-0">원</span>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={handleTossTestPayment}
-                      className="w-full py-3 rounded-xl bg-[#231F1C] hover:bg-[#322C26] text-[#F5D061] border border-[#C59B27] font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition active:scale-98"
+                      className="w-full py-3 rounded-xl bg-[#231F1C] hover:bg-[#322C26] text-[#F5D061] border border-[#C59B27] font-extrabold text-sm sm:text-base shadow flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition active:scale-98"
                     >
                       <CreditCard className="w-4 h-4 shrink-0" />
                       <span>{Number(customPayAmount || 0).toLocaleString()}원 온라인 보시 결제하기</span>
                     </button>
                   </div>
-                  <p className="text-[10.5px] text-[#7A6E5D] leading-snug">
+                  <p className="text-xs text-[#7A6E5D] leading-snug">
                     ※ 결제 완료 즉시 대웅전 사시예불 축원 명부와 종무소 전산에 자동 등재됩니다.
                   </p>
                 </div>

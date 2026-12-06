@@ -69,7 +69,7 @@ export default function SutraTab({
             {/* 상단 나의 공덕장 카드 (전체 너비 최적화 & 싱잉볼 제거) */}
             <div className="rounded-2xl bg-gradient-to-br from-[#231F1C] to-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/40 shadow-md">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#F5D061] font-semibold truncate">
+                <span className="text-[13px] text-[#F5D061] font-semibold truncate">
                   {currentUser
                     ? `${currentUser.name}${currentUser.dharma_name ? `(${currentUser.dharma_name})` : ''}님의 신행 공덕장`
                     : '나의 온라인 신행 공덕장'}
@@ -80,7 +80,7 @@ export default function SutraTab({
                     setMeritCertType('sutra')
                     setShowMeritCertModal(true)
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F5D061]/15 hover:bg-[#F5D061]/25 text-[#F5D061] border border-[#F5D061]/40 text-[11px] font-extrabold transition active:scale-95 shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F5D061]/15 hover:bg-[#F5D061]/25 text-[#F5D061] border border-[#F5D061]/40 text-[13px] font-extrabold transition active:scale-95 shrink-0"
                 >
                   <Award className="w-3.5 h-3.5" />
                   <span>공덕장 보기 ›</span>
@@ -89,11 +89,11 @@ export default function SutraTab({
               <h1 className="font-serif-kr text-2xl sm:text-3xl font-bold mt-1.5 break-keep">
                 누적 수행 공덕 <span className="text-[#F5D061]">{Number(currentMeritCount || 0).toLocaleString()}</span> 공덕
               </h1>
-              <p className="text-[11.5px] text-[#BFB6AA] mt-1 break-keep">
+              <p className="text-[13px] text-[#BFB6AA] mt-1 break-keep">
                 사경·명언·경전공부·지혜퀴즈로 매일 맑은 복덕을 쌓아보세요.
               </p>
               {/* 💰 오늘 사경 공덕 적립 현황 */}
-              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10 text-[11.5px] flex-wrap">
+              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10 text-[13px] flex-wrap">
                 <span className="text-[#BFB6AA]">오늘 사경 공덕:</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#F5D061]/20 border border-[#F5D061]/40 text-[#F5D061] font-bold inline-flex items-center gap-1.5">
                   <span>✨ {Math.min(1, userMeritReward.todaySutraRewardCount)} / 1회 적립</span>
@@ -115,7 +115,7 @@ export default function SutraTab({
                     key={sub.id}
                     type="button"
                     onClick={() => setSutraSubTab(sub.id)}
-                    className={`py-2.5 px-1 rounded-xl text-[11px] font-extrabold transition whitespace-nowrap text-center ${
+                    className={`py-2.5 px-1 rounded-xl text-[13px] font-extrabold transition whitespace-nowrap text-center ${
                       isSelected
                         ? 'bg-[#231F1C] text-[#F5D061] border border-[#C59B27] shadow-md'
                         : 'text-[#5C5145] hover:text-[#231F1C] hover:bg-white/60'
@@ -148,7 +148,7 @@ export default function SutraTab({
                           )
                         }
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11.5px] font-bold text-center border transition shadow-sm whitespace-nowrap overflow-hidden text-ellipsis ${
+                      className={`py-2 px-1 rounded-xl text-[13px] font-bold text-center border transition shadow-sm whitespace-nowrap overflow-hidden text-ellipsis ${
                         selectedSutraIdx === idx
                           ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow-sm font-extrabold'
                           : 'bg-white text-[#5C5349] border-[#E4DDD0] hover:bg-[#FAF8F5]'
@@ -171,7 +171,7 @@ export default function SutraTab({
                           `${currentSutra.title}. ${currentSutra.text}. 뜻풀이, ${currentSutra.meaning}`
                         )
                       }
-                      className={`absolute -top-1 right-0 px-2.5 py-1 rounded-full text-xs font-extrabold border inline-flex items-center gap-1 transition active:scale-95 ${
+                      className={`absolute -top-1 right-0 px-2.5 py-1 rounded-full text-sm font-extrabold border inline-flex items-center gap-1 transition active:scale-95 ${
                         speakingId === 'sutra-copy'
                           ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow ring-1 ring-[#F5D061]/50'
                           : 'bg-[#FAF5E6] text-[#8A6510] border-[#E5D399] hover:bg-[#F2E8CD]'
@@ -185,18 +185,18 @@ export default function SutraTab({
                             : 'text-[#8A6510]'
                         }`}
                       />
-                      <span className="text-[11px] font-bold">
+                      <span className="text-[13px] font-bold">
                         {speakingId === 'sutra-copy' ? '음성 ON' : '음성'}
                       </span>
                     </button>
 
-                    <span className="block text-xs text-[#9A7418] font-bold tracking-widest">
+                    <span className="block text-sm text-[#9A7418] font-bold tracking-widest">
                       {currentSutra.hanja}
                     </span>
-                    <h3 className="font-serif-kr text-lg font-bold text-[#231F1C]">
+                    <h3 className="font-serif-kr text-xl font-bold text-[#231F1C]">
                       {currentSutra.title}
                     </h3>
-                    <p className="text-xs text-[#6E655C] break-keep px-2">{currentSutra.meaning}</p>
+                    <p className="text-sm text-[#6E655C] break-keep px-2">{currentSutra.meaning}</p>
                   </div>
 
                   {/* 터치 사경 판: 글자 박스를 손가락으로 톡톡 터치해도 목탁 소리와 함께 황금빛으로 채워짐 */}
@@ -204,7 +204,7 @@ export default function SutraTab({
                     onClick={handleTouchStepSutra}
                     className="p-4 rounded-2xl bg-gradient-to-b from-[#26211B] to-[#1A1612] border-2 border-[#C59B27]/60 text-center cursor-pointer select-none shadow-inner active:scale-[0.99] transition"
                   >
-                    <div className="flex items-center justify-between text-[10.5px] text-[#F5D061] font-semibold mb-1.5 px-1">
+                    <div className="flex items-center justify-between text-xs text-[#F5D061] font-semibold mb-1.5 px-1">
                       <span>👆 글자판을 터치하면 목탁 소리와 함께 사경됩니다</span>
                       <span className="shrink-0 font-extrabold">
                         {Math.min(100, Math.round((sutraInput.length / currentSutra.text.length) * 100))}%
@@ -219,7 +219,7 @@ export default function SutraTab({
                         }}
                       />
                     </div>
-                    <div className="font-serif-kr text-lg font-bold tracking-wide leading-relaxed flex flex-wrap justify-center gap-0.5 py-1">
+                    <div className="font-serif-kr text-xl font-bold tracking-wide leading-relaxed flex flex-wrap justify-center gap-0.5 py-1">
                       {(() => {
                         const chars = currentSutra.text.split('')
                         let nextCursorIdx = sutraInput.length
@@ -259,7 +259,7 @@ export default function SutraTab({
                       value={sutraInput}
                       onChange={(e) => handleSutraChange(e.target.value)}
                       placeholder="직접 입력하거나 위 글자판을 터치해 보세요"
-                      className="w-full px-3.5 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] font-serif-kr text-sm text-center focus:outline-none focus:border-[#9A7418]"
+                      className="w-full px-3.5 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] font-serif-kr text-base text-center focus:outline-none focus:border-[#9A7418]"
                     />
                   </div>
 
@@ -268,7 +268,7 @@ export default function SutraTab({
                     <button
                       type="button"
                       onClick={handleTouchStepSutra}
-                      className="py-2.5 px-1.5 sm:px-3 rounded-xl bg-[#231F1C] text-[#F5D061] border border-[#C59B27] text-[11.5px] sm:text-xs font-extrabold hover:bg-[#302A24] transition flex items-center justify-center gap-1 text-center truncate active:scale-95"
+                      className="py-2.5 px-1.5 sm:px-3 rounded-xl bg-[#231F1C] text-[#F5D061] border border-[#C59B27] text-[13px] sm:text-sm font-extrabold hover:bg-[#302A24] transition flex items-center justify-center gap-1 text-center truncate active:scale-95"
                     >
                       <span>🪷</span>
                       <span className="truncate">한마디씩 사경</span>
@@ -276,7 +276,7 @@ export default function SutraTab({
                     <button
                       type="button"
                       onClick={() => handleSutraChange(currentSutra.text)}
-                      className="py-2.5 px-1.5 sm:px-3 rounded-xl bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] text-[11.5px] sm:text-xs font-extrabold hover:bg-[#F3E7C6] transition flex items-center justify-center gap-1 text-center truncate active:scale-95"
+                      className="py-2.5 px-1.5 sm:px-3 rounded-xl bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] text-[13px] sm:text-sm font-extrabold hover:bg-[#F3E7C6] transition flex items-center justify-center gap-1 text-center truncate active:scale-95"
                     >
                       <span>✨</span>
                       <span className="truncate">한 번에 완독</span>
@@ -288,10 +288,10 @@ export default function SutraTab({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Sparkles className="w-5 h-5 text-[#F5D061] shrink-0" />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-[#F5D061]">
+                          <div className="text-sm font-bold text-[#F5D061]">
                             사경 1독 회향 완료! (+{sutraPts.toLocaleString()} 공덕 적립)
                           </div>
-                          <div className="text-[11px] text-[#D6CEC2] break-keep">
+                          <div className="text-[13px] text-[#D6CEC2] break-keep">
                             이 공덕이 불자님과 온 가족의 평안으로 원만히 회향되기를 발원합니다.
                           </div>
                         </div>
@@ -312,7 +312,7 @@ export default function SutraTab({
                               )
                             }
                           }}
-                          className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F5D061] to-[#D4AF37] text-[#1B1815] text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition"
+                          className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F5D061] to-[#D4AF37] text-[#1B1815] text-sm sm:text-base font-black flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition"
                         >
                           <span>다음 구절 사경 이어가기 ▶</span>
                         </button>
@@ -324,14 +324,14 @@ export default function SutraTab({
                 {/* 온라인 목탁 · 9배 염주 정진 코너 */}
                 <section className="rounded-2xl bg-gradient-to-br from-[#29231E] to-[#1A1612] text-white p-3.5 sm:p-4 border border-[#C59B27]/50 shadow-md flex items-center justify-between gap-2.5">
                   <div className="min-w-0 flex-1">
-                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] px-2 py-0.5 rounded-full bg-[#C59B27]/25 text-[#F5D061] border border-[#F5D061]/30 font-bold mb-1 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-xs sm:text-xs px-2 py-0.5 rounded-full bg-[#C59B27]/25 text-[#F5D061] border border-[#F5D061]/30 font-bold mb-1 whitespace-nowrap">
                       <span>📿 온라인 목탁 정진</span>
                       <span className="text-[#FFE898] font-normal">(108 목탁 힐링 명상)</span>
                     </span>
-                    <h4 className="font-serif-kr text-[14.5px] sm:text-base font-bold text-white truncate">
+                    <h4 className="font-serif-kr text-base sm:text-lg font-bold text-white truncate">
                       “관세음보살” 부르며 목탁 치기
                     </h4>
-                    <p className="text-[11px] text-[#D6CEC2] mt-0.5 truncate">
+                    <p className="text-[13px] text-[#D6CEC2] mt-0.5 truncate">
                       오늘 친 목탁: <strong className="text-[#F5D061]">{moktakCount}타</strong> (108 염주 정진)
                     </p>
                     {/* 9타 황금 염주 알 시각화 */}
@@ -362,7 +362,7 @@ export default function SutraTab({
                       alt="목탁"
                       className="w-7 h-7 object-contain drop-shadow-sm active:rotate-12 transition-transform"
                     />
-                    <span className="text-[10px] font-black whitespace-nowrap leading-none mt-0.5">목탁 탁!</span>
+                    <span className="text-xs font-black whitespace-nowrap leading-none mt-0.5">목탁 탁!</span>
                   </button>
                 </section>
               </>
@@ -375,10 +375,10 @@ export default function SutraTab({
                 <section className="rounded-2xl bg-gradient-to-br from-[#26201A] to-[#171310] text-white p-4 sm:p-5 border-2 border-[#C59B27]/60 shadow-md space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10.5px] text-[#F5D061] font-bold">
+                      <span className="text-xs text-[#F5D061] font-bold">
                         🪷 매일 한 번 마음으로 뽑는 부처님 화두
                       </span>
-                      <h3 className="font-serif-kr text-base sm:text-lg font-bold mt-0.5">
+                      <h3 className="font-serif-kr text-lg sm:text-xl font-bold mt-0.5">
                         오늘 나에게 주시는 연꽃 말씀 뽑기
                       </h3>
                     </div>
@@ -386,7 +386,7 @@ export default function SutraTab({
                       <button
                         type="button"
                         onClick={() => setSelectedLotusIdx(null)}
-                        className="px-2.5 py-1 rounded-lg bg-white/10 text-[#F5D061] text-[11px] font-bold whitespace-nowrap shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-white/10 text-[#F5D061] text-[13px] font-bold whitespace-nowrap shrink-0"
                       >
                         다시 뽑기 ↻
                       </button>
@@ -395,7 +395,7 @@ export default function SutraTab({
 
                   {selectedLotusIdx === null ? (
                     <>
-                      <p className="text-xs text-[#D6CEC2] break-keep">
+                      <p className="text-sm text-[#D6CEC2] break-keep">
                         마음속으로 소원을 떠올리신 뒤, 아래 6송이 황금 연꽃 중 가장 마음이 가는 연꽃 하나를 터치해 보세요.
                       </p>
                       <div className="grid grid-cols-3 gap-2.5 pt-1">
@@ -411,10 +411,10 @@ export default function SutraTab({
                             className="p-3 rounded-2xl bg-gradient-to-b from-[#332B22] to-[#1E1914] border border-[#F5D061]/50 hover:border-[#F5D061] flex flex-col items-center justify-center gap-1.5 shadow active:scale-95 transition"
                           >
                             <span className="text-2xl">🪷</span>
-                            <span className="text-[11px] font-bold text-[#F5D061] whitespace-nowrap">
+                            <span className="text-[13px] font-bold text-[#F5D061] whitespace-nowrap">
                               제{idx + 1}연꽃
                             </span>
-                            <span className="text-[10px] text-[#BFB6AA] whitespace-nowrap">
+                            <span className="text-xs text-[#BFB6AA] whitespace-nowrap">
                               터치하여 열기
                             </span>
                           </button>
@@ -424,7 +424,7 @@ export default function SutraTab({
                   ) : (
                     <div className="p-4 rounded-2xl bg-[#FFFDF8] text-[#231F1C] border-2 border-[#F5D061] space-y-2.5 shadow-lg">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399] text-[10.5px] font-extrabold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399] text-xs font-extrabold">
                           {LOTUS_FORTUNES[selectedLotusIdx].badge}
                         </span>
                         <button
@@ -435,7 +435,7 @@ export default function SutraTab({
                               `${LOTUS_FORTUNES[selectedLotusIdx].badge}. ${LOTUS_FORTUNES[selectedLotusIdx].quote}. 스님의 풀이, ${LOTUS_FORTUNES[selectedLotusIdx].advice}`
                             )
                           }
-                          className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border inline-flex items-center gap-1 whitespace-nowrap ${
+                          className={`px-2.5 py-1 rounded-full text-xs font-bold border inline-flex items-center gap-1 whitespace-nowrap ${
                             speakingId === 'lotus-fortune'
                               ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27]'
                               : 'bg-[#FAF5E6] text-[#8A6510] border-[#E5D399]'
@@ -445,10 +445,10 @@ export default function SutraTab({
                           <span>{speakingId === 'lotus-fortune' ? '낭독 중지' : '음성 듣기'}</span>
                         </button>
                       </div>
-                      <p className="font-serif-kr text-base font-bold text-[#1B1815] leading-snug break-keep pt-1">
+                      <p className="font-serif-kr text-lg font-bold text-[#1B1815] leading-snug break-keep pt-1">
                         {LOTUS_FORTUNES[selectedLotusIdx].quote}
                       </p>
-                      <div className="p-3 rounded-xl bg-[#FAF6EC] border border-[#EAE0C8] text-xs text-[#4A433C] leading-relaxed break-keep">
+                      <div className="p-3 rounded-xl bg-[#FAF6EC] border border-[#EAE0C8] text-sm text-[#4A433C] leading-relaxed break-keep">
                         🙏 <strong>스님의 풀이:</strong> {LOTUS_FORTUNES[selectedLotusIdx].advice}
                       </div>
                     </div>
@@ -458,10 +458,10 @@ export default function SutraTab({
                 {/* B. 지금 내 마음 상태별 불교 명언 처방전 */}
                 <section className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-[#E6DEC8] space-y-3.5">
                   <div>
-                    <span className="text-[10.5px] font-bold text-[#9A7418]">
+                    <span className="text-xs font-bold text-[#9A7418]">
                       MIND PRESCRIPTION · 마음 처방전
                     </span>
-                    <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] mt-0.5">
+                    <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] mt-0.5">
                       지금 불자님의 마음은 어떠신가요?
                     </h3>
                   </div>
@@ -478,7 +478,7 @@ export default function SutraTab({
                             playMoktakSound()
                             setSelectedMoodId(m.id)
                           }}
-                          className={`py-2.5 px-3 rounded-xl text-xs font-extrabold border text-left transition whitespace-nowrap ${
+                          className={`py-2.5 px-3 rounded-xl text-sm font-extrabold border text-left transition whitespace-nowrap ${
                             isSel
                               ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow'
                               : 'bg-[#FAF8F5] text-[#575049] border-[#E4DDD0]'
@@ -502,7 +502,7 @@ export default function SutraTab({
                             className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6DEC8] space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399]">
+                              <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399]">
                                 처방 법문 {idx + 1} · {item.author}
                               </span>
                               <button
@@ -513,7 +513,7 @@ export default function SutraTab({
                                     `${item.author}의 말씀입니다. ${item.quote}. ${item.comment}`
                                   )
                                 }
-                                className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                                className={`px-2.5 py-1 rounded-full text-xs font-bold border inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                                   speakingId === `mood-${idx}`
                                     ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27]'
                                     : 'bg-white text-[#8A6510] border-[#E5D399]'
@@ -523,10 +523,10 @@ export default function SutraTab({
                                 <span>{speakingId === `mood-${idx}` ? '낭독 중지' : '음성 듣기'}</span>
                               </button>
                             </div>
-                            <p className="font-serif-kr text-sm font-bold text-[#231F1C] leading-relaxed break-keep">
+                            <p className="font-serif-kr text-base font-bold text-[#231F1C] leading-relaxed break-keep">
                               “{item.quote}”
                             </p>
-                            <p className="text-xs text-[#575049] bg-white p-2.5 rounded-lg border border-[#EFE9DD] leading-relaxed break-keep">
+                            <p className="text-sm text-[#575049] bg-white p-2.5 rounded-lg border border-[#EFE9DD] leading-relaxed break-keep">
                               💡 {item.comment}
                             </p>
                           </div>
@@ -545,16 +545,16 @@ export default function SutraTab({
                 <div className="bg-[#231F1C] text-white rounded-2xl p-3.5 border border-[#C59B27]/50 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-[#F5D061] text-[#1B1815] text-[10px] font-extrabold whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F5D061] text-[#1B1815] text-xs font-extrabold whitespace-nowrap">
                         {showAllLessons
                           ? `전체 ${SUTRA_STUDY_LESSONS.length}강 목록`
                           : `오늘의 추천 5강 (${lessonBatchIdx + 1}/${totalLessonBatches}편)`}
                       </span>
-                      <span className="text-[11px] text-[#E5D399] font-semibold whitespace-nowrap">
+                      <span className="text-[13px] text-[#E5D399] font-semibold whitespace-nowrap">
                         독송완료 {completedLessons.length}/{SUTRA_STUDY_LESSONS.length}강
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#D6CEC2] mt-1 break-keep">
+                    <p className="text-[13px] text-[#D6CEC2] mt-1 break-keep">
                       매일 새로운 추천 5강이 자동으로 바뀌며, 언제든 다른 강의를 펼쳐 보실 수 있습니다.
                     </p>
                   </div>
@@ -569,7 +569,7 @@ export default function SutraTab({
                           setLessonBatchIdx(nextBatch)
                           setSelectedLessonIdx(nextBatch * 5)
                         }}
-                        className="px-2.5 py-1.5 rounded-xl bg-[#342E29] text-[#F5D061] border border-[#C59B27]/50 text-[11px] font-bold hover:bg-[#423A33] transition whitespace-nowrap"
+                        className="px-2.5 py-1.5 rounded-xl bg-[#342E29] text-[#F5D061] border border-[#C59B27]/50 text-[13px] font-bold hover:bg-[#423A33] transition whitespace-nowrap"
                       >
                         🔄 다른 5강 추천
                       </button>
@@ -580,7 +580,7 @@ export default function SutraTab({
                         playMoktakSound()
                         setShowAllLessons((prev) => !prev)
                       }}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#F5D061] text-[#1B1815] text-[11px] font-extrabold hover:brightness-105 transition whitespace-nowrap"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#F5D061] text-[#1B1815] text-[13px] font-extrabold hover:brightness-105 transition whitespace-nowrap"
                     >
                       {showAllLessons ? '오늘의 5강만 보기 ▲' : `전체 ${SUTRA_STUDY_LESSONS.length}강 펼치기 ▼`}
                     </button>
@@ -622,7 +622,7 @@ export default function SutraTab({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded ${
+                              className={`text-xs font-extrabold px-2 py-0.5 rounded ${
                                 isSelected
                                   ? 'bg-[#F5D061] text-[#1B1815]'
                                   : 'bg-[#FAF3DF] text-[#9A7418]'
@@ -631,13 +631,13 @@ export default function SutraTab({
                               {lesson.category}
                             </span>
                             {isDone && (
-                              <span className="text-[10px] text-emerald-400 font-bold">
+                              <span className="text-xs text-emerald-400 font-bold">
                                 ✓ 독송완료
                               </span>
                             )}
                           </div>
                           <div
-                            className={`font-serif-kr text-xs font-bold mt-1 break-keep ${
+                            className={`font-serif-kr text-sm font-bold mt-1 break-keep ${
                               isSelected ? 'text-[#F5D061]' : 'text-[#231F1C]'
                             }`}
                           >
@@ -662,7 +662,7 @@ export default function SutraTab({
                     <section className="bg-white rounded-2xl p-5 shadow-sm border-2 border-[#C59B27]/50 space-y-4">
                       <div className="border-b border-[#EFE9DD] pb-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-[#9A7418]">
+                          <span className="text-[13px] font-bold text-[#9A7418]">
                             {lesson.category}
                           </span>
                           <button
@@ -673,7 +673,7 @@ export default function SutraTab({
                                 `${lesson.title}. 핵심 구절, ${lesson.keyPhrase}. ${lesson.content.join(' ')}`
                               )
                             }
-                            className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
+                            className={`px-3 py-1.5 rounded-full text-[13px] font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
                               speakingId === `lesson-${lesson.id}`
                                 ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow'
                                 : 'bg-[#FAF5E6] text-[#8A6510] border-[#E5D399]'
@@ -687,22 +687,22 @@ export default function SutraTab({
                             </span>
                           </button>
                         </div>
-                        <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] break-keep">
+                        <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
                           {lesson.title}
                         </h3>
-                        <p className="text-xs text-[#6E655C] break-keep">{lesson.summary}</p>
+                        <p className="text-sm text-[#6E655C] break-keep">{lesson.summary}</p>
                       </div>
 
                       <div className="p-3.5 rounded-xl bg-[#FAF5E6] border border-[#E5D399] text-center">
-                        <span className="block text-[10px] text-[#9A7418] font-bold mb-0.5">
+                        <span className="block text-xs text-[#9A7418] font-bold mb-0.5">
                           핵심 구절 · 명호
                         </span>
-                        <strong className="font-serif-kr text-sm text-[#231F1C] break-keep">
+                        <strong className="font-serif-kr text-base text-[#231F1C] break-keep">
                           “{lesson.keyPhrase}”
                         </strong>
                       </div>
 
-                      <div className="space-y-3 text-xs text-[#3D3630] leading-relaxed break-keep">
+                      <div className="space-y-3 text-sm text-[#3D3630] leading-relaxed break-keep">
                         {lesson.content.map((para, i) => (
                           <p
                             key={i}
@@ -734,7 +734,7 @@ export default function SutraTab({
                             )
                           }
                         }}
-                        className="w-full py-3 rounded-xl bg-[#231F1C] text-[#F5D061] font-extrabold text-xs border border-[#C59B27] hover:bg-[#302A24] transition"
+                        className="w-full py-3 rounded-xl bg-[#231F1C] text-[#F5D061] font-extrabold text-sm border border-[#C59B27] hover:bg-[#302A24] transition"
                       >
                         {isDone
                           ? '✓ 공부 완료됨 · 다음 강의로 이동 ▶'
@@ -756,14 +756,14 @@ export default function SutraTab({
                     <>
                       <div className="flex items-center justify-between gap-2 border-b border-[#EFE9DD] pb-3">
                         <div>
-                          <span className="text-[10.5px] font-bold text-[#9A7418]">
+                          <span className="text-xs font-bold text-[#9A7418]">
                             재미로 배우는 불교 상식 · 마음을 밝히는 지혜 퀴즈
                           </span>
-                          <h3 className="font-serif-kr text-base sm:text-lg font-bold text-[#231F1C] mt-0.5">
+                          <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] mt-0.5">
                             불교 지혜 퀴즈 ({quizIndex + 1} / {BUDDHIST_QUIZZES.length})
                           </h3>
                         </div>
-                        <span className="px-2.5 py-1 rounded-full bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399] text-[11px] font-extrabold shrink-0">
+                        <span className="px-2.5 py-1 rounded-full bg-[#FAF3DF] text-[#9A7418] border border-[#E5D399] text-[13px] font-extrabold shrink-0">
                           맞힌 문제 {solvedQuizIds.length}개
                         </span>
                       </div>
@@ -781,7 +781,7 @@ export default function SutraTab({
                                 setQuizIndex(idx)
                                 setQuizSelectedOption(null)
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition whitespace-nowrap ${
+                              className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border transition whitespace-nowrap ${
                                 active
                                   ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27]'
                                   : solved
@@ -797,7 +797,7 @@ export default function SutraTab({
 
                       {/* 질문 박스 */}
                       <div className="p-4 rounded-2xl bg-[#FAF6EC] border border-[#E6D9B8]">
-                        <p className="font-serif-kr text-sm font-bold text-[#231F1C] leading-relaxed break-keep">
+                        <p className="font-serif-kr text-base font-bold text-[#231F1C] leading-relaxed break-keep">
                           {currentQuiz.question}
                         </p>
                       </div>
@@ -833,11 +833,11 @@ export default function SutraTab({
                                   playMoktakSound()
                                 }
                               }}
-                              className={`w-full p-3.5 rounded-xl border text-left text-xs font-extrabold transition flex items-center justify-between gap-2 ${btnStyle}`}
+                              className={`w-full p-3.5 rounded-xl border text-left text-sm font-extrabold transition flex items-center justify-between gap-2 ${btnStyle}`}
                             >
                               <span className="break-keep">{opt}</span>
                               {quizSelectedOption !== null && isAnswer && (
-                                <span className="text-[10.5px] px-2 py-0.5 rounded bg-[#F5D061] text-[#1B1815] font-black shrink-0">
+                                <span className="text-xs px-2 py-0.5 rounded bg-[#F5D061] text-[#1B1815] font-black shrink-0">
                                   정답 ⭕
                                 </span>
                               )}
@@ -855,12 +855,12 @@ export default function SutraTab({
                               : 'bg-[#FFF5F5] border-red-200'
                           }`}
                         >
-                          <div className="text-xs font-extrabold text-[#231F1C]">
+                          <div className="text-sm font-extrabold text-[#231F1C]">
                             {isCorrect
                               ? '🎉 정답입니다! 훌륭한 불교 지혜를 갖추셨습니다.'
                               : '💡 아쉽지만 오답입니다! 아래 해설을 읽어보세요.'}
                           </div>
-                          <p className="text-xs text-[#4A433C] leading-relaxed break-keep">
+                          <p className="text-sm text-[#4A433C] leading-relaxed break-keep">
                             {currentQuiz.explanation}
                           </p>
                           <button
@@ -869,7 +869,7 @@ export default function SutraTab({
                               setQuizIndex((prev) => (prev + 1) % BUDDHIST_QUIZZES.length)
                               setQuizSelectedOption(null)
                             }}
-                            className="w-full py-2.5 rounded-xl bg-[#231F1C] text-[#F5D061] text-xs font-extrabold mt-1"
+                            className="w-full py-2.5 rounded-xl bg-[#231F1C] text-[#F5D061] text-sm font-extrabold mt-1"
                           >
                             다음 퀴즈 풀기 ▶
                           </button>
