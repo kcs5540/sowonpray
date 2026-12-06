@@ -93,3 +93,27 @@
    - **축원 명부 & 소원등 카드 고도화** (`d71a8f6` / `89477e2` / `54d4db5` / `7061dc7`): 생년월일 보유 신도 사주 간지(`양력 1997.12.22 · 정축생(소띠)`) 자동 표기, A4 PDF 출력 시 파일명(`제주소원사_사시예불_축원명부_YYYYMMDD.pdf`) 자동 세팅 및 브라우저 머리글/바닥글 숨김 + 배경색 강제 출력 적용.
    - **사시예불 `오전 09:00 마감` 전 화면 통일 + 매일 저녁 7시(`19:00 KST`) 자동 회향 알림톡 크론 구축** (`8d4ef30` / `97429dd`): `api/cron-sasi-alimtalk.js` + `vercel.json` Cron 등록, 솔라피 잔액 `9,772.3원` 충전 완료, **전체 신도 66명 돌파**(부재웅 추천 유입 9명 포함).
    - **활성 신도(MAU) & 유입 경로 자동 DB 기록 개시** (`4c08dc1` / `e13bb91`): 로그인 시 `last_active_at` 및 `utm_source`(`?utm_source=`·`?src=insta`·리퍼러 자동 감지) 자동 저장 연동 완료.
+6. **2026-12-02 ~ 2026-12-03: 자동 회향 알림톡 크론 정상화 & 종무소 불사상담 CRM 전면 고도화 (직원 회의 피드백 반영)**:
+   - **매일 저녁 7시(19:00 KST) 자동 회향 알림톡 크론 최종 정상화 및 라이브 검증 완료** (`7ed0a1e` / `b23285d`): `api/cron-sasi-alimtalk.js`의 미존재 컬럼(`prayer_type`) 제거 및 Vercel 서버용 Supabase fallback 키 보완 → 라이브 API `HTTP 200 OK` 검증 완료 (12/2 미발송 10명 일괄 발송 완료, 전체 신도 **71명 돌파**).
+   - **불사상담 CRM DB 확장 완료** (`supabase_upgrade_bulsa_crm.sql` Supabase 반영 완료): `prayers` 테이블 5개 컬럼(`assigned_to_code`, `assigned_to_name`, `promised_amount`, `depositor_name`, `follow_up_date`) 추가 + 수정·삭제 불가(Append-Only) 상담 일지·감사 로그 전용 테이블 `consultation_logs` 신설.
+   - **모바일 관제 센터 `불사상담` 탭 CRM 고도화 배포** (`082193f` / `f218d94` / `7ebaab0`):
+     - ① **5단계 진행 상태 세분화 & 스와이프 6탭 필터**: `대기` → `상담중` → `입금대기` → `완료` → `보류/취소` → `전체`
+     - ② **담당자 배정·책임 분리**: `상담중`/`입금대기` 전환 시 자동 담당 선점, 1·2등급 담당 이관 드롭다운, 3등급 최종 `완료` 확정 제한(입금대기까지 허용), `내 담당만` 필터
+     - ③ **사찰 종무소 실무 특화**: 안내금액·입금예정자명·재연락예정일 저장, `🚨 24h 경과` 방치 경고, 카드 상단 `🔗 원천 추천 포교사` 자동 표기
+     - ④ **원터치 빠른 메모 6종 + 영구 감사 타임라인**: `[상담일지]`(흰색)와 `[시스템]` 자동 변경 로그(하늘색, 담당자 `이전 → 이후` 이력 포함) 시각 구분 및 수정·삭제 불가 영구 기록.
+
+---
+
+## 7. 프론트엔드 코드 모듈화 규칙 (새 세션 필수 준수)
+> **적용 일시**: 2026-12-06 (`bd8ffee` ~ `8a00d3e` 리팩토링 이후)
+> `App.jsx` 비대화(`12,324줄 → 6,451줄`) 방지를 위해, 이후 모든 신규 개발 시 아래 파일 배치 원칙을 반드시 따릅니다.
+
+1. **`src/App.jsx`에는 신규 대형 UI·정적 데이터·순수 유틸을 직접 추가하지 않는다.**
+   - `App.jsx`는 전역 상태, Supabase 동기화, 탭 라우팅 및 모달 조합(오케스트레이터) 역할만 유지합니다.
+2. **역할별 표준 디렉터리 배치**:
+   - **정적 콘텐츠/상수/템플릿**: `src/data/` (예: `templeData.js`)
+   - **순수 계산/오디오/외부연동 유틸**: `src/lib/` (예: `templeAudio.js`, `lunarCalendar.js`, `sasiSchedule.js`, `memberUtils.js`, `memberPrayerInfo.js`, `qrCardDownload.js`)
+   - **신규 탭 화면**: `src/components/Tabs/` (예: `AdminTab.jsx`, `HomeTab.jsx`, `LanternTab.jsx`, `BulsaTab.jsx`)
+   - **신규 모달/바텀시트**: `src/components/Modals/` (예: `NoticeModals.jsx`, `MeritCertModal.jsx`, `BulsaCategorySheet.jsx`)
+   - **관리자 전용 컴포넌트/모달**: `src/components/Admin/` (예: `UnifiedAdminModal.jsx`, `AdminLanternModal.jsx`, `MemberRowCard.jsx`)
+3. **사이드 이펙트 검증 원칙**: 모듈 분리 또는 신규 컴포넌트 추가 후에는 반드시 `npm run build`로 빌드 오류 여부를 검증한다.
