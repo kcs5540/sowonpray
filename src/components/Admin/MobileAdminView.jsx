@@ -146,6 +146,21 @@ export default function MobileAdminView({
   const [policyHistory, setPolicyHistory] = useState([])
   const [policyLoading, setPolicyLoading] = useState(false)
   const [policySaving, setPolicySaving] = useState(false)
+  const [baselinePolicy, setBaselinePolicy] = useState(() => {
+    const cur = getActiveMeritPolicy()
+    return {
+      lantern_points: cur.lantern_points ?? 300,
+      sanctuary_points: cur.sanctuary_points ?? 300,
+      sutra_points: cur.sutra_points ?? 300,
+      inyeon_giver_points: cur.inyeon_giver_points ?? 1000,
+      inyeon_receiver_points: cur.inyeon_receiver_points ?? 1000,
+      inyeon_daily_max_count: cur.inyeon_daily_max_count ?? 10,
+      usage_notice:
+        cur.usage_notice ||
+        '제주 소원사 종무소에서 100일 특별기도, 생전예수재, 조상영구위패 불사 참여에 정성껏 차감하여 사용하실 수 있습니다.',
+    }
+  })
+  const [policyConfirmModal, setPolicyConfirmModal] = useState(null)
 
   const loadMeritPolicyData = async () => {
     setPolicyLoading(true)
@@ -155,15 +170,21 @@ export default function MobileAdminView({
         fetchTempleMeritPolicyHistory(),
       ])
       if (latest) {
-        setPolicyForm((prev) => ({
-          ...prev,
+        const synced = {
           lantern_points: latest.lantern_points ?? 300,
           sanctuary_points: latest.sanctuary_points ?? 300,
           sutra_points: latest.sutra_points ?? 300,
           inyeon_giver_points: latest.inyeon_giver_points ?? 1000,
           inyeon_receiver_points: latest.inyeon_receiver_points ?? 1000,
           inyeon_daily_max_count: latest.inyeon_daily_max_count ?? 10,
-          usage_notice: latest.usage_notice || prev.usage_notice,
+          usage_notice:
+            latest.usage_notice ||
+            '제주 소원사 종무소에서 100일 특별기도, 생전예수재, 조상영구위패 불사 참여에 정성껏 차감하여 사용하실 수 있습니다.',
+        }
+        setBaselinePolicy(synced)
+        setPolicyForm((prev) => ({
+          ...prev,
+          ...synced,
         }))
       }
       setPolicyHistory(hist || [])
@@ -177,6 +198,29 @@ export default function MobileAdminView({
       loadMeritPolicyData()
     }
   }, [activeTab, isMasterOrTempleAdmin])
+
+  const getPolicyChanges = () => {
+    const diffs = []
+    const fields = [
+      { key: 'lantern_points', label: '소원등 공덕', unit: '공덕' },
+      { key: 'sanctuary_points', label: '대웅전 참배 공덕', unit: '공덕' },
+      { key: 'sutra_points', label: '한줄 사경 공덕', unit: '공덕' },
+      { key: 'inyeon_giver_points', label: '인연 전달(추천인) 공덕', unit: '공덕' },
+      { key: 'inyeon_receiver_points', label: '신규 가입(피추천인) 공덕', unit: '공덕' },
+      { key: 'inyeon_daily_max_count', label: '인연 1일 최대 적립 횟수', unit: '회' },
+    ]
+    fields.forEach(({ key, label, unit }) => {
+      const beforeVal = Number(baselinePolicy[key] ?? 0)
+      const afterVal = Number(policyForm[key] ?? 0)
+      if (beforeVal !== afterVal) {
+        diffs.push(`${label}: ${beforeVal.toLocaleString()}${unit} → ${afterVal.toLocaleString()}${unit}`)
+      }
+    })
+    if ((baselinePolicy.usage_notice || '').trim() !== (policyForm.usage_notice || '').trim()) {
+      diffs.push('공덕금 사용 안내 문구 수정')
+    }
+    return diffs
+  }
 
   const handleSaveMeritPolicy = async (e) => {
     if (e) e.preventDefault()
@@ -197,6 +241,22 @@ export default function MobileAdminView({
       }
       effectiveIso = parsed.toISOString()
     }
+    const changes = getPolicyChanges()
+    setPolicyConfirmModal({
+      changes,
+      hasChanges: changes.length > 0,
+      effectiveIso,
+      applyMode: policyForm.applyMode,
+      scheduledAt: policyForm.scheduledAt,
+      note:
+        policyForm.note.trim() ||
+        (policyForm.applyMode === 'scheduled' ? '관리자 예약 변경' : '관리자 즉시 변경'),
+    })
+  }
+
+  const executeSaveMeritPolicy = async () => {
+    if (!policyConfirmModal || !currentUser?.code) return
+    const { effectiveIso, applyMode, note } = policyConfirmModal
     setPolicySaving(true)
     try {
       const res = await saveTempleMeritPolicy({
@@ -209,14 +269,15 @@ export default function MobileAdminView({
         inyeonDailyMaxCount: policyForm.inyeon_daily_max_count,
         usageNotice: policyForm.usage_notice,
         effectiveFrom: effectiveIso,
-        note: policyForm.note || (policyForm.applyMode === 'scheduled' ? '관리자 예약 변경' : '관리자 즉시 변경'),
+        note,
       })
       if (res?.ok) {
         showToast(
-          policyForm.applyMode === 'scheduled'
+          applyMode === 'scheduled'
             ? '⏰ 공덕 정책 예약 변경이 등록되었습니다.'
             : '✅ 공덕 정책이 즉시 반영되었습니다!'
         )
+        setPolicyConfirmModal(null)
         setPolicyForm((prev) => ({ ...prev, applyMode: 'now', scheduledAt: '', note: '' }))
         await loadMeritPolicyData()
       } else if (res?.reason === 'unauthorized') {
@@ -3957,6 +4018,96 @@ ${m.name} 불자님, 안녕하십니까.`
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4A024] to-[#C59B27] hover:brightness-105 text-[#1C140A] font-bold shadow-md cursor-pointer transition active:scale-95"
               >
                 미리보기 닫기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 공덕 정책 저장 전 확인 모달 (변경사항 유무 안내 및 실수 방지) */}
+      {policyConfirmModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !policySaving) setPolicyConfirmModal(null)
+          }}
+        >
+          <div className="w-full max-w-sm bg-[#FAF7F0] border-2 border-[#C59B27] rounded-2xl p-5 shadow-2xl space-y-3.5 text-[#2E2214]">
+            <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E5DCC9]">
+              <h3 className="font-serif-kr font-bold text-sm sm:text-base text-[#1E160D]">
+                {policyConfirmModal.hasChanges
+                  ? '💾 공덕 정책 변경 사항 확인'
+                  : '⚠️ 변경된 공덕 정책이 없습니다'}
+              </h3>
+              <button
+                type="button"
+                disabled={policySaving}
+                onClick={() => setPolicyConfirmModal(null)}
+                className="text-[#7A6B58] hover:text-[#2E2214] p-0.5 cursor-pointer disabled:opacity-40"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {policyConfirmModal.hasChanges ? (
+              <div className="space-y-2 text-xs">
+                <p className="text-[#524436] leading-relaxed">
+                  아래 변경 내용을 저장하고 정책 이력에 반영하시겠습니까?
+                </p>
+                <div className="bg-white border border-[#DDD3BF] rounded-xl p-3 space-y-1.5 max-h-44 overflow-y-auto">
+                  {policyConfirmModal.changes.map((diff, idx) => (
+                    <div key={idx} className="text-[11.5px] font-bold text-[#2E2214] flex items-start gap-1.5">
+                      <span className="text-[#C59B27] shrink-0">•</span>
+                      <span>{diff}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-[11px] text-[#7A6B58] bg-[#F2ECE0] rounded-lg px-2.5 py-2 space-y-0.5">
+                  <div>
+                    • 적용 방식:{' '}
+                    <strong className="text-[#2E2214]">
+                      {policyConfirmModal.applyMode === 'scheduled'
+                        ? `예약 적용 (${policyConfirmModal.scheduledAt.replace('T', ' ')})`
+                        : '즉시 적용'}
+                    </strong>
+                  </div>
+                  <div>• 변경 사유: {policyConfirmModal.note}</div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2 text-xs">
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 leading-relaxed font-medium">
+                  현재 적용 중인 공덕 단가·한도·안내 문구와 완전히 동일합니다.
+                  <br />
+                  변경 없이 저장하면 동일한 내용의 변경 이력이 중복 추가됩니다.
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                disabled={policySaving}
+                onClick={() => setPolicyConfirmModal(null)}
+                className="py-2.5 rounded-xl bg-white hover:bg-[#F2ECE0] border border-[#D4CBB8] text-[#524436] text-xs font-bold cursor-pointer transition disabled:opacity-50"
+              >
+                취소 (돌아가기)
+              </button>
+              <button
+                type="button"
+                disabled={policySaving}
+                onClick={executeSaveMeritPolicy}
+                className={`py-2.5 rounded-xl text-xs font-black cursor-pointer transition shadow-xs disabled:opacity-50 ${
+                  policyConfirmModal.hasChanges
+                    ? 'bg-gradient-to-r from-[#D4A024] to-[#C59B27] hover:brightness-105 text-[#1C140A]'
+                    : 'bg-[#524436] hover:bg-[#3E3226] text-white'
+                }`}
+              >
+                {policySaving
+                  ? '저장 중...'
+                  : policyConfirmModal.hasChanges
+                    ? '확인 후 저장·반영'
+                    : '그래도 이력 저장'}
               </button>
             </div>
           </div>
