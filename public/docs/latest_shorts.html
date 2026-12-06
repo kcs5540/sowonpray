@@ -205,7 +205,7 @@
       <label class="chk"><input type="checkbox" /> 0초 첫 자막 <code>Whoosh</code> SFX + 12초 앱 화면 구간 <code>Ding</code> SFX 확인</label>
       <label class="chk"><input type="checkbox" /> 대표 썸네일 <code>00_유튜브쇼츠_대표썸네일.jpg</code> 세팅 후 1080p 최종 내보내기</label>
     </section>
-    <section class="section">
+    <section class="section" id="step4">
       <div class="sec-title"><span>STEP 4. 6대 채널 원클릭 발행 대시보드</span></div>
       <div class="grid-2"><div class="ch-card"><div class="ch-head"><span>🎬 1. 유튜브 쇼츠</span><label class="chk" style="margin:0"><input type="checkbox" /> 완료</label></div><div class="btn-row"><button class="btn btn-sm" onclick="copyById('yt-title', '유튜브 제목 복사!')">📋 제목</button><button class="btn btn-sm" onclick="copyById('yt-desc', '유튜브 설명 복사!')">📋 설명</button><button class="btn btn-sm" onclick="copyById('yt-tags', '유튜브 태그 복사!')">📋 태그</button><button class="btn btn-sm btn-outline" onclick="copyById('yt-pin', '유튜브 고정댓글 복사!')">📌 고정댓글</button></div><pre id="yt-title">밤 12시에도 답해주는 24시 AI 종무소 | 제주소원사 내손안의 법당</pre><pre id="yt-desc">제주소원사 모바일법당에 24시간 안내해 드리는 &#x27;AI 종무소&#x27;가 생겼습니다. 밤늦은 시간이나 주말에도 소원등 켜는 방법, 불사 보시금, 오시는 길을 언제든 물어보실 수 있고, 타자가 어려운 어르신은 마이크로 말씀하시면 답변을 목소리로 읽어 드립니다.
 
@@ -297,6 +297,17 @@ https://sowonpray.vercel.app/?src=kakao
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
     }
+  </script>
+  <script>
+    // 핸드폰 업로드 전용 모드: 주소 뒤에 ?step=4 (또는 #step4) 를 붙이면 STEP 4(6대 채널 발행)만 보여줍니다.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.get('step') === '4' || location.hash === '#step4') {
+        document.querySelectorAll('.wrap > section').forEach(function (s) { if (s.id !== 'step4') s.style.display = 'none'; });
+        var sub = document.querySelector('header .sub'); if (sub) sub.textContent = '핸드폰 업로드 모드 · 6대 채널 원클릭 복사';
+        document.title = '제주 소원사 쇼츠 업로드 — STEP 4';
+      }
+    })();
   </script>
 </body>
 </html>
