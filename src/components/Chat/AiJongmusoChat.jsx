@@ -19,6 +19,7 @@ import {
   JONGMUSO_QUICK_QUESTIONS,
   JONGMUSO_SCENARIOS,
   matchLocalJongmusoResponse,
+  normalizeJongmusoVoiceText,
 } from '../../lib/jongmusoKnowledge'
 
 const SILENT_WAV_DATA_URI =
@@ -356,7 +357,8 @@ export default function AiJongmusoChat({
             }
           }
           const base = finalTranscriptRef.current
-          const combined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
+          const rawCombined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
+          const combined = normalizeJongmusoVoiceText(rawCombined)
           if (combined) {
             usedVoiceRef.current = true
             setInput(combined)
@@ -548,7 +550,7 @@ export default function AiJongmusoChat({
     usedVoiceRef.current = false
     stopListening()
     setVoiceNotice('')
-    const trimmed = input.trim()
+    const trimmed = normalizeJongmusoVoiceText(input.trim())
     if (!trimmed || isLoading) return
 
     // 모바일 브라우저 자동재생 정책 대응: 전송 버튼 클릭 동기 컨텍스트에서 오디오 미리 잠금 해제

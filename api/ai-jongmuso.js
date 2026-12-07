@@ -50,7 +50,8 @@ const SYSTEM_INSTRUCTION = `당신은 '제주 소원사 모바일 법당'의 24�
 - 모바일 화면에서 한눈에 읽기 편하도록 3~5문장 내외로 간결하고 명료하게 답하고, 핵심은 글머리(•)로 정리하세요.
 - 위 공식 가격표에 명시된 보시금은 정확하게 안내하고, 개별 날짜 지정이나 특수한 개인 사연은 "세부 일정과 맞춤 상담은 아래 불사상담 접수 또는 종무소(010-4912-1083)로 편히 문의해 주세요"라고 안내하세요.
 - 신도님이 마음의 고민이나 위로를 구할 때는 불교적 자비심으로 따뜻하게 공감해 드리고, 무료 소원등 켜기나 한줄사경·명상을 부드럽게 권해 보세요.
-- 정치, 투자, 의료 진단, 사찰과 무관한 부적절한 요청에는 정중히 사양하고 사찰 안내 범위로 돌려놓으세요.`
+- 정치, 투자, 의료 진단, 사찰과 무관한 부적절한 요청에는 정중히 사양하고 사찰 안내 범위로 돌려놓으세요.
+- 사용자가 음성 인식으로 인해 '수원등/수원사/위폐/천도제'처럼 발음이 비슷한 오타로 질문하더라도 문맥상 '소원등/소원사/위패/천도재'로 자연스럽게 이해하고 친절하게 답변하세요.`
 
 function inferActionsFromConversation(userText = '', aiText = '') {
   const userLower = String(userText).toLowerCase()
@@ -130,7 +131,7 @@ export default async function handler(req, res) {
 
   const candidateModels = process.env.GEMINI_MODEL
     ? [process.env.GEMINI_MODEL]
-    : ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']
+    : ['gemini-3-flash-preview', 'gemini-3-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
 
   const contents = []
   for (const turn of history) {

@@ -182,8 +182,28 @@ export const JONGMUSO_SCENARIOS = {
  * 자유 입력 텍스트에서 키워드로 가장 적합한 시나리오 응답을 찾는 로컬 엔진
  * (Gemini API 미설정 또는 일시 오류 시 무중단 폴백으로 동작)
  */
+export function normalizeJongmusoVoiceText(rawText = '') {
+  return String(rawText)
+    .replace(/수원\s*등/g, '소원등')
+    .replace(/소원\s*등/g, '소원등')
+    .replace(/선원\s*등/g, '소원등')
+    .replace(/소원\s*불/g, '소원등')
+    .replace(/수원사/g, '소원사')
+    .replace(/서원사/g, '소원사')
+    .replace(/다시\s*예불/g, '사시예불')
+    .replace(/사시\s*예물/g, '사시예불')
+    .replace(/사시\s*예불/g, '사시예불')
+    .replace(/생전\s*예수제/g, '생전예수재')
+    .replace(/천도제/g, '천도재')
+    .replace(/청도재/g, '천도재')
+    .replace(/기일\s*제사/g, '기일제사')
+    .replace(/위폐/g, '위패')
+    .replace(/1년\s*인동/g, '1년 인등')
+}
+
 export function matchLocalJongmusoResponse(rawText = '') {
-  const q = String(rawText).toLowerCase().replace(/\s+/g, '')
+  const normalized = normalizeJongmusoVoiceText(rawText)
+  const q = normalized.toLowerCase().replace(/\s+/g, '')
 
   if (!q) {
     return JONGMUSO_SCENARIOS.contact_counsel
@@ -191,7 +211,7 @@ export function matchLocalJongmusoResponse(rawText = '') {
 
   // 가격/비용/얼마 질문 우선 처리
   if (/(가격|비용|얼마|보시금|시주금|금액|요금|돈)/.test(q)) {
-    if (/(소원등|1일등|무료등)/.test(q)) {
+    if (/(소원등|수원등|1일등|무료등)/.test(q)) {
       return JONGMUSO_SCENARIOS.lantern_sasi
     }
     if (/(천도재|49재|사십구재|제사|기일|반려|강아지|고양이|펫)/.test(q)) {
@@ -223,7 +243,7 @@ export function matchLocalJongmusoResponse(rawText = '') {
     return JONGMUSO_SCENARIOS.lantern_alimtalk
   }
 
-  if (/(소원등|1일등|사시예불|축원|무료등|점등|9시|10시|마감)/.test(q)) {
+  if (/(소원등|수원등|1일등|사시예불|축원|무료등|점등|9시|10시|마감)/.test(q)) {
     return JONGMUSO_SCENARIOS.lantern_sasi
   }
 
