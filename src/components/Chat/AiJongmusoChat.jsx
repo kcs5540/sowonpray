@@ -167,7 +167,14 @@ export default function AiJongmusoChat({
   const recognitionRef = useRef(null)
   const wantListeningRef = useRef(false)
   const usedVoiceRef = useRef(false)
+  const hasSpokenInSessionRef = useRef(false)
+  const promptedSilenceRef = useRef(false)
   const voiceAutoStopTimerRef = useRef(null)
+  const voiceSilencePromptTimerRef = useRef(null)
+  const voiceAutoSubmitTimerRef = useRef(null)
+  const voiceUnlockedPlayerRef = useRef(null)
+  const promptAudioUrlRef = useRef(null)
+  const handleSendRef = useRef(null)
   const finalTranscriptRef = useRef('')
 
   const unlockAudioPlayer = () => {
@@ -285,12 +292,22 @@ export default function AiJongmusoChat({
     }
   }
 
-  const stopListening = () => {
-    wantListeningRef.current = false
+  const clearVoiceTimers = () => {
     if (voiceAutoStopTimerRef.current) {
       clearTimeout(voiceAutoStopTimerRef.current)
       voiceAutoStopTimerRef.current = null
     }
+    if (voiceSilencePromptTimerRef.current) {
+      clearTimeout(voiceSilencePromptTimerRef.current)
+      voiceSilencePromptTimerRef.current = null
+    }
+    if (voiceAutoSubmitTimerRef.current) {
+      clearTimeout(voiceAutoSubmitTimerRef.current)
+      voiceAutoSubmitTimerRef.current = null
+    }
+  }
+
+  const pauseRecognitionOnly = () => {
     if (recognitionRef.current) {
       try {
         recognitionRef.current.onend = null
@@ -298,12 +315,64 @@ export default function AiJongmusoChat({
       } catch {}
       recognitionRef.current = null
     }
+  }
+
+  const stopListening = () => {
+    wantListeningRef.current = false
+    clearVoiceTimers()
+    pauseRecognitionOnly()
     setIsListening(false)
+  }
+
+  const playSilencePromptAndResume = async (onDoneResume) => {
+    const promptText = '네, 듣고 있습니다. 궁금한 점을 편하게 말씀해 주세요.'
+    setVoiceNotice('🎙️ 편하게 말씀해 주세요...')
+
+    // 하울링 방지: 안내 음성이 나가는 동안 잠시 마이크 중단
+    pauseRecognitionOnly()
+
+    try {
+      let blobUrl = promptAudioUrlRef.current
+      if (!blobUrl) {
+        const res = await fetch(`/api/tts?v=2&text=${encodeURIComponent(promptText)}`)
+        if (res.ok) {
+          const blob = await res.blob()
+          blobUrl = URL.createObjectURL(blob)
+          promptAudioUrlRef.current = blobUrl
+        }
+      }
+
+      if (blobUrl && wantListeningRef.current) {
+        await new Promise((resolve) => {
+          try {
+            const audio = voiceUnlockedPlayerRef.current || new Audio()
+            audioRef.current = audio
+            audio.onended = () => resolve()
+            audio.onerror = () => resolve()
+            audio.src = blobUrl
+            const p = audio.play()
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => resolve())
+            }
+          } catch {
+            resolve()
+          }
+        })
+        audioRef.current = null
+      }
+    } catch {
+      // TTS 실패 시에도 마이크 재개
+    }
+
+    if (wantListeningRef.current && typeof onDoneResume === 'function') {
+      onDoneResume()
+    }
   }
 
   const handleToggleVoiceInput = () => {
     if (isListening || wantListeningRef.current) {
       stopListening()
+      setVoiceNotice('')
       return
     }
 
@@ -318,13 +387,15 @@ export default function AiJongmusoChat({
     }
 
     stopSpeaking()
-    setVoiceNotice(
-      isAutoVoiceReply
-        ? '🎙️ 말씀하신 뒤 전송 버튼을 누르면 답변도 자동으로 음성 들려드립니다.'
-        : ''
-    )
+    clearVoiceTimers()
+    // 마이크 버튼 클릭 동기 컨텍스트에서 오디오 잠금 해제 (무음 안내 + 자동 답변 재사용)
+    voiceUnlockedPlayerRef.current = unlockAudioPlayer()
+
+    setVoiceNotice('🎙️ 듣고 있습니다. 말씀이 끝나면 자동으로 답변해 드립니다.')
     wantListeningRef.current = true
     usedVoiceRef.current = true
+    hasSpokenInSessionRef.current = false
+    promptedSilenceRef.current = false
     finalTranscriptRef.current = input.trim()
 
     const startRecognitionSession = () => {
@@ -338,11 +409,24 @@ export default function AiJongmusoChat({
 
         recognition.onstart = () => {
           setIsListening(true)
-          if (voiceAutoStopTimerRef.current) clearTimeout(voiceAutoStopTimerRef.current)
-          // 최대 15초 동안 넉넉히 대기 (말씀하시면 타이머 자동 연장)
-          voiceAutoStopTimerRef.current = setTimeout(() => {
-            stopListening()
-          }, 15000)
+          clearVoiceTimers()
+
+          if (!hasSpokenInSessionRef.current && !promptedSilenceRef.current) {
+            // 4초간 말씀이 없으면 마이크 잠시 멈추고 음성으로 질문 요청 안내 1회
+            voiceSilencePromptTimerRef.current = setTimeout(() => {
+              if (!wantListeningRef.current || hasSpokenInSessionRef.current) return
+              promptedSilenceRef.current = true
+              playSilencePromptAndResume(() => {
+                startRecognitionSession()
+              })
+            }, 4000)
+          } else {
+            // 안내 이후 또는 재개 후 6초간 말씀이 없으면 조용히 종료
+            voiceAutoStopTimerRef.current = setTimeout(() => {
+              stopListening()
+              setVoiceNotice('')
+            }, 6000)
+          }
         }
 
         recognition.onresult = (event) => {
@@ -359,15 +443,34 @@ export default function AiJongmusoChat({
           const base = finalTranscriptRef.current
           const rawCombined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
           const combined = normalizeJongmusoVoiceText(rawCombined)
+
           if (combined) {
+            hasSpokenInSessionRef.current = true
             usedVoiceRef.current = true
             setInput(combined)
+
+            // 무음 안내 타이머 해제
+            if (voiceSilencePromptTimerRef.current) {
+              clearTimeout(voiceSilencePromptTimerRef.current)
+              voiceSilencePromptTimerRef.current = null
+            }
+            if (voiceAutoStopTimerRef.current) {
+              clearTimeout(voiceAutoStopTimerRef.current)
+              voiceAutoStopTimerRef.current = null
+            }
+
+            // 최소 2글자 이상 유효 질문이면 마지막 발화 후 2.8초 침묵 시 자동 전송
+            if (combined.length >= 2) {
+              setVoiceNotice('⏳ 말씀이 끝나면 잠시 후 자동으로 질문을 보냅니다...')
+              if (voiceAutoSubmitTimerRef.current) clearTimeout(voiceAutoSubmitTimerRef.current)
+              voiceAutoSubmitTimerRef.current = setTimeout(() => {
+                if (!wantListeningRef.current) return
+                if (typeof handleSendRef.current === 'function') {
+                  handleSendRef.current(null, combined)
+                }
+              }, 2800)
+            }
           }
-          // 말씀이 감지되면 마지막 말씀 후 4초 뒤 자동 종료되도록 연장
-          if (voiceAutoStopTimerRef.current) clearTimeout(voiceAutoStopTimerRef.current)
-          voiceAutoStopTimerRef.current = setTimeout(() => {
-            stopListening()
-          }, 4000)
         }
 
         recognition.onerror = (event) => {
@@ -544,17 +647,20 @@ export default function AiJongmusoChat({
   }
 
   // 자유 입력 질문: 1차 Gemini AI(/api/ai-jongmuso) -> 미설정/오류 시 2차 로컬 스마트 엔진 무중단 폴백
-  const handleSend = async (e) => {
+  const handleSend = async (e, overrideText = null) => {
     if (e) e.preventDefault()
-    const shouldAutoSpeak = isAutoVoiceReply && usedVoiceRef.current
+    const shouldAutoSpeak = isAutoVoiceReply && (usedVoiceRef.current || overrideText !== null)
     usedVoiceRef.current = false
     stopListening()
     setVoiceNotice('')
-    const trimmed = normalizeJongmusoVoiceText(input.trim())
+    const trimmed = normalizeJongmusoVoiceText((overrideText !== null ? overrideText : input).trim())
     if (!trimmed || isLoading) return
 
-    // 모바일 브라우저 자동재생 정책 대응: 전송 버튼 클릭 동기 컨텍스트에서 오디오 미리 잠금 해제
-    const preUnlockedPlayer = shouldAutoSpeak ? unlockAudioPlayer() : null
+    // 모바일 브라우저 자동재생 정책 대응: 수동 전송 시 새 오디오 잠금 해제, 자동 전송 시 마이크 클릭 때 잠금 해제한 플레이어 재사용
+    const preUnlockedPlayer = shouldAutoSpeak
+      ? (e ? unlockAudioPlayer() : (voiceUnlockedPlayerRef.current || unlockAudioPlayer()))
+      : null
+    voiceUnlockedPlayerRef.current = null
 
     const userMsg = {
       id: `u_${Date.now()}`,
@@ -619,6 +725,8 @@ export default function AiJongmusoChat({
       handleToggleSpeak(fallbackMsg, preUnlockedPlayer)
     }
   }
+
+  handleSendRef.current = handleSend
 
   return (
     <>
