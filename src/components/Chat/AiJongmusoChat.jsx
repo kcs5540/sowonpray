@@ -10,6 +10,7 @@ import {
   ExternalLink,
   MessageCircleHeart,
   Volume2,
+  VolumeX,
   Square,
   Mic,
   MicOff,
@@ -154,6 +155,7 @@ export default function AiJongmusoChat({
   const [speakingMsgId, setSpeakingMsgId] = useState(null)
   const [ttsLoadingMsgId, setTtsLoadingMsgId] = useState(null)
   const [isListening, setIsListening] = useState(false)
+  const [isAutoVoiceReply, setIsAutoVoiceReply] = useState(true)
   const [voiceNotice, setVoiceNotice] = useState('')
   const scrollEndRef = useRef(null)
   const inputRef = useRef(null)
@@ -163,8 +165,23 @@ export default function AiJongmusoChat({
   const ttsCancelRef = useRef(false)
   const recognitionRef = useRef(null)
   const wantListeningRef = useRef(false)
+  const usedVoiceRef = useRef(false)
   const voiceAutoStopTimerRef = useRef(null)
   const finalTranscriptRef = useRef('')
+
+  const unlockAudioPlayer = () => {
+    try {
+      const player = new Audio(SILENT_WAV_DATA_URI)
+      player.setAttribute('playsinline', 'true')
+      const unlockPromise = player.play()
+      if (unlockPromise && typeof unlockPromise.catch === 'function') {
+        unlockPromise.catch(() => {})
+      }
+      return player
+    } catch {
+      return null
+    }
+  }
 
   const stopSpeaking = () => {
     ttsCancelRef.current = true
@@ -179,7 +196,7 @@ export default function AiJongmusoChat({
     setTtsLoadingMsgId(null)
   }
 
-  const handleToggleSpeak = async (msg) => {
+  const handleToggleSpeak = async (msg, preUnlockedPlayer = null) => {
     if (!msg || !msg.text) return
     if (speakingMsgId === msg.id || ttsLoadingMsgId === msg.id) {
       stopSpeaking()
@@ -194,18 +211,13 @@ export default function AiJongmusoChat({
     setTtsLoadingMsgId(msg.id)
     setSpeakingMsgId(msg.id)
 
-    // iOS Safari 자동재생 정책 대응: 클릭 직후 동기 컨텍스트에서 무음 WAV로 오디오 객체 잠금 해제
-    let player = null
-    try {
-      player = new Audio(SILENT_WAV_DATA_URI)
-      player.setAttribute('playsinline', 'true')
+    // iOS Safari 자동재생 정책 대응: 사전 잠금 해제된 플레이어가 있으면 재사용, 없으면 동기 컨텍스트에서 잠금 해제
+    let player = preUnlockedPlayer
+    if (player) {
       audioRef.current = player
-      const unlockPromise = player.play()
-      if (unlockPromise && typeof unlockPromise.catch === 'function') {
-        unlockPromise.catch(() => {})
-      }
-    } catch {
-      player = null
+    } else {
+      player = unlockAudioPlayer()
+      if (player) audioRef.current = player
     }
 
     const fetchChunkBlobUrl = async (textChunk) => {
@@ -305,8 +317,13 @@ export default function AiJongmusoChat({
     }
 
     stopSpeaking()
-    setVoiceNotice('')
+    setVoiceNotice(
+      isAutoVoiceReply
+        ? '🎙️ 말씀하신 뒤 전송 버튼을 누르면 답변도 자동으로 음성 들려드립니다.'
+        : ''
+    )
     wantListeningRef.current = true
+    usedVoiceRef.current = true
     finalTranscriptRef.current = input.trim()
 
     const startRecognitionSession = () => {
@@ -341,6 +358,7 @@ export default function AiJongmusoChat({
           const base = finalTranscriptRef.current
           const combined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
           if (combined) {
+            usedVoiceRef.current = true
             setInput(combined)
           }
           // 말씀이 감지되면 마지막 말씀 후 4초 뒤 자동 종료되도록 연장
@@ -526,9 +544,15 @@ export default function AiJongmusoChat({
   // 자유 입력 질문: 1차 Gemini AI(/api/ai-jongmuso) -> 미설정/오류 시 2차 로컬 스마트 엔진 무중단 폴백
   const handleSend = async (e) => {
     if (e) e.preventDefault()
+    const shouldAutoSpeak = isAutoVoiceReply && usedVoiceRef.current
+    usedVoiceRef.current = false
     stopListening()
+    setVoiceNotice('')
     const trimmed = input.trim()
     if (!trimmed || isLoading) return
+
+    // 모바일 브라우저 자동재생 정책 대응: 전송 버튼 클릭 동기 컨텍스트에서 오디오 미리 잠금 해제
+    const preUnlockedPlayer = shouldAutoSpeak ? unlockAudioPlayer() : null
 
     const userMsg = {
       id: `u_${Date.now()}`,
@@ -559,17 +583,18 @@ export default function AiJongmusoChat({
       if (res.ok) {
         const data = await res.json()
         if (data && data.mode === 'ai' && data.reply) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `b_${Date.now()}`,
-              role: 'assistant',
-              source: 'ai',
-              text: data.reply,
-              actions: Array.isArray(data.actions) ? data.actions : [],
-            },
-          ])
+          const botMsg = {
+            id: `b_${Date.now()}`,
+            role: 'assistant',
+            source: 'ai',
+            text: data.reply,
+            actions: Array.isArray(data.actions) ? data.actions : [],
+          }
+          setMessages((prev) => [...prev, botMsg])
           setIsLoading(false)
+          if (shouldAutoSpeak) {
+            handleToggleSpeak(botMsg, preUnlockedPlayer)
+          }
           return
         }
       }
@@ -579,17 +604,18 @@ export default function AiJongmusoChat({
 
     // 무중단 로컬 스마트 키워드 응답
     const fallback = matchLocalJongmusoResponse(trimmed)
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `b_${Date.now()}`,
-        role: 'assistant',
-        source: 'official',
-        text: fallback.reply,
-        actions: fallback.actions || [],
-      },
-    ])
+    const fallbackMsg = {
+      id: `b_${Date.now()}`,
+      role: 'assistant',
+      source: 'official',
+      text: fallback.reply,
+      actions: fallback.actions || [],
+    }
+    setMessages((prev) => [...prev, fallbackMsg])
     setIsLoading(false)
+    if (shouldAutoSpeak) {
+      handleToggleSpeak(fallbackMsg, preUnlockedPlayer)
+    }
   }
 
   return (
@@ -654,6 +680,29 @@ export default function AiJongmusoChat({
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !isAutoVoiceReply
+                    setIsAutoVoiceReply(next)
+                    if (!next) stopSpeaking()
+                    setVoiceNotice(
+                      next
+                        ? '🔊 음성 질문 시 답변 자동 듣기가 켜졌습니다.'
+                        : '🔇 음성 질문 시 자동 듣기가 꺼졌습니다. 필요 시 말풍선 [듣기]를 눌러주세요.'
+                    )
+                    setTimeout(() => setVoiceNotice(''), 3000)
+                  }}
+                  title={isAutoVoiceReply ? '음성 질문 시 자동 음성 답변 켜짐' : '자동 음성 답변 꺼짐'}
+                  aria-label={isAutoVoiceReply ? '자동 음성 답변 끄기' : '자동 음성 답변 켜기'}
+                  className={`p-2 rounded-full transition cursor-pointer ${
+                    isAutoVoiceReply
+                      ? 'text-[#F5D061] bg-white/10 hover:bg-white/20'
+                      : 'text-[#9CA3AF] hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {isAutoVoiceReply ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
                 <button
                   type="button"
                   onClick={handleReset}
