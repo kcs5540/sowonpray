@@ -31,10 +31,10 @@ function wrapPcmAsWav(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSample
 
 const ALLOWED_VOICES = new Set(['Kore', 'Charon', 'Orus', 'Aoede', 'Puck', 'Fenrir', 'Leda', 'Zephyr'])
 
-async function synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice = '') {
+async function synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice = '', debugErrors = null) {
   const candidateModels = process.env.GEMINI_TTS_MODEL
     ? [process.env.GEMINI_TTS_MODEL]
-    : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
+    : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
 
   const voiceName = ALLOWED_VOICES.has(requestedVoice)
     ? requestedVoice
@@ -73,6 +73,7 @@ async function synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice = '') {
       if (!res.ok) {
         const errSnippet = await res.text().catch(() => '')
         console.error(`[tts] Gemini TTS error (${model}):`, res.status, errSnippet.slice(0, 180))
+        if (debugErrors) debugErrors.push({ model, status: res.status, err: errSnippet.slice(0, 120) })
         continue
       }
 
@@ -129,10 +130,15 @@ export default async function handler(req, res) {
 
   // 1순위: Gemini Neural 한국어 AI 음성 (기본: Kore 여성 / ?voice=Charon 등 선택 가능)
   const requestedVoice = String(req.query.voice || '').trim()
+  const isDebug = req.query.debug === '1'
+  const debugErrors = isDebug ? [] : null
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || ''
   if (apiKey) {
-    const aiAudio = await synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice)
+    const aiAudio = await synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice, debugErrors)
     if (aiAudio && aiAudio.buffer && aiAudio.buffer.length > 100) {
+      if (isDebug) {
+        return res.status(200).json({ ok: true, model: aiAudio.model, voice: requestedVoice || process.env.GEMINI_TTS_VOICE || 'Kore', contentType: aiAudio.contentType, tried: debugErrors })
+      }
       res.setHeader('Content-Type', aiAudio.contentType)
       res.setHeader('X-TTS-Engine', `gemini:${aiAudio.model}`)
       // Edge CDN 캐싱 7일 (동일 법문·FAQ는 0.01초 만에 즉각 스트리밍 + API 호출 절감)
@@ -140,6 +146,10 @@ export default async function handler(req, res) {
       res.setHeader('Content-Length', aiAudio.buffer.length)
       return res.status(200).send(aiAudio.buffer)
     }
+  }
+
+  if (isDebug) {
+    return res.status(200).json({ ok: false, fallback: 'google-translate', tried: debugErrors })
   }
 
   // 2순위: 무중단 폴백 (Google Translate TTS)
