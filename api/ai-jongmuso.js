@@ -115,6 +115,8 @@ export default async function handler(req, res) {
   const message = String(body.message || '').trim().slice(0, 600)
   const history = Array.isArray(body.history) ? body.history.slice(-4) : []
   const userName = String(body.userName || '').trim().slice(0, 30)
+  const isDebug = body.debug === true
+  const triedModels = []
 
   if (!message) {
     return res.status(400).json({ error: '질문 내용을 입력해 주세요.' })
@@ -192,6 +194,7 @@ export default async function handler(req, res) {
       if (!upstream.ok) {
         const errText = await upstream.text().catch(() => '')
         console.error(`[ai-jongmuso] Gemini API error (${model}):`, upstream.status, errText.slice(0, 200))
+        if (isDebug) triedModels.push({ model, status: upstream.status, err: errText.slice(0, 120) })
         continue
       }
 
@@ -209,10 +212,12 @@ export default async function handler(req, res) {
           model,
           reply,
           actions: inferActionsFromConversation(message, reply),
+          ...(isDebug ? { tried: triedModels } : {}),
         })
       }
     } catch (err) {
       console.error(`[ai-jongmuso] Fetch exception (${model}):`, err?.message || err)
+      if (isDebug) triedModels.push({ model, status: 'exception', err: String(err?.message || err).slice(0, 120) })
     }
   }
 
