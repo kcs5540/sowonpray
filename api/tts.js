@@ -1,6 +1,8 @@
-// Vercel Serverless Function: High-Fidelity Korean AI TTS Audio Streamer (ESM, Zero Dependencies)
-// 1순위: Gemini Neural TTS (gemini-3.8-flash-lite-tts / gemini-3.8-flash-tts, Kore 따뜻한 한국어 음성 -> WAV)
-// 2순위: 무료 폴백 (Google Translate TTS -> MP3) — API 한도 초과·장애 시에도 100% 무중단 음성 재생 보장
+// Vercel Serverless Function: High-Fidelity Korean AI TTS Audio Streamer (ESM)
+// 1순위: Gemini Neural TTS (Kore 여성 / Charon 남성 -> WAV)
+// 2순위: Microsoft Edge Neural TTS (무료·무제한 고음질 신경망 음성: ko-KR-SunHiNeural 여성 / ko-KR-InJoonNeural 남성 -> MP3)
+// 3순위: Google Translate TTS (최후 무중단 안전망)
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts'
 
 /**
  * Gemini가 반환하는 Raw PCM (24kHz, 16-bit, Mono, Little-Endian)에
@@ -106,6 +108,49 @@ async function synthesizeWithGeminiTts(cleanText, apiKey, requestedVoice = '', d
   return null
 }
 
+async function synthesizeWithEdgeNeuralTts(cleanText, requestedVoice = '') {
+  const isMaleVoice = requestedVoice === 'Charon' || requestedVoice === 'Orus' || requestedVoice === 'Fenrir'
+  const edgeVoice = isMaleVoice ? 'ko-KR-InJoonNeural' : 'ko-KR-SunHiNeural'
+  const streamOpts = isMaleVoice
+    ? { rate: '-8%', pitch: '-4Hz', volume: '+5%' }
+    : { rate: '-4%', pitch: '+0Hz', volume: '+5%' }
+
+  const tts = new MsEdgeTTS()
+  await tts.setMetadata(edgeVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3)
+  const { audioStream } = tts.toStream(cleanText, streamOpts)
+
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    const timer = setTimeout(() => {
+      try {
+        tts.close()
+      } catch {}
+      reject(new Error('Edge TTS timeout'))
+    }, 7000)
+
+    audioStream.on('data', (chunk) => chunks.push(Buffer.from(chunk)))
+    audioStream.on('end', () => {
+      clearTimeout(timer)
+      const buffer = Buffer.concat(chunks)
+      try {
+        tts.close()
+      } catch {}
+      if (buffer.length > 100) {
+        resolve({ buffer, edgeVoice })
+      } else {
+        reject(new Error('Empty Edge TTS audio buffer'))
+      }
+    })
+    audioStream.on('error', (err) => {
+      clearTimeout(timer)
+      try {
+        tts.close()
+      } catch {}
+      reject(err)
+    })
+  })
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
@@ -148,11 +193,29 @@ export default async function handler(req, res) {
     }
   }
 
+  // 2순위: 무료·무제한 Microsoft Edge Neural TTS (ko-KR-SunHiNeural 여성 / ko-KR-InJoonNeural 남성)
+  try {
+    const edgeAudio = await synthesizeWithEdgeNeuralTts(cleanText, requestedVoice)
+    if (edgeAudio && edgeAudio.buffer && edgeAudio.buffer.length > 100) {
+      if (isDebug) {
+        return res.status(200).json({ ok: true, engine: `edge-neural:${edgeAudio.edgeVoice}`, tried: debugErrors })
+      }
+      res.setHeader('Content-Type', 'audio/mpeg')
+      res.setHeader('X-TTS-Engine', `edge-neural:${edgeAudio.edgeVoice}`)
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400')
+      res.setHeader('Content-Length', edgeAudio.buffer.length)
+      return res.status(200).send(edgeAudio.buffer)
+    }
+  } catch (edgeErr) {
+    console.warn('[tts] Edge Neural TTS fallback:', edgeErr?.message || edgeErr)
+    if (debugErrors) debugErrors.push({ model: 'edge-neural', status: 'error', err: String(edgeErr?.message || edgeErr).slice(0, 120) })
+  }
+
   if (isDebug) {
     return res.status(200).json({ ok: false, fallback: 'google-translate', tried: debugErrors })
   }
 
-  // 2순위: 무중단 폴백 (Google Translate TTS)
+  // 3순위: 무중단 폴백 (Google Translate TTS)
   const fallbackText = cleanText.slice(0, 200)
   const targetUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(fallbackText)}`
 
