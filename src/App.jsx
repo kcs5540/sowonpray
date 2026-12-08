@@ -728,7 +728,21 @@ export default function App() {
 
   // 💬 카카오 최초 신규 가입 시 전화번호 연동 모달 상태
   const [kakaoPendingUser, setKakaoPendingUser] = useState(null)
+  const [kakaoNameInput, setKakaoNameInput] = useState('')
   const [kakaoPhoneInput, setKakaoPhoneInput] = useState('')
+
+  // 신규 가입 완료 후 무료 1일 소원등 발원문 폼으로 즉시 안내
+  const navigateToFreeLanternForm = () => {
+    setActiveTab('lantern')
+    setTimeout(() => {
+      const formEl = document.getElementById('lantern-prayer-form')
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }, 180)
+  }
 
   // 💬 카카오 로그인 공식 OAuth 인가 콜백 감지 (?code=XXXXX)
   useEffect(() => {
@@ -781,6 +795,7 @@ export default function App() {
         }
 
         // 2) 아직 전화번호와 통합되지 않은 카카오 계정이면 -> 전화번호 입력 팝업으로 즉시 본 계정 연동!
+        setKakaoNameInput(nickname || '')
         setKakaoPendingUser({ id: kakaoId, nickname, profile_image: profileImg })
       })
       .catch((err) => {
@@ -824,6 +839,7 @@ export default function App() {
         supabase.from('members').upsert([updated], { onConflict: 'code' }).then()
       }
       setKakaoPendingUser(null)
+      setKakaoNameInput('')
       setKakaoPhoneInput('')
       playSingingBowlSound()
       showToast(`🙏 성불하세요, ${existing.name} 불자님! 기존 소원사 계정과 카카오톡이 연동되었습니다.`)
@@ -832,11 +848,12 @@ export default function App() {
     }
 
     // 2) 신규 회원인 경우: 전화번호 뒤 8자리 아이디 + 초기비번 0000으로 즉시 생성!
+    const resolvedName = kakaoNameInput.trim() || nickname || '소원사 불자'
     const newMember = {
       code: rawCode8,
       phone: formatPhone11(kakaoPhoneInput),
       password_pin: '0000', // 대표님 지정: 초기 비밀번호 0000 고정
-      name: nickname || '소원사 불자',
+      name: resolvedName,
       dharma_name: '',
       birth_date: '',
       lunar_solar: 'solar',
@@ -865,10 +882,11 @@ export default function App() {
       supabase.from('members').upsert([newMember], { onConflict: 'code' }).then()
     }
     setKakaoPendingUser(null)
+    setKakaoNameInput('')
     setKakaoPhoneInput('')
     playSingingBowlSound()
-    showToast(`🎉 환영합니다, ${newMember.name} 불자님! 전화번호 계정(초기비번 0000)이 생성되어 자동 로그인되었습니다.`)
-    setActiveTab('home')
+    showToast(`🎉 환영합니다, ${newMember.name} 불자님! 아래에서 무료 1일 소원등을 바로 밝혀보세요.`)
+    navigateToFreeLanternForm()
   }
 
   // 발원문 접수일시 친화적 포맷팅 함수
@@ -2959,8 +2977,8 @@ export default function App() {
       supabase.from('members').upsert([newMember], { onConflict: 'code' }).then()
     }
     playSingingBowlSound()
-    showToast(`🎉 환영합니다, ${newMember.name} 불자님! 계정(비번 ${finalPw})이 자동 기억되어 로그인되었습니다.`)
-    setActiveTab('home')
+    showToast(`🎉 환영합니다, ${newMember.name} 불자님! 아래에서 무료 1일 소원등을 바로 밝혀보세요.`)
+    navigateToFreeLanternForm()
   }
 
   // 💬 카카오 1초 원클릭 자동 회원가입 & 로그인 핸들러 (카카오 공식 OAuth 인증)
@@ -5501,21 +5519,35 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="space-y-2 pt-1">
-                <label className="block text-xs font-bold text-[#3D3630]">
-                  휴대전화 번호 (필수)
-                </label>
-                <input
-                  type="tel"
-                  autoFocus
-                  value={kakaoPhoneInput}
-                  onChange={(e) => setKakaoPhoneInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleConfirmKakaoPhone()
-                  }}
-                  placeholder="010-0000-0000"
-                  className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#C59B27]/50 text-base font-bold text-[#1B1815] focus:outline-none focus:border-[#C59B27] text-center"
-                />
+              <div className="space-y-3 pt-1">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#3D3630]">
+                    축원 올릴 성함 <span className="text-[#9E7817] font-normal">(본명 권장 · 수정 가능)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={kakaoNameInput}
+                    onChange={(e) => setKakaoNameInput(e.target.value)}
+                    placeholder="성함을 입력해 주세요"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#C59B27]/50 text-sm font-bold text-[#1B1815] focus:outline-none focus:border-[#C59B27] text-center"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#3D3630]">
+                    휴대전화 번호 (필수)
+                  </label>
+                  <input
+                    type="tel"
+                    autoFocus
+                    value={kakaoPhoneInput}
+                    onChange={(e) => setKakaoPhoneInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleConfirmKakaoPhone()
+                    }}
+                    placeholder="010-0000-0000"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#C59B27]/50 text-base font-bold text-[#1B1815] focus:outline-none focus:border-[#C59B27] text-center"
+                  />
+                </div>
                 <p className="text-[11px] text-[#8C8071] text-center">
                   * 초기 비밀번호는 <strong>0000</strong>으로 자동 설정됩니다.
                 </p>
@@ -5527,12 +5559,13 @@ export default function App() {
                   onClick={handleConfirmKakaoPhone}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5D061] to-[#C59B27] text-black font-extrabold text-sm shadow-md hover:brightness-110 transition active:scale-95 cursor-pointer"
                 >
-                  소원사 모바일법당 입장하기 ▶
+                  가입 완료하고 무료 소원등 켜기 ▶
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setKakaoPendingUser(null)
+                    setKakaoNameInput('')
                     setKakaoPhoneInput('')
                   }}
                   className="w-full py-2 text-xs text-[#8C8071] hover:text-[#1B1815] transition"
