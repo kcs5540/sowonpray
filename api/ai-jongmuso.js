@@ -154,7 +154,7 @@ export default async function handler(req, res) {
 
       const generationConfig = {
         temperature: 0.4,
-        maxOutputTokens: 1000,
+        maxOutputTokens: 2500,
       }
       if (model.startsWith('gemini-2.5')) {
         generationConfig.thinkingConfig = { thinkingBudget: 0 }
