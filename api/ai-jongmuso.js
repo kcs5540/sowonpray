@@ -134,8 +134,8 @@ export default async function handler(req, res) {
   // 무료 티어 가성비·최신 모델 우선 시도 후 환경변수/백업 모델로 무중단 폴백
   const defaultModels = [
     'gemini-4-hydrogen',
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
     'gemini-3-flash-preview',
   ]
   const envModel = (process.env.GEMINI_MODEL || '').trim()
