@@ -230,7 +230,7 @@ export default function AiJongmusoChat({
 
     const fetchChunkBlobUrl = async (textChunk) => {
       try {
-        const res = await fetch(`/api/tts?v=2&text=${encodeURIComponent(textChunk)}`)
+        const res = await fetch(`/api/tts?voice=Kore&v=4&text=${encodeURIComponent(textChunk)}`)
         if (!res.ok) return null
         const blob = await res.blob()
         return URL.createObjectURL(blob)
@@ -366,7 +366,7 @@ export default function AiJongmusoChat({
     try {
       let blobUrl = promptAudioUrlRef.current
       if (!blobUrl) {
-        const res = await fetch(`/api/tts?v=2&text=${encodeURIComponent(promptText)}`)
+        const res = await fetch(`/api/tts?voice=Kore&v=4&text=${encodeURIComponent(promptText)}`)
         if (res.ok) {
           const blob = await res.blob()
           blobUrl = URL.createObjectURL(blob)
