@@ -712,7 +712,7 @@ export default function AiJongmusoChat({
 
     const recentHistory = messages
       .filter((m) => m.id !== 'welcome')
-      .slice(-6)
+      .slice(-4)
       .map((m) => ({ role: m.role, text: m.text }))
 
     setMessages((prev) => [...prev, userMsg])

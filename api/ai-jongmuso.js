@@ -113,7 +113,7 @@ export default async function handler(req, res) {
 
   const body = req.body && typeof req.body === 'object' ? req.body : {}
   const message = String(body.message || '').trim().slice(0, 600)
-  const history = Array.isArray(body.history) ? body.history.slice(-6) : []
+  const history = Array.isArray(body.history) ? body.history.slice(-4) : []
   const userName = String(body.userName || '').trim().slice(0, 30)
 
   if (!message) {
@@ -129,9 +129,17 @@ export default async function handler(req, res) {
     })
   }
 
-  const candidateModels = process.env.GEMINI_MODEL
-    ? [process.env.GEMINI_MODEL]
-    : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3-flash']
+  // 무료 티어 가성비·최신 모델 우선 시도 후 환경변수/백업 모델로 무중단 폴백
+  const defaultModels = [
+    'gemini-4-hydrogen',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3-flash-preview',
+  ]
+  const envModel = (process.env.GEMINI_MODEL || '').trim()
+  const candidateModels = Array.from(
+    new Set(envModel ? [...defaultModels, envModel] : defaultModels)
+  )
 
   const contents = []
   for (const turn of history) {
