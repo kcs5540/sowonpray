@@ -131,7 +131,7 @@ export default async function handler(req, res) {
 
   const candidateModels = process.env.GEMINI_MODEL
     ? [process.env.GEMINI_MODEL]
-    : ['gemini-3-flash-preview', 'gemini-3-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+    : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3-flash']
 
   const contents = []
   for (const turn of history) {
@@ -152,6 +152,14 @@ export default async function handler(req, res) {
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), 12000)
 
+      const generationConfig = {
+        temperature: 0.4,
+        maxOutputTokens: 1000,
+      }
+      if (model.startsWith('gemini-2.5')) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 }
+      }
+
       const upstream = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -167,10 +175,7 @@ export default async function handler(req, res) {
             ],
           },
           contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 450,
-          },
+          generationConfig,
         }),
       })
 
@@ -185,7 +190,8 @@ export default async function handler(req, res) {
       const data = await upstream.json()
       const reply =
         data?.candidates?.[0]?.content?.parts
-          ?.map((p) => p?.text || '')
+          ?.filter((p) => p && !p.thought && typeof p.text === 'string')
+          .map((p) => p.text)
           .join('')
           .trim() || ''
 

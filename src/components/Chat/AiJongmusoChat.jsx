@@ -292,6 +292,38 @@ export default function AiJongmusoChat({
     }
   }
 
+  const dedupeSpeechRepeat = (raw) => {
+    const cleaned = String(raw || '').replace(/\s+/g, ' ').trim()
+    if (!cleaned) return ''
+    const words = cleaned.split(' ')
+    const out = []
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i]
+      if (!w) continue
+      // 1어절 연속 중복 제거 (예: "소원등 소원등" -> "소원등")
+      if (out.length > 0 && out[out.length - 1] === w) continue
+      out.push(w)
+    }
+    // 2~5어절 구절 연속 반복 제거 (예: "오늘 마음이 오늘 마음이" -> "오늘 마음이")
+    let arr = out
+    for (let size = 5; size >= 2; size--) {
+      let changed = true
+      while (changed) {
+        changed = false
+        for (let i = 0; i + size * 2 <= arr.length; i++) {
+          const left = arr.slice(i, i + size).join(' ')
+          const right = arr.slice(i + size, i + size * 2).join(' ')
+          if (left === right) {
+            arr = [...arr.slice(0, i + size), ...arr.slice(i + size * 2)]
+            changed = true
+            break
+          }
+        }
+      }
+    }
+    return arr.join(' ')
+  }
+
   const clearVoiceTimers = () => {
     if (voiceAutoStopTimerRef.current) {
       clearTimeout(voiceAutoStopTimerRef.current)
@@ -406,6 +438,7 @@ export default function AiJongmusoChat({
         recognition.interimResults = true
         recognition.continuous = true
         recognitionRef.current = recognition
+        let sessionFinalText = ''
 
         recognition.onstart = () => {
           setIsListening(true)
@@ -430,19 +463,26 @@ export default function AiJongmusoChat({
         }
 
         recognition.onresult = (event) => {
-          let finalPart = ''
+          const startIdx = typeof event.resultIndex === 'number' ? event.resultIndex : 0
           let interimPart = ''
-          for (let i = 0; i < event.results.length; i++) {
-            const text = event.results[i][0]?.transcript || ''
+          for (let i = startIdx; i < event.results.length; i++) {
+            const text = (event.results[i][0]?.transcript || '').replace(/\s+/g, ' ').trim()
+            if (!text) continue
             if (event.results[i].isFinal) {
-              finalPart += text + ' '
+              if (!sessionFinalText.endsWith(text)) {
+                sessionFinalText = [sessionFinalText, text].filter(Boolean).join(' ').trim()
+              }
             } else {
-              interimPart += text
+              interimPart = text
             }
           }
           const base = finalTranscriptRef.current
-          const rawCombined = [base, finalPart.trim(), interimPart.trim()].filter(Boolean).join(' ').trim()
-          const combined = normalizeJongmusoVoiceText(rawCombined)
+          const mergedInterim =
+            interimPart && !sessionFinalText.endsWith(interimPart) && !base.endsWith(interimPart)
+              ? interimPart
+              : ''
+          const rawCombined = [base, sessionFinalText, mergedInterim].filter(Boolean).join(' ').trim()
+          const combined = normalizeJongmusoVoiceText(dedupeSpeechRepeat(rawCombined))
 
           if (combined) {
             hasSpokenInSessionRef.current = true
@@ -492,7 +532,9 @@ export default function AiJongmusoChat({
           recognitionRef.current = null
           // 브라우저가 일찍 끊더라도 사용자가 끄기 전이면 매끄럽게 이어서 듣기
           if (wantListeningRef.current) {
-            finalTranscriptRef.current = inputRef.current?.value?.trim() || finalTranscriptRef.current
+            finalTranscriptRef.current = dedupeSpeechRepeat(
+              inputRef.current?.value?.trim() || finalTranscriptRef.current
+            )
             setTimeout(() => {
               if (wantListeningRef.current) startRecognitionSession()
             }, 150)
