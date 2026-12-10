@@ -3075,6 +3075,15 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   : m
                 const displayPhone = isLevel3PrivacyMode ? maskPhoneForPrivacy(phone) : phone
                 const displayCode = isLevel3PrivacyMode ? maskCodeForPrivacy(m.code) : m.code
+                const referrerCode = m.parent_code ? String(m.parent_code) : ''
+                const rawReferrerName =
+                  referrerCode && referrerCode !== String(m.code)
+                    ? memberNameByCode[referrerCode] || `#${referrerCode}`
+                    : ''
+                const referrerLabel =
+                  rawReferrerName && isLevel3PrivacyMode && !rawReferrerName.startsWith('#')
+                    ? maskNameForPrivacy(rawReferrerName.split(' ')[0])
+                    : rawReferrerName
                 return (
                   <div
                     key={m.code || m.id}
@@ -3116,6 +3125,11 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[11px] text-[#7A6B58] flex-wrap">
                         <span className="font-medium text-[#40362C]">{displayPhone}</span>
+                        {referrerLabel && (
+                          <span className="text-[#6B5A42] bg-[#F6F1E6] px-1.5 py-0.2 rounded border border-[#E4D8C1] font-semibold text-[10px]">
+                            🔗 소개: {referrerLabel}
+                          </span>
+                        )}
                         {Number(m.believers_count) > 0 && (
                           <span className="text-sky-800 bg-sky-50 px-1.5 py-0.2 rounded border border-sky-200 font-bold text-[10px]">
                             인연신도 {m.believers_count}명

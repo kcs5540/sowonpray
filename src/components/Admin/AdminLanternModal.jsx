@@ -13,6 +13,7 @@ export default function AdminLanternModal({
   setAdminLanternWish,
   adminLanternPaid,
   setAdminLanternPaid,
+  canMarkPaid = true,
   onSubmit,
 }) {
   if (!lanternTargetMember) return null
@@ -130,14 +131,19 @@ export default function AdminLanternModal({
             <div className="p-3 rounded-2xl bg-white border border-[#E6DEC8] flex items-center justify-between">
               <div>
                 <span className="font-bold text-[11px] text-[#554E45] block">보시금 납부 상태</span>
-                <span className="text-[10px] text-[#8C8071]">사찰 정성 축원 봉안 (맞춤상담)</span>
+                <span className="text-[10px] text-[#8C8071]">
+                  {canMarkPaid ? '사찰 정성 축원 봉안 (맞춤상담)' : '3등급은 입금대기까지만 접수 가능 (1·2등급 완료 확정)'}
+                </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setAdminLanternPaid(true)}
+                  disabled={!canMarkPaid}
+                  onClick={() => canMarkPaid && setAdminLanternPaid(true)}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
-                    adminLanternPaid
+                    !canMarkPaid
+                      ? 'bg-[#F1ECE2] text-[#B3A899] border border-[#E5DEC9] cursor-not-allowed'
+                      : adminLanternPaid
                       ? 'bg-emerald-700 text-white shadow-sm'
                       : 'bg-[#FAF8F5] text-[#888888] border border-[#DDD4C4]'
                   }`}
@@ -148,7 +154,7 @@ export default function AdminLanternModal({
                   type="button"
                   onClick={() => setAdminLanternPaid(false)}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
-                    !adminLanternPaid
+                    !canMarkPaid || !adminLanternPaid
                       ? 'bg-amber-600 text-white shadow-sm'
                       : 'bg-[#FAF8F5] text-[#888888] border border-[#DDD4C4]'
                   }`}

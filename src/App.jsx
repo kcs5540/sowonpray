@@ -67,6 +67,7 @@ import {
   canAccessMobileAdmin,
   canAccessPcErp,
   isSuperAdmin,
+  getAdminLevel,
   formatMemberDisplay,
   getMemberBadgeLabel,
   getMemberDisplayTitle,
@@ -1625,6 +1626,23 @@ export default function App() {
     )
   }
 
+  // 📋 [관리자 직접 불사 등록 시 감사 로그(consultation_logs) 자동 기록]
+  const recordAdminPrayerAuditLog = async (prayerId, memoText) => {
+    if (!supabase || !prayerId || !memoText) return
+    try {
+      const authorName =
+        (currentUser && formatMemberDisplay(currentUser, { withHonorific: false })) || '종무소 관리자'
+      await supabase.from('consultation_logs').insert({
+        temple_id: DEFAULT_TEMPLE_ID,
+        prayer_id: String(prayerId),
+        author_code: currentUser?.code || null,
+        author_name: authorName,
+        action_type: 'system',
+        memo: memoText,
+      })
+    } catch (e) {}
+  }
+
   // 🪔 [종무행정 소원등 즉시 밝히기 처리 함수]
   const handleAdminLightLantern = async () => {
     if (!lanternTargetMember) return
@@ -1635,6 +1653,12 @@ export default function App() {
       prayer_100d: { name: '100일 특별기도', duration: 100, amount: 100000, badge: '100일 특별기도' },
       indeung_1yr: { name: '대웅전 1년 인등(가족등)', duration: 365, amount: 100000, badge: '1년 인등' },
     }[adminLanternType] || { name: '1일 소원등', duration: 1, amount: 0, badge: '1일 소원등 (무료)' }
+
+    const isPaidType = typeConfig.amount > 0
+    const adminLevel = getAdminLevel(currentUser)
+    const adminDisplayName =
+      (currentUser && formatMemberDisplay(currentUser, { withHonorific: false })) || '종무소 관리자'
+    const effectivePaid = isPaidType && Boolean(adminLanternPaid) && adminLevel !== 3
 
     const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '.')
     const newPrayer = {
@@ -1649,14 +1673,31 @@ export default function App() {
       duration_days: typeConfig.duration,
       family_members_count: lanternTargetMember.family_members?.length || 1,
       wish_text: adminLanternWish.trim() || PRAYER_CATEGORY_TEMPLATES[adminLanternCategory] || '지극정성으로 가내 평안과 소원성취를 발원합니다.',
-      status: 'prayed',
-      prayed_at: '종무소 대웅전 소원등 접수 (사시예불 축원 연동)',
+      status: !isPaidType ? 'prayed' : effectivePaid ? 'completed' : 'payment_pending',
+      prayed_at: !isPaidType
+        ? '종무소 대웅전 소원등 접수 (사시예불 축원 연동)'
+        : effectivePaid
+        ? '종무소 대웅전 입금완료 정식 접수 (사시예불 축원 연동)'
+        : '종무소 접수 (입금대기)',
+      ...(isPaidType
+        ? {
+            promised_amount: typeConfig.amount,
+            assigned_to_code: currentUser?.code || null,
+            assigned_to_name: adminDisplayName,
+          }
+        : {}),
       created_at: new Date().toISOString().replace('T', ' ').slice(0, 16),
     }
 
     setPrayers((prev) => [newPrayer, ...prev])
     if (supabase) {
       supabase.from('prayers').insert([newPrayer]).then()
+      if (isPaidType) {
+        recordAdminPrayerAuditLog(
+          newPrayer.id,
+          `[소원등 점등] ${adminDisplayName}님이 [${typeConfig.name}] 접수 (${effectivePaid ? `입금완료 · ${typeConfig.amount.toLocaleString()}원` : '입금대기'})`
+        )
+      }
     }
 
     // 신도 공덕수, 소원등 점등 상태 및 입금상태 실시간 업데이트
@@ -1671,8 +1712,8 @@ export default function App() {
             merit_count: (m.merit_count || 0) + 1,
             extra_data: {
               ...(m.extra_data || {}),
-              payment_status: typeConfig.amount === 0 ? 'settled' : adminLanternPaid ? 'settled' : 'pending',
-              payment_date: typeConfig.amount === 0 ? todayStr : adminLanternPaid ? todayStr : '',
+              payment_status: !isPaidType ? 'settled' : effectivePaid ? 'settled' : 'pending',
+              payment_date: !isPaidType ? todayStr : effectivePaid ? todayStr : '',
               recent_prayer_title: typeConfig.name,
               recent_prayer_date: todayStr,
               lantern_active_until: untilDate,
@@ -1716,6 +1757,7 @@ export default function App() {
       setAdminLanternWish={setAdminLanternWish}
       adminLanternPaid={adminLanternPaid}
       setAdminLanternPaid={setAdminLanternPaid}
+      canMarkPaid={getAdminLevel(currentUser) !== 3}
       onSubmit={handleAdminLightLantern}
     />
   )
@@ -4395,6 +4437,8 @@ export default function App() {
 
     // 인등 및 100일 기도: 완납 또는 일부 납부(분납) 시 즉시 대웅전 점등 및 사시예불 축원 명부에 자동 편성!
     if ((isIndeung || is100d) && isPaymentActive) {
+      const adminDisplayName =
+        (currentUser && formatMemberDisplay(currentUser, { withHonorific: false })) || '종무소 관리자'
       const newPrayer = {
         id: 'p-' + Date.now(),
         temple_id: DEFAULT_TEMPLE_ID,
@@ -4407,12 +4451,19 @@ export default function App() {
         duration_days: durDays,
         family_members_count: m.family_members?.length || 1,
         wish_text: settlementMemo || '지극정성으로 가내 평안과 소원성취를 발원합니다.',
-        status: 'prayed',
+        status: 'completed',
+        promised_amount: actualPaidAmount,
+        assigned_to_code: currentUser?.code || null,
+        assigned_to_name: adminDisplayName,
         prayed_at: '종무소 정식 접수 (사시예불 축원 연동)',
         created_at: new Date().toISOString().replace('T', ' ').slice(0, 16),
       }
       setPrayers((prev) => [newPrayer, ...prev])
-    setLatestSubmittedPrayerId(newPrayer.id)
+      setLatestSubmittedPrayerId(newPrayer.id)
+      recordAdminPrayerAuditLog(
+        newPrayer.id,
+        `[정산 등록] ${adminDisplayName}님이 ${actualPaidAmount.toLocaleString()}원 입금 확인 및 완료 처리함`
+      )
     }
 
     setSettlements((prev) => [newRecord, ...prev])
@@ -4526,14 +4577,17 @@ export default function App() {
       supabase.from('members').upsert([newMember], { onConflict: 'code' }).then()
     }
 
-    // 동시 기도 접수 처리 (1일등, 100일기도, 1년인등 등)
+    // 동시 기도 접수 처리 (1일등, 100일기도, 1년인등 등 — 유료 불사는 입금대기로 접수하여 미입금 완료 오인 방지)
     if (regPrayerType !== 'none') {
       const prayerConfig = {
-        lantern_1d: { category: '1일 소원등', duration: 1, status: 'prayed' },
-        prayer_100d: { category: '100일 특별기도', duration: 100, status: 'prayed' },
-        indeung_1yr: { category: '대웅전 1년 인등(가족등)', duration: 365, status: 'prayed' },
-        jesujae: { category: '생전예수재 황금위패', duration: null, status: 'completed' },
-      }[regPrayerType] || { category: '소원기도', duration: 7, status: 'prayed' }
+        lantern_1d: { category: '1일 소원등', duration: 1, status: 'prayed', isPaid: false },
+        prayer_100d: { category: '100일 특별기도', duration: 100, status: 'payment_pending', isPaid: true },
+        indeung_1yr: { category: '대웅전 1년 인등(가족등)', duration: 365, status: 'payment_pending', isPaid: true },
+        jesujae: { category: '생전예수재 황금위패', duration: null, status: 'payment_pending', isPaid: true },
+      }[regPrayerType] || { category: '소원기도', duration: 7, status: 'prayed', isPaid: false }
+
+      const adminDisplayName =
+        (currentUser && formatMemberDisplay(currentUser, { withHonorific: false })) || '종무소 관리자'
 
       const newPrayer = {
         id: 'p-' + Date.now(),
@@ -4552,13 +4606,25 @@ export default function App() {
             ? '대웅전 부처님 전에 1년 인등을 정성껏 밝히오니 온 가족 무병장수하고 사업번창을 발원합니다.'
             : '지극정성으로 가내 평안과 소원성취를 발원하옵니다.'),
         status: prayerConfig.status,
-        prayed_at: '종무소 현장 접수 (사시예불 축원 연동)',
+        ...(prayerConfig.isPaid
+          ? {
+              assigned_to_code: currentUser?.code || null,
+              assigned_to_name: adminDisplayName,
+            }
+          : {}),
+        prayed_at: prayerConfig.isPaid ? '종무소 현장 접수 (입금대기)' : '종무소 현장 접수 (사시예불 축원 연동)',
         created_at: new Date().toISOString().replace('T', ' ').slice(0, 16),
       }
 
       setPrayers((prev) => [newPrayer, ...prev])
       if (supabase) {
         supabase.from('prayers').insert([newPrayer]).then()
+        if (prayerConfig.isPaid) {
+          recordAdminPrayerAuditLog(
+            newPrayer.id,
+            `[신도 등록] ${adminDisplayName}님이 [${prayerConfig.category}] 동시 접수 (입금대기)`
+          )
+        }
       }
     }
 
