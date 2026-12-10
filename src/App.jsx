@@ -6411,10 +6411,10 @@ export default function App() {
             </div>
             <div className="space-y-0.5 pt-1">
               <p className="text-[10.5px] font-semibold text-[#5C5349]">
-                전산 개발 및 총괄: 제주AI파트너
+                모바일법당 플랫폼 개발·운영: 제주AI파트너
               </p>
               <p className="tracking-wider text-[#9A8F82] text-[10px]">
-                Platform © Jeju AI Partner. All rights reserved.
+                저작권 등록 제 C-2026-057215 호 · © Jeju AI Partner. All rights reserved.
               </p>
             </div>
           </footer>
