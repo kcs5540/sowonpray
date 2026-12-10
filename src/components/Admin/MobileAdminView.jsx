@@ -3080,10 +3080,15 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   referrerCode && referrerCode !== String(m.code)
                     ? memberNameByCode[referrerCode] || `#${referrerCode}`
                     : ''
+                const referrerShortName = rawReferrerName
+                  ? rawReferrerName.startsWith('#')
+                    ? rawReferrerName
+                    : rawReferrerName.split(/[\s(]/)[0]
+                  : ''
                 const referrerLabel =
-                  rawReferrerName && isLevel3PrivacyMode && !rawReferrerName.startsWith('#')
-                    ? maskNameForPrivacy(rawReferrerName.split(' ')[0])
-                    : rawReferrerName
+                  referrerShortName && isLevel3PrivacyMode && !referrerShortName.startsWith('#')
+                    ? maskNameForPrivacy(referrerShortName)
+                    : referrerShortName
                 return (
                   <div
                     key={m.code || m.id}
