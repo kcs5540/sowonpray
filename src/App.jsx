@@ -6378,14 +6378,14 @@ export default function App() {
         {/* 통합 공식 푸터 ([신행홈] 탭에서만 노출 · 장식 없는 미니멀 타이포그래피) */}
         {activeTab === 'home' && (
           <footer className="px-4 py-5 text-center text-[11px] text-[#786E63] border-t border-[#EAE2D3] space-y-2">
-            <div className="space-y-0.5 leading-relaxed">
-              <div className="font-serif-kr font-bold text-[#231F1C] text-sm tracking-wide">
+            <div className="space-y-1 leading-relaxed">
+              <div className="font-serif-kr font-bold text-[#231F1C] text-base tracking-wide">
                 제주 소원사
               </div>
-              <p className="text-[11px] text-[#6E655C]">
+              <p className="text-xs text-[#6E655C]">
                 제주특별자치도 제주시 죽성서길 75 (오등동 935)
               </p>
-              <p className="text-[11px] text-[#5C5349]">
+              <p className="text-xs font-medium text-[#5C5349]">
                 종무소 <a href="tel:064-805-2007" className="hover:text-[#8A6510]">064-805-2007</a> · <a href="tel:010-4912-1083" className="hover:text-[#8A6510]">010-4912-1083</a>
               </p>
             </div>
