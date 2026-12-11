@@ -192,9 +192,9 @@ export async function notifyPrayerSubmission({
     .map((p) => p.trim())
     .filter(Boolean)
 
-  // (1) 종무소 관리자(010-4912-1083)에게 신규 접수 즉시 알림
-  if (config.autoNotifyAdmin) {
-    const adminMsg = `[제주소원사 ${isPaidPrayer ? '불사·기도접수' : '소원등접수'}]\n▶ 신청자: ${believerName}\n▶ 연락처: ${believerPhone}\n▶ 종목: ${category}\n▶ 발원문: ${String(wishText || '').slice(0, 90)}`
+  // (1) 종무소 관리자(010-4912-1083)에게 신규 접수 즉시 알림 (유료 불사·기도만 발송, 무료 1일 소원등 제외로 비용 절감)
+  if (config.autoNotifyAdmin && isPaidPrayer) {
+    const adminMsg = `[제주소원사 불사·기도접수]\n▶ 신청자: ${believerName}\n▶ 연락처: ${believerPhone}\n▶ 종목: ${category}\n▶ 발원문: ${String(wishText || '').slice(0, 90)}`
     adminPhones.forEach((admPhone) => {
       messages.push({
         to: admPhone,
