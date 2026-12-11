@@ -33,6 +33,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import TodayChugwonPrintModal from '../PrintModals/TodayChugwonPrintModal'
+import NewMemberNotifySettingsCard from './NewMemberNotifySettingsCard'
 import { notifySasiYebulCompletion } from '../../lib/smsNotifier'
 import { supabase, computeZodiacAndGanji } from '../../lib/supabase'
 import {
@@ -3409,6 +3410,14 @@ ${m.name} 불자님, 안녕하십니까.`
         {/* ============================================================== */}
         {activeTab === 'merit_policy' && isMasterOrTempleAdmin && (
           <div className="space-y-3">
+            {/* 신규회원 가입 단문(SMS) 알림 수신 번호 설정 */}
+            <NewMemberNotifySettingsCard
+              supabase={supabase}
+              templeId="sowonsa"
+              theme="light"
+              showToast={showToast}
+            />
+
             {/* 상단 안내 카드 */}
             <div className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs flex items-center justify-between gap-2">
               <div>

@@ -29,7 +29,8 @@ import {
   SOWONSA_HWAJU_LIST,
   PRAYER_CATEGORIES,
 } from '../../lib/sowonsaLegacyData'
-import { computeZodiacAndGanji } from '../../lib/supabase'
+import { supabase, computeZodiacAndGanji } from '../../lib/supabase'
+import NewMemberNotifySettingsCard from './NewMemberNotifySettingsCard'
 import {
   getSmsConfig,
   saveSmsConfig,
@@ -2239,6 +2240,13 @@ export default function DeskERPView({
                       />
                     </label>
                   </div>
+
+                  <NewMemberNotifySettingsCard
+                    supabase={supabase}
+                    templeId="sowonsa"
+                    theme="dark"
+                    showToast={showToast}
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>

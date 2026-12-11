@@ -1,0 +1,237 @@
+import crypto from 'crypto'
+
+/**
+ * Supabase Database Webhook (members 테이블 INSERT) 수신 → 신규회원 단문(SMS) 알림 발송 API
+ * - 비용 절감을 위해 90바이트(EUC-KR 기준) 이하 단문 SMS로만 발송 (type: 'SMS' 강제)
+ * - 종무소 PC 수동 등록 / 관리자 수동 등록 / 구형 전산 엑셀 일괄 이관은 자동 제외
+ * - 수신 번호 목록은 Supabase temples.new_member_notify_phones 컬럼에서 실시간 조회
+ */
+
+function cleanPhone(p) {
+  return String(p || '').replace(/[^0-9]/g, '')
+}
+
+function getEucKrByteLength(str) {
+  let bytes = 0
+  for (const ch of String(str || '')) {
+    bytes += ch.charCodeAt(0) > 127 ? 2 : 1
+  }
+  return bytes
+}
+
+function truncateToMaxBytes(str, maxBytes = 90) {
+  let bytes = 0
+  let result = ''
+  for (const ch of String(str || '')) {
+    const chBytes = ch.charCodeAt(0) > 127 ? 2 : 1
+    if (bytes + chBytes > maxBytes) break
+    result += ch
+    bytes += chBytes
+  }
+  return result
+}
+
+function makeSolapiAuthHeader(apiKey, apiSecret) {
+  const date = new Date().toISOString()
+  const salt = crypto.randomBytes(16).toString('hex')
+  const signature = crypto
+    .createHmac('sha256', apiSecret)
+    .update(date + salt)
+    .digest('hex')
+  return `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`
+}
+
+function buildShortSmsText({ name, phone, recommenderLabel }) {
+  const safeName = String(name || '신규불자').trim().slice(0, 10)
+  const safePhone = cleanPhone(phone)
+  const safeRec = String(recommenderLabel || '직접유입').trim().slice(0, 12)
+  const raw = `[소원사 신규회원]\n${safeName} ${safePhone}\n추천:${safeRec}`
+  if (getEucKrByteLength(raw) <= 90) return raw
+  return truncateToMaxBytes(raw, 90)
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Method Not Allowed' })
+  }
+
+  // 1. 웹훅 보안키 검증 (설정되어 있는 경우)
+  const expectedSecret = (process.env.SUPABASE_WEBHOOK_SECRET || '').trim()
+  if (expectedSecret) {
+    const incomingSecret = String(
+      req.headers['x-webhook-secret'] || req.query?.secret || ''
+    ).trim()
+    if (incomingSecret !== expectedSecret) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized webhook secret' })
+    }
+  }
+
+  try {
+    const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}
+    const eventType = String(payload.type || '').toUpperCase()
+    const tableName = String(payload.table || '').toLowerCase()
+    const record = payload.record || null
+
+    if (eventType !== 'INSERT' || tableName !== 'members' || !record) {
+      return res.status(200).json({ ok: true, mode: 'ignored', reason: 'not_members_insert' })
+    }
+
+    // 2. 종무소 수동 입력 / 엑셀 일괄 이관 제외 (온라인 신규 유입만 발송)
+    const extra = record.extra_data && typeof record.extra_data === 'object' ? record.extra_data : {}
+    if (
+      extra.imported_from_excel === true ||
+      extra.registered_by === 'jongmuso_pc' ||
+      extra.registered_by === 'admin_manual'
+    ) {
+      return res.status(200).json({ ok: true, mode: 'skipped', reason: 'manual_or_excel_import' })
+    }
+
+    const memberPhone = cleanPhone(record.phone)
+    if (memberPhone.length < 9) {
+      return res.status(200).json({ ok: true, mode: 'skipped', reason: 'invalid_member_phone' })
+    }
+
+    const templeId = String(record.temple_id || 'sowonsa').trim()
+    const supabaseUrl = (
+      process.env.SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL ||
+      'https://vmaqsnijfiiymhqmmuic.supabase.co'
+    ).trim()
+    const supabaseKey = (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      ''
+    ).trim()
+
+    // 3. 사찰별 수신 번호 목록 및 알림 활성화 여부 조회
+    let notifyPhonesRaw = process.env.NEW_MEMBER_NOTIFY_PHONES || '010-4912-1083'
+    let notifyEnabled = true
+    let recommenderLabel = '직접유입'
+
+    if (supabaseUrl && supabaseKey) {
+      const headers = {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+      }
+
+      try {
+        const templeRes = await fetch(
+          `${supabaseUrl}/rest/v1/temples?id=eq.${encodeURIComponent(templeId)}&select=id,mobile_phone,new_member_notify_phones,new_member_notify_enabled&limit=1`,
+          { headers }
+        )
+        if (templeRes.ok) {
+          const rows = await templeRes.json()
+          const temple = Array.isArray(rows) ? rows[0] : null
+          if (temple) {
+            if (temple.new_member_notify_enabled === false) {
+              notifyEnabled = false
+            }
+            if (temple.new_member_notify_phones && String(temple.new_member_notify_phones).trim()) {
+              notifyPhonesRaw = String(temple.new_member_notify_phones)
+            } else if (temple.mobile_phone && String(temple.mobile_phone).trim()) {
+              notifyPhonesRaw = String(temple.mobile_phone)
+            }
+          }
+        }
+      } catch (err) {
+        console.error('temples lookup error:', err)
+      }
+
+      if (!notifyEnabled) {
+        return res.status(200).json({ ok: true, mode: 'skipped', reason: 'notify_disabled_in_temple' })
+      }
+
+      // 추천인 이름 간단 조회
+      const parentCode = String(record.parent_code || '').trim()
+      if (parentCode) {
+        try {
+          const parentRes = await fetch(
+            `${supabaseUrl}/rest/v1/members?code=eq.${encodeURIComponent(parentCode)}&select=name&limit=1`,
+            { headers }
+          )
+          if (parentRes.ok) {
+            const pRows = await parentRes.json()
+            if (Array.isArray(pRows) && pRows[0]?.name) {
+              recommenderLabel = pRows[0].name
+            }
+          }
+        } catch (err) {
+          console.error('parent lookup error:', err)
+        }
+      }
+    }
+
+    const targetPhones = Array.from(
+      new Set(
+        String(notifyPhonesRaw || '')
+          .split(',')
+          .map((p) => cleanPhone(p))
+          .filter((p) => p.length >= 9)
+      )
+    )
+
+    if (targetPhones.length === 0) {
+      return res.status(200).json({ ok: true, mode: 'skipped', reason: 'no_target_phones' })
+    }
+
+    // 4. 솔라피 단문 SMS 발송
+    const apiKey = (process.env.SOLAPI_API_KEY || '').trim()
+    const apiSecret = (process.env.SOLAPI_API_SECRET || '').trim()
+    const sender = cleanPhone(process.env.SOLAPI_SENDER_PHONE || '01033065540')
+
+    if (!apiKey || !apiSecret) {
+      return res.status(200).json({
+        ok: true,
+        mode: 'simulated',
+        reason: 'missing_solapi_keys',
+        targets: targetPhones,
+      })
+    }
+
+    const smsText = buildShortSmsText({
+      name: record.name,
+      phone: memberPhone,
+      recommenderLabel,
+    })
+
+    const messages = targetPhones.map((to) => ({
+      to,
+      from: sender,
+      type: 'SMS',
+      text: smsText,
+    }))
+
+    const solapiRes = await fetch('https://api.solapi.com/messages/v4/send-many', {
+      method: 'POST',
+      headers: {
+        Authorization: makeSolapiAuthHeader(apiKey, apiSecret),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ messages }),
+    })
+    const solapiData = await solapiRes.json().catch(() => ({}))
+
+    if (!solapiRes.ok) {
+      return res.status(502).json({
+        ok: false,
+        error: solapiData?.errorMessage || `Solapi HTTP ${solapiRes.status}`,
+        details: solapiData,
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mode: 'live',
+      sentCount: targetPhones.length,
+      byteLength: getEucKrByteLength(smsText),
+      solapiData,
+    })
+  } catch (error) {
+    console.error('webhook-new-member error:', error)
+    return res.status(500).json({
+      ok: false,
+      error: error?.message || 'Internal Server Error',
+    })
+  }
+}

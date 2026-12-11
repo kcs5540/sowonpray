@@ -4158,7 +4158,7 @@ export default function App() {
       merit_count: 0,
       believers_count: 0,
       wipae_count: 0,
-      extra_data: {},
+      extra_data: { registered_by: 'admin_manual' },
     }
     setMembers((prev) => [created, ...prev])
     if (supabase) {
