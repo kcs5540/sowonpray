@@ -198,7 +198,6 @@ export default async function handler(req, res) {
     const messages = targetPhones.map((to) => ({
       to,
       from: sender,
-      type: 'SMS',
       text: smsText,
     }))
 
@@ -213,9 +212,10 @@ export default async function handler(req, res) {
     const solapiData = await solapiRes.json().catch(() => ({}))
 
     if (!solapiRes.ok) {
+      console.error('Solapi SMS failed:', solapiRes.status, JSON.stringify(solapiData), 'sender:', sender, 'targets:', targetPhones)
       return res.status(502).json({
         ok: false,
-        error: solapiData?.errorMessage || `Solapi HTTP ${solapiRes.status}`,
+        error: solapiData?.errorMessage || solapiData?.message || `Solapi HTTP ${solapiRes.status}`,
         details: solapiData,
       })
     }
