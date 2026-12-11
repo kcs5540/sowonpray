@@ -133,16 +133,29 @@ export default async function handler(req, res) {
         sentCount += alimtalkMessages.length
       }
 
-      // 2) 일반 SMS는 별도 발송 (알림톡 전용 키일 경우 SMS 실패해도 알림톡 성공 결과 유지)
+      // 2) 일반 SMS는 별도 발송 (SOLAPI_SMS_RELAY_URL 설정 시 고정 IP 중계 서버 경유)
       if (smsMessages.length > 0) {
-        const r = await fetch('https://api.solapi.com/messages/v4/send-many', {
-          method: 'POST',
-          headers: {
-            Authorization: makeAuthHeader(),
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ messages: smsMessages }),
-        })
+        const smsAuthHeader = makeAuthHeader()
+        const relayUrl = (process.env.SOLAPI_SMS_RELAY_URL || '').trim()
+        const relaySecret = (process.env.SOLAPI_SMS_RELAY_SECRET || '').trim()
+
+        const r = relayUrl
+          ? await fetch(relayUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(relaySecret ? { 'x-relay-secret': relaySecret } : {}),
+              },
+              body: JSON.stringify({ authHeader: smsAuthHeader, messages: smsMessages }),
+            })
+          : await fetch('https://api.solapi.com/messages/v4/send-many', {
+              method: 'POST',
+              headers: {
+                Authorization: smsAuthHeader,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ messages: smsMessages }),
+            })
         const data = await r.json().catch(() => ({}))
         if (r.ok) {
           smsResult = data

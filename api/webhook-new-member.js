@@ -201,14 +201,27 @@ export default async function handler(req, res) {
       text: smsText,
     }))
 
-    const solapiRes = await fetch('https://api.solapi.com/messages/v4/send-many', {
-      method: 'POST',
-      headers: {
-        Authorization: makeSolapiAuthHeader(apiKey, apiSecret),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ messages }),
-    })
+    const authHeader = makeSolapiAuthHeader(apiKey, apiSecret)
+    const relayUrl = (process.env.SOLAPI_SMS_RELAY_URL || '').trim()
+    const relaySecret = (process.env.SOLAPI_SMS_RELAY_SECRET || '').trim()
+
+    const solapiRes = relayUrl
+      ? await fetch(relayUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(relaySecret ? { 'x-relay-secret': relaySecret } : {}),
+          },
+          body: JSON.stringify({ authHeader, messages }),
+        })
+      : await fetch('https://api.solapi.com/messages/v4/send-many', {
+          method: 'POST',
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ messages }),
+        })
     const solapiData = await solapiRes.json().catch(() => ({}))
 
     if (!solapiRes.ok) {
