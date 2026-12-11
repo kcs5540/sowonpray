@@ -101,6 +101,10 @@
      - ② **담당자 배정·책임 분리**: `상담중`/`입금대기` 전환 시 자동 담당 선점, 1·2등급 담당 이관 드롭다운, 3등급 최종 `완료` 확정 제한(입금대기까지 허용), `내 담당만` 필터
      - ③ **사찰 종무소 실무 특화**: 안내금액·입금예정자명·재연락예정일 저장, `🚨 24h 경과` 방치 경고, 카드 상단 `🔗 원천 추천 포교사` 자동 표기
      - ④ **원터치 빠른 메모 6종 + 영구 감사 타임라인**: `[상담일지]`(흰색)와 `[시스템]` 자동 변경 로그(하늘색, 담당자 `이전 → 이후` 이력 포함) 시각 구분 및 수정·삭제 불가 영구 기록.
+7. **2026-12-11: 신규회원 단문(SMS) 웹훅 알림 & 닷홈 고정 IP 중계 서버 개통 (`cf4fc15`, `0631a87`)**:
+   - **Supabase Database Webhook + Vercel API (`api/webhook-new-member.js`)**: 온라인 신규 가입(`INSERT`) 시 90바이트 이하 단문 SMS 자동 발송 (종무소 수동 등록·엑셀 이관 자동 제외).
+   - **관리자 수신 번호 추가·삭제 UI (`NewMemberNotifySettingsCard.jsx`)**: `temples.new_member_notify_phones` / `new_member_notify_enabled` 컬럼(`supabase_upgrade_notify_phones.sql`)과 연동해 모바일 관제 센터·종무소 ERP에서 직접 수신 번호 추가/삭제/ON·OFF 가능.
+   - **닷홈 고정 IP 중계 서버 구축 (`scripts/solapi-relay.php` → `csjeju.dothome.co.kr`, IP `112.175.185.134`)**: 솔라피 SMS의 클라우드 IP 제한을 우회하여 `webhook-new-member.js`와 `send-sms.js` 모든 일반 SMS 발송 개통 (상세 세팅 매뉴얼: `docs/NEW_MEMBER_SMS_INFRA.md` 영구 보존).
 
 ---
 
