@@ -110,9 +110,9 @@ export default async function handler(req, res) {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify({
-          title: '🔔 [테스트] 제주 소원사 무료 푸시 정상!',
-          body: '신규 회원이 가입하면 이처럼 통신비 0원으로 즉시 알림이 옵니다.',
-          tag: 'sowonsa-test-push',
+          title: '🪔 [소원사 신규회원] 테스트 님',
+          body: '연락처: 01012345678 · 추천: 직접유입',
+          tag: `new-member-test-${Date.now()}`,
           url: '/?openAdmin=members',
         })
       )
