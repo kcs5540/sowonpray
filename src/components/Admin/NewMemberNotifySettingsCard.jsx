@@ -270,13 +270,13 @@ export default function NewMemberNotifySettingsCard({
     <div className="space-y-3">
       {/* 1. 무료 웹 푸시 알림 카드 */}
       <div
-        className={`rounded-xl border p-3.5 shadow-xs space-y-2.5 ${
+        className={`rounded-xl border p-3.5 shadow-xs ${
           isDark
             ? 'bg-emerald-950/30 border-emerald-500/35'
             : 'bg-white border-emerald-200 border-l-4 border-l-emerald-600'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
@@ -306,19 +306,15 @@ export default function NewMemberNotifySettingsCard({
             type="button"
             onClick={handleToggleWebPush}
             disabled={pushBusy}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 ${
               pushSubscribed
-                ? isDark
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                : 'bg-[#C59B27] hover:bg-[#B2891F] text-white'
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : isDark
+                  ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
+                  : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
             }`}
           >
-            {pushBusy
-              ? '처리 중...'
-              : pushSubscribed
-                ? '🔔 이 기기 푸시 켜짐 (해제)'
-                : '🔕 이 기기 무료 푸시 켜기'}
+            {pushBusy ? '처리중' : pushSubscribed ? '푸시 ON' : '푸시 OFF'}
           </button>
         </div>
       </div>
