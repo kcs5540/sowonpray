@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { BellRing, Plus, X, Save, RefreshCw, Smartphone } from 'lucide-react'
+import { getAdminLevel } from '../../lib/memberDisplay'
 
 const VAPID_PUBLIC_KEY =
   import.meta.env.VITE_VAPID_PUBLIC_KEY ||
@@ -55,6 +56,7 @@ export default function NewMemberNotifySettingsCard({
   currentUser = null,
   showToast = () => {},
 }) {
+  const canManageSms = getAdminLevel(currentUser) === 1
   const [phones, setPhones] = useState(['010-4912-1083'])
   const [enabled, setEnabled] = useState(true)
   const [phoneInput, setPhoneInput] = useState('')
@@ -230,6 +232,10 @@ export default function NewMemberNotifySettingsCard({
   }, [loadSettings])
 
   const persistToDb = async (nextPhones, nextEnabled, successMsg) => {
+    if (!canManageSms) {
+      showToast('⚠️ 유료 SMS 설정은 1등급 최고 관리자만 변경할 수 있습니다.')
+      return false
+    }
     if (!supabase) {
       showToast('DB 연결을 확인할 수 없습니다.')
       return false
@@ -362,7 +368,8 @@ export default function NewMemberNotifySettingsCard({
         </div>
       </div>
 
-      {/* 2. 단문(SMS) 문자 알림 카드 */}
+      {/* 2. 단문(SMS) 문자 알림 카드 (1등급 최고 관리자 전용) */}
+      {canManageSms && (
       <div
         className={
           isDark
@@ -505,6 +512,7 @@ export default function NewMemberNotifySettingsCard({
         </button>
       </div>
       </div>
+      )}
     </div>
   )
 }

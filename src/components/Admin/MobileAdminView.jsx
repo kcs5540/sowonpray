@@ -195,10 +195,10 @@ export default function MobileAdminView({
   }
 
   useEffect(() => {
-    if (activeTab === 'merit_policy' && isMasterOrTempleAdmin) {
+    if (activeTab === 'merit_policy' && myAdminLevel === 1) {
       loadMeritPolicyData()
     }
-  }, [activeTab, isMasterOrTempleAdmin])
+  }, [activeTab, myAdminLevel])
 
   // ① 웹앱 실시간 알림: 모바일 관제 센터가 열려 있을 때 신규회원 가입 즉시 소리·토스트·목록 반영
   useEffect(() => {
@@ -1759,8 +1759,8 @@ export default function MobileAdminView({
             </div>
           </button>
 
-          {/* 6) 공덕설정 탭 (최고관리자 / 사찰관리자 전용) */}
-          {isMasterOrTempleAdmin && (
+          {/* 6) 설정 탭 (1·2·3등급 모두 무료 푸시 사용 가능 / 2·3번은 1등급 전용) */}
+          {myAdminLevel >= 1 && myAdminLevel <= 3 && (
             <button
               type="button"
               onClick={() => setActiveTab('merit_policy')}
@@ -3467,9 +3467,9 @@ ${m.name} 불자님, 안녕하십니까.`
         )}
 
         {/* ============================================================== */}
-        {/* 탭 6: SaaS 사찰별 공덕 단가·한도·적용시점 설정 (관리자 전용) */}
+        {/* 탭 6: 설정 (1. 무료 푸시는 1·2·3등급 공통 / 2. 유료 SMS & 3. 공덕 정책은 1등급 전용) */}
         {/* ============================================================== */}
-        {activeTab === 'merit_policy' && isMasterOrTempleAdmin && (
+        {activeTab === 'merit_policy' && myAdminLevel >= 1 && myAdminLevel <= 3 && (
           <div className="space-y-3">
             {/* 신규회원 가입 단문(SMS) 및 무료 웹 푸시 알림 설정 */}
             <NewMemberNotifySettingsCard
@@ -3480,7 +3480,8 @@ ${m.name} 불자님, 안녕하십니까.`
               showToast={showToast}
             />
 
-            {/* 3. 공덕 단가 · 한도 설정 통합 카드 (헤더 + 폼 + 변경 이력) */}
+            {/* 3. 공덕 단가 · 한도 설정 통합 카드 (1등급 최고 관리자 전용) */}
+            {myAdminLevel === 1 && (
             <div className="bg-white rounded-xl border border-[#DDD3BF] border-l-4 border-l-[#7A6F5D] p-3.5 shadow-xs space-y-3">
               <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#EFE9DC]">
                 <div>
@@ -3772,6 +3773,7 @@ ${m.name} 불자님, 안녕하십니까.`
                 )}
               </div>
             </div>
+            )}
           </div>
         )}
       </main>
