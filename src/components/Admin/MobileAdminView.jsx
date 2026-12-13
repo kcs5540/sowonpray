@@ -1772,7 +1772,7 @@ export default function MobileAdminView({
             >
               <div className="flex items-center gap-1 text-[12px] sm:text-xs font-bold leading-tight whitespace-nowrap">
                 <SlidersHorizontal className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'merit_policy' ? 'text-amber-700' : 'text-[#7A6F5D]'}`} />
-                <span>공덕설정</span>
+                <span>설정</span>
               </div>
             </button>
           )}
@@ -3480,14 +3480,19 @@ ${m.name} 불자님, 안녕하십니까.`
               showToast={showToast}
             />
 
-            {/* 상단 안내 카드 */}
-            <div className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs flex items-center justify-between gap-2">
+            {/* 3. 공덕 단가 · 한도 설정 카드 */}
+            <div className="bg-white rounded-xl border border-[#DDD3BF] border-l-4 border-l-[#7A6F5D] p-3.5 shadow-xs flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-xs sm:text-sm font-bold text-[#2E2214] font-serif-kr flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-4 h-4 text-[#C59B27]" />
-                  <span>사찰별 공덕 단가 · 한도 설정</span>
-                </h3>
-                <p className="text-[10.5px] text-[#7A6F5D] mt-0.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-1.5 py-0.5 rounded bg-[#7A6F5D] text-white text-[10px] font-extrabold">
+                    3. 공덕 정책
+                  </span>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#2E2214] font-serif-kr flex items-center gap-1">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#C59B27]" />
+                    <span>공덕 단가 · 한도 설정</span>
+                  </h3>
+                </div>
+                <p className="text-[11px] text-[#7A6F5D] mt-1">
                   즉시 적용 또는 특정 날짜·시간 예약 변경이 가능하며 모든 변경 이력이 보관됩니다.
                 </p>
               </div>

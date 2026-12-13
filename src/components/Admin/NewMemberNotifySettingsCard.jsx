@@ -267,72 +267,93 @@ export default function NewMemberNotifySettingsCard({
   const isDark = theme === 'dark'
 
   return (
-    <div
-      className={
-        isDark
-          ? 'p-3.5 rounded-2xl bg-black/35 border border-[#C59B27]/30 space-y-3'
-          : 'bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-3'
-      }
-    >
-      {/* 0원 무료 스마트폰·PC 웹 푸시 알림 설정 */}
+    <div className="space-y-3">
+      {/* 1. 무료 웹 푸시 알림 카드 */}
       <div
-        className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+        className={`rounded-xl border p-3.5 shadow-xs space-y-2.5 ${
           isDark
-            ? 'bg-emerald-950/30 border-emerald-500/30'
-            : 'bg-emerald-50/80 border-emerald-200'
+            ? 'bg-emerald-950/30 border-emerald-500/35'
+            : 'bg-white border-emerald-200 border-l-4 border-l-emerald-600'
         }`}
       >
-        <div className="min-w-0">
-          <div
-            className={`text-xs font-bold flex items-center gap-1.5 ${
-              isDark ? 'text-emerald-300' : 'text-emerald-900'
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5 shrink-0" />
-            <span>무료 웹 푸시 알림 (통신비 0원 · 등록 기기 {pushCount}대)</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
+                1. 무료 푸시
+              </span>
+              <h4
+                className={`text-xs sm:text-sm font-bold flex items-center gap-1 ${
+                  isDark ? 'text-emerald-300' : 'text-[#1E1914] font-serif-kr'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>신규회원 무료 웹 푸시 알림</span>
+              </h4>
+              <span
+                className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded-full ${
+                  isDark ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-50 text-emerald-700'
+                }`}
+              >
+                등록 {pushCount}대
+              </span>
+            </div>
+            <p className={`text-[11px] mt-1 ${isDark ? 'text-emerald-200/80' : 'text-[#6E655C]'}`}>
+              통신비 0원 · 앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
+            </p>
           </div>
-          <p className={`text-[10.5px] mt-0.5 ${isDark ? 'text-emerald-200/80' : 'text-emerald-800/80'}`}>
-            앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleToggleWebPush}
-          disabled={pushBusy}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-            pushSubscribed
-              ? isDark
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-              : 'bg-[#C59B27] hover:bg-[#B2891F] text-white'
-          }`}
-        >
-          {pushBusy
-            ? '처리 중...'
-            : pushSubscribed
-              ? '🔔 이 기기 푸시 켜짐 (해제)'
-              : '🔕 이 기기 무료 푸시 켜기'}
-        </button>
-      </div>
-
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h4
-            className={`text-xs sm:text-sm font-bold flex items-center gap-1.5 ${
-              isDark ? 'text-[#F5D061]' : 'text-[#2E2214] font-serif-kr'
-            }`}
-          >
-            <BellRing className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>단문(SMS) 문자 알림 수신 번호 (선택 · 건당 약 20원)</span>
-          </h4>
-          <p className={`text-[10.5px] mt-0.5 ${isDark ? 'text-[#A69B8D]' : 'text-[#7A6F5D]'}`}>
-            무료 푸시만 쓰실 경우 아래 스위치를 OFF로 꺼두시면 문자 비용이 나가지 않습니다.
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={loadSettings}
+            onClick={handleToggleWebPush}
+            disabled={pushBusy}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+              pushSubscribed
+                ? isDark
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                : 'bg-[#C59B27] hover:bg-[#B2891F] text-white'
+            }`}
+          >
+            {pushBusy
+              ? '처리 중...'
+              : pushSubscribed
+                ? '🔔 이 기기 푸시 켜짐 (해제)'
+                : '🔕 이 기기 무료 푸시 켜기'}
+          </button>
+        </div>
+      </div>
+
+      {/* 2. 단문(SMS) 문자 알림 카드 */}
+      <div
+        className={
+          isDark
+            ? 'p-3.5 rounded-2xl bg-black/35 border border-[#C59B27]/30 space-y-3'
+            : 'bg-white rounded-xl border border-[#DDD3BF] border-l-4 border-l-[#C59B27] p-3.5 shadow-xs space-y-3'
+        }
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-1.5 py-0.5 rounded bg-[#C59B27] text-white text-[10px] font-extrabold">
+                2. 유료 SMS
+              </span>
+              <h4
+                className={`text-xs sm:text-sm font-bold flex items-center gap-1 ${
+                  isDark ? 'text-[#F5D061]' : 'text-[#2E2214] font-serif-kr'
+                }`}
+              >
+                <BellRing className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
+                <span>단문(SMS) 문자 알림 수신 번호</span>
+              </h4>
+            </div>
+            <p className={`text-[11px] mt-1 ${isDark ? 'text-[#A69B8D]' : 'text-[#7A6F5D]'}`}>
+              건당 약 20원 · 무료 푸시만 쓰실 경우 오른쪽 스위치를 OFF로 두시면 문자 비용이 나가지 않습니다.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={loadSettings}
             disabled={loading || saving}
             className={`p-1.5 rounded-lg border transition cursor-pointer ${
               isDark
@@ -443,6 +464,7 @@ export default function NewMemberNotifySettingsCard({
         >
           <Save className="w-3.5 h-3.5" />
         </button>
+      </div>
       </div>
     </div>
   )
