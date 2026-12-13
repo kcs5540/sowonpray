@@ -3480,35 +3480,36 @@ ${m.name} 불자님, 안녕하십니까.`
               showToast={showToast}
             />
 
-            {/* 3. 공덕 단가 · 한도 설정 카드 */}
-            <div className="bg-white rounded-xl border border-[#DDD3BF] border-l-4 border-l-[#7A6F5D] p-3.5 shadow-xs flex items-center justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-2 py-0.5 rounded bg-[#7A6F5D] text-white text-[11px] font-extrabold">
-                    3. 공덕 정책
-                  </span>
-                  <h3 className="text-sm sm:text-base font-bold text-[#2E2214] font-serif-kr flex items-center gap-1">
-                    <SlidersHorizontal className="w-4 h-4 text-[#C59B27]" />
-                    <span>공덕 단가 · 한도 설정</span>
-                  </h3>
+            {/* 3. 공덕 단가 · 한도 설정 통합 카드 (헤더 + 폼 + 변경 이력) */}
+            <div className="bg-white rounded-xl border border-[#DDD3BF] border-l-4 border-l-[#7A6F5D] p-3.5 shadow-xs space-y-3">
+              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#EFE9DC]">
+                <div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2 py-0.5 rounded bg-[#7A6F5D] text-white text-[11px] font-extrabold">
+                      3. 공덕 정책
+                    </span>
+                    <h3 className="text-sm sm:text-base font-bold text-[#2E2214] font-serif-kr flex items-center gap-1">
+                      <SlidersHorizontal className="w-4 h-4 text-[#C59B27]" />
+                      <span>공덕 단가 · 한도 설정</span>
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[#7A6F5D] mt-1 leading-relaxed">
+                    즉시 적용 또는 특정 날짜·시간 예약 변경이 가능하며 모든 변경 이력이 보관됩니다.
+                  </p>
                 </div>
-                <p className="text-xs text-[#7A6F5D] mt-1 leading-relaxed">
-                  즉시 적용 또는 특정 날짜·시간 예약 변경이 가능하며 모든 변경 이력이 보관됩니다.
-                </p>
+                <button
+                  type="button"
+                  onClick={loadMeritPolicyData}
+                  disabled={policyLoading}
+                  className="p-2 rounded-lg bg-[#FAF8F5] hover:bg-[#F0ECE1] border border-[#DDD3BF] text-[#524436] cursor-pointer active:scale-95 transition shrink-0"
+                  title="새로고침"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${policyLoading ? 'animate-spin' : ''}`} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={loadMeritPolicyData}
-                disabled={policyLoading}
-                className="p-2 rounded-lg bg-[#FAF8F5] hover:bg-[#F0ECE1] border border-[#DDD3BF] text-[#524436] cursor-pointer active:scale-95 transition shrink-0"
-                title="새로고침"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${policyLoading ? 'animate-spin' : ''}`} />
-              </button>
-            </div>
 
-            {/* 단가 & 한도 입력 폼 */}
-            <form onSubmit={handleSaveMeritPolicy} className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-3">
+              {/* 단가 & 한도 입력 폼 */}
+              <form onSubmit={handleSaveMeritPolicy} className="space-y-3">
               <div className="space-y-2">
                 {/* 2열 컬럼 헤더: 왼쪽 항목 단가 / 오른쪽 한도 */}
                 <div className="grid grid-cols-12 gap-2 px-1 text-xs font-extrabold text-[#8C7A68]">
@@ -3672,7 +3673,7 @@ ${m.name} 불자님, 안녕하십니까.`
                     type="datetime-local"
                     value={policyForm.scheduledAt}
                     onChange={(e) => setPolicyForm((p) => ({ ...p, scheduledAt: e.target.value }))}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-xs font-semibold text-[#1E1914]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D4CBB8] bg-white text-sm font-semibold text-[#1E1914]"
                   />
                 )}
 
@@ -3681,14 +3682,14 @@ ${m.name} 불자님, 안녕하십니까.`
                   value={policyForm.note}
                   onChange={(e) => setPolicyForm((p) => ({ ...p, note: e.target.value }))}
                   placeholder="변경 사유 메모 (예: 2026년 12월 종무소 회의 결정 반영)"
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#D4CBB8] bg-white text-xs text-[#1E1914]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D4CBB8] bg-white text-sm text-[#1E1914]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={policySaving}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4A024] to-[#C59B27] hover:brightness-105 text-[#1C140A] text-xs sm:text-sm font-black shadow-xs active:scale-[0.99] transition cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4A024] to-[#C59B27] hover:brightness-105 text-[#1C140A] text-sm sm:text-base font-black shadow-xs active:scale-[0.99] transition cursor-pointer disabled:opacity-50"
               >
                 {policySaving
                   ? '저장 중...'
@@ -3698,77 +3699,78 @@ ${m.name} 불자님, 안녕하십니까.`
               </button>
             </form>
 
-            {/* 변경 이력 타임라인 */}
-            <div className="bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-2">
-              <div className="text-xs font-bold text-[#2E2214] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#C59B27]" />
-                <span>공덕 정책 변경 이력 ({policyHistory.length}건)</span>
-              </div>
-
-              {policyHistory.length === 0 ? (
-                <div className="text-[11px] text-[#8C7A68] py-3 text-center">
-                  불러온 정책 이력이 없습니다.
+              {/* 변경 이력 타임라인 */}
+              <div className="pt-3 border-t border-[#EFE9DC] space-y-2">
+                <div className="text-sm font-bold text-[#2E2214] flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#C59B27]" />
+                  <span>공덕 정책 변경 이력 ({policyHistory.length}건)</span>
                 </div>
-              ) : (
-                <div className="space-y-2">
-                  {(() => {
-                    const nowMs = Date.now()
-                    let activeFound = false
-                    return policyHistory.map((row) => {
-                      const effMs = new Date(row.effective_from).getTime()
-                      const isFuture = effMs > nowMs
-                      let badge = '과거 이력'
-                      let badgeCls = 'bg-stone-100 text-stone-600 border-stone-200'
-                      if (isFuture) {
-                        badge = '예약 대기'
-                        badgeCls = 'bg-sky-50 text-sky-700 border-sky-200'
-                      } else if (!activeFound) {
-                        activeFound = true
-                        badge = '현재 적용 중'
-                        badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      }
-                      const effText = new Date(row.effective_from).toLocaleString('ko-KR', {
-                        timeZone: 'Asia/Seoul',
-                        year: 'numeric',
-                        month: '2-digit',
-                        day: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                      return (
-                        <div
-                          key={row.id}
-                          className="p-2.5 rounded-lg border border-[#EAE2D0] bg-[#FCFBF8] text-[11px] space-y-1"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeCls}`}>
-                                {badge}
-                              </span>
-                              <span className="font-mono text-[#524436] font-semibold">{effText}</span>
+
+                {policyHistory.length === 0 ? (
+                  <div className="text-xs text-[#8C7A68] py-3 text-center">
+                    불러온 정책 이력이 없습니다.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {(() => {
+                      const nowMs = Date.now()
+                      let activeFound = false
+                      return policyHistory.map((row) => {
+                        const effMs = new Date(row.effective_from).getTime()
+                        const isFuture = effMs > nowMs
+                        let badge = '과거 이력'
+                        let badgeCls = 'bg-stone-100 text-stone-600 border-stone-200'
+                        if (isFuture) {
+                          badge = '예약 대기'
+                          badgeCls = 'bg-sky-50 text-sky-700 border-sky-200'
+                        } else if (!activeFound) {
+                          activeFound = true
+                          badge = '현재 적용 중'
+                          badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }
+                        const effText = new Date(row.effective_from).toLocaleString('ko-KR', {
+                          timeZone: 'Asia/Seoul',
+                          year: 'numeric',
+                          month: '2-digit',
+                          day: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                        return (
+                          <div
+                            key={row.id}
+                            className="p-2.5 rounded-lg border border-[#EAE2D0] bg-[#FCFBF8] text-xs space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className={`px-2 py-0.5 rounded border text-[11px] font-bold ${badgeCls}`}>
+                                  {badge}
+                                </span>
+                                <span className="font-mono text-[#524436] font-semibold">{effText}</span>
+                              </div>
+                              {isFuture && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancelScheduledPolicy(row.id)}
+                                  className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer"
+                                >
+                                  예약 취소
+                                </button>
+                              )}
                             </div>
-                            {isFuture && (
-                              <button
-                                type="button"
-                                onClick={() => handleCancelScheduledPolicy(row.id)}
-                                className="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-bold cursor-pointer"
-                              >
-                                예약 취소
-                              </button>
+                            <div className="text-[#1E1914] font-semibold">
+                              소원등 {Number(row.lantern_points).toLocaleString()} · 참배 {Number(row.sanctuary_points).toLocaleString()} · 사경 {Number(row.sutra_points).toLocaleString()} · 인연 {Number(row.inyeon_giver_points).toLocaleString()}(일 {row.inyeon_daily_max_count}회) · 신규 {Number(row.inyeon_receiver_points).toLocaleString()}
+                            </div>
+                            {row.note && (
+                              <div className="text-[#7A6F5D]">사유: {row.note}</div>
                             )}
                           </div>
-                          <div className="text-[#1E1914] font-semibold">
-                            소원등 {Number(row.lantern_points).toLocaleString()} · 참배 {Number(row.sanctuary_points).toLocaleString()} · 사경 {Number(row.sutra_points).toLocaleString()} · 인연 {Number(row.inyeon_giver_points).toLocaleString()}(일 {row.inyeon_daily_max_count}회) · 신규 {Number(row.inyeon_receiver_points).toLocaleString()}
-                          </div>
-                          {row.note && (
-                            <div className="text-[#7A6F5D]">사유: {row.note}</div>
-                          )}
-                        </div>
-                      )
-                    })
-                  })()}
-                </div>
-              )}
+                        )
+                      })
+                    })()}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
