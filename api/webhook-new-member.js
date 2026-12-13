@@ -1,5 +1,8 @@
 import crypto from 'crypto'
-import webpush from 'web-push'
+import { createRequire } from 'module'
+
+const require = createRequire(import.meta.url)
+const webpush = require('web-push')
 
 /**
  * Supabase Database Webhook (members 테이블 INSERT) 수신 → 신규회원 단문(SMS) 알림 발송 API
