@@ -3500,24 +3500,10 @@ export default function App() {
         agent_code: assignedAgentCode,
         wish_category: cat,
         wish_text: finalWishText,
-        status:
-          cat.includes('위패') ||
-          cat.includes('삼성각') ||
-          cat.includes('49재') ||
-          cat.includes('천도재') ||
-          cat.includes('기일') ||
-          cat.includes('생전예수재')
-            ? 'consulting'
-            : 'prayed',
-        prayed_at:
-          cat.includes('위패') ||
-          cat.includes('삼성각') ||
-          cat.includes('49재') ||
-          cat.includes('천도재') ||
-          cat.includes('기일') ||
-          cat.includes('생전예수재')
-            ? '종무소 49재·위패 불사 우선 상담 배정됨'
-            : `${sasiInfo.shortLabel} 축원 배정완료`,
+        status: paidFlag ? 'consulting' : 'prayed',
+        prayed_at: paidFlag
+          ? '종무소 불사·기도 우선 상담 배정됨'
+          : `${sasiInfo.shortLabel} 축원 배정완료`,
         created_at: new Date().toISOString(),
       }
 
