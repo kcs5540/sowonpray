@@ -83,14 +83,21 @@ export default async function handler(req, res) {
         process.env.SUPABASE_SERVICE_ROLE_KEY ||
         process.env.SUPABASE_ANON_KEY ||
         process.env.VITE_SUPABASE_ANON_KEY ||
-        ''
+        'sb_publishable_mqpyqG_37CW8lVIs4FDLXw_0ZzNvSHz'
       ).trim()
       const subHeaders = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
       const subRes = await fetch(
         `${supabaseUrl}/rest/v1/admin_push_subscriptions?endpoint=eq.${encodeURIComponent(payload.endpoint)}&select=id,endpoint,p256dh,auth&limit=1`,
         { headers: subHeaders }
       )
-      const subs = subRes.ok ? await subRes.json() : []
+      if (!subRes.ok) {
+        const errText = await subRes.text().catch(() => '')
+        return res.status(200).json({
+          ok: false,
+          error: `DB 조회 실패 (${subRes.status}): ${errText.slice(0, 120)}`,
+        })
+      }
+      const subs = await subRes.json()
       const sub = Array.isArray(subs) ? subs[0] : null
       if (!sub) {
         return res.status(200).json({
@@ -156,7 +163,7 @@ export default async function handler(req, res) {
       process.env.SUPABASE_SERVICE_ROLE_KEY ||
       process.env.SUPABASE_ANON_KEY ||
       process.env.VITE_SUPABASE_ANON_KEY ||
-      ''
+      'sb_publishable_mqpyqG_37CW8lVIs4FDLXw_0ZzNvSHz'
     ).trim()
 
     // 3. 사찰별 수신 번호 목록 및 알림 활성화 여부 조회
