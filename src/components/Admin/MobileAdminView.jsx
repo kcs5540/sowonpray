@@ -70,6 +70,7 @@ export default function MobileAdminView({
   onClose,
   showToast = () => {},
 }) {
+  const myAdminLevel = getAdminLevel(currentUser)
   const [activeTab, setActiveTab] = useState('lanterns') // 기본 첫화면: 소원등 (오늘 축원 명부 우선)
   const navScrollRef = useRef(null)
   const navDragRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false })
@@ -364,7 +365,6 @@ export default function MobileAdminView({
   }
   const [visitDateFilter, setVisitDateFilter] = useState('today') // 기본 첫화면: 오늘 예약 우선
 
-  const myAdminLevel = getAdminLevel(currentUser)
   const myDisplayName =
     formatMemberDisplay(currentUser, { withHonorific: false }) || currentUser?.name || '관리자'
   const myCode = String(currentUser?.code || '')
