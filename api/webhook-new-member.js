@@ -1,4 +1,5 @@
 import crypto from 'crypto'
+import webpush from 'web-push'
 
 /**
  * Supabase Database Webhook (members 테이블 INSERT) 수신 → 신규회원 단문(SMS) 알림 발송 API
@@ -138,10 +139,6 @@ export default async function handler(req, res) {
         console.error('temples lookup error:', err)
       }
 
-      if (!notifyEnabled) {
-        return res.status(200).json({ ok: true, mode: 'skipped', reason: 'notify_disabled_in_temple' })
-      }
-
       // 추천인 이름 간단 조회
       const parentCode = String(record.parent_code || '').trim()
       if (parentCode) {
@@ -162,6 +159,77 @@ export default async function handler(req, res) {
       }
     }
 
+    // 3-1. 무료 Web Push 발송 (SMS ON/OFF 여부와 무관하게 항상 무료 발송)
+    const pushSummary = { sent: 0, failed: 0, skipped: false }
+    const vapidPublic = (
+      process.env.VAPID_PUBLIC_KEY ||
+      process.env.VITE_VAPID_PUBLIC_KEY ||
+      'BBg7It4T_RIoCuSEazs_7D6QLW4Ye56dBkZCftiKYi_OAi3WUN3DeuK1vVBxidxWhF37yMAKiMMaiy0B8gKvLrE'
+    ).trim()
+    const vapidPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim()
+
+    if (vapidPublic && vapidPrivate && supabaseUrl && supabaseKey) {
+      try {
+        webpush.setVapidDetails('mailto:csjeju21@gmail.com', vapidPublic, vapidPrivate)
+        const subHeaders = {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+        }
+        const subRes = await fetch(
+          `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth`,
+          { headers: subHeaders }
+        )
+        if (subRes.ok) {
+          const subs = await subRes.json()
+          const safeName = String(record.name || '신규불자').trim()
+          const pushPayload = JSON.stringify({
+            title: `🪔 [소원사 신규회원] ${safeName} 님`,
+            body: `연락처: ${memberPhone} · 추천: ${recommenderLabel}`,
+            tag: `new-member-${record.code || Date.now()}`,
+            url: '/?openAdmin=members',
+          })
+
+          await Promise.all(
+            (Array.isArray(subs) ? subs : []).map(async (sub) => {
+              try {
+                await webpush.sendNotification(
+                  {
+                    endpoint: sub.endpoint,
+                    keys: { p256dh: sub.p256dh, auth: sub.auth },
+                  },
+                  pushPayload
+                )
+                pushSummary.sent += 1
+              } catch (pushErr) {
+                pushSummary.failed += 1
+                const status = pushErr?.statusCode
+                if (status === 404 || status === 410) {
+                  await fetch(
+                    `${supabaseUrl}/rest/v1/admin_push_subscriptions?id=eq.${encodeURIComponent(sub.id)}`,
+                    { method: 'DELETE', headers: subHeaders }
+                  ).catch(() => {})
+                }
+              }
+            })
+          )
+        }
+      } catch (err) {
+        console.error('webpush dispatch error:', err)
+      }
+    } else {
+      pushSummary.skipped = true
+    }
+
+    // 3-2. 단문 SMS 발송 (관리자가 알림 OFF로 끈 경우 SMS 비용 0원으로 스킵)
+    if (!notifyEnabled) {
+      return res.status(200).json({
+        ok: true,
+        mode: 'push_only',
+        reason: 'sms_notify_disabled_in_temple',
+        push: pushSummary,
+      })
+    }
+
     const targetPhones = Array.from(
       new Set(
         String(notifyPhonesRaw || '')
@@ -172,7 +240,12 @@ export default async function handler(req, res) {
     )
 
     if (targetPhones.length === 0) {
-      return res.status(200).json({ ok: true, mode: 'skipped', reason: 'no_target_phones' })
+      return res.status(200).json({
+        ok: true,
+        mode: 'push_only',
+        reason: 'no_target_phones',
+        push: pushSummary,
+      })
     }
 
     // 4. 솔라피 단문 SMS 발송
@@ -238,6 +311,7 @@ export default async function handler(req, res) {
       mode: 'live',
       sentCount: targetPhones.length,
       byteLength: getEucKrByteLength(smsText),
+      push: pushSummary,
       solapiData,
     })
   } catch (error) {

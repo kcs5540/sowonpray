@@ -200,6 +200,67 @@ export default function MobileAdminView({
     }
   }, [activeTab, isMasterOrTempleAdmin])
 
+  // ① 웹앱 실시간 알림: 모바일 관제 센터가 열려 있을 때 신규회원 가입 즉시 소리·토스트·목록 반영
+  useEffect(() => {
+    if (!supabase) return
+    const playGentleChime = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext
+        if (!AudioCtx) return
+        const ctx = new AudioCtx()
+        const playTone = (freq, startAt, dur) => {
+          const osc = ctx.createOscillator()
+          const gain = ctx.createGain()
+          osc.type = 'sine'
+          osc.frequency.setValueAtTime(freq, startAt)
+          gain.gain.setValueAtTime(0.001, startAt)
+          gain.gain.exponentialRampToValueAtTime(0.14, startAt + 0.03)
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur)
+          osc.connect(gain)
+          gain.connect(ctx.destination)
+          osc.start(startAt)
+          osc.stop(startAt + dur)
+        }
+        const now = ctx.currentTime
+        playTone(587.33, now, 0.35)
+        playTone(880, now + 0.14, 0.5)
+      } catch (e) {}
+    }
+
+    const channel = supabase
+      .channel('admin-new-member-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'members' },
+        (payload) => {
+          const rec = payload?.new
+          if (!rec || !rec.code) return
+          const extra = rec.extra_data && typeof rec.extra_data === 'object' ? rec.extra_data : {}
+          if (
+            extra.imported_from_excel === true ||
+            extra.registered_by === 'jongmuso_pc' ||
+            extra.registered_by === 'admin_manual'
+          ) {
+            return
+          }
+          playGentleChime()
+          showToast(`🪔 신규 불자 [${rec.name || '신규회원'}] 님이 모바일 법당에 가입하셨습니다!`)
+          if (typeof setMembers === 'function') {
+            setMembers((prev) => {
+              if (!Array.isArray(prev)) return prev
+              if (prev.some((m) => m.code === rec.code)) return prev
+              return [rec, ...prev]
+            })
+          }
+        }
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [supabase])
+
   const getPolicyChanges = () => {
     const diffs = []
     const fields = [
@@ -3410,11 +3471,12 @@ ${m.name} 불자님, 안녕하십니까.`
         {/* ============================================================== */}
         {activeTab === 'merit_policy' && isMasterOrTempleAdmin && (
           <div className="space-y-3">
-            {/* 신규회원 가입 단문(SMS) 알림 수신 번호 설정 */}
+            {/* 신규회원 가입 단문(SMS) 및 무료 웹 푸시 알림 설정 */}
             <NewMemberNotifySettingsCard
               supabase={supabase}
               templeId="sowonsa"
               theme="light"
+              currentUser={currentUser}
               showToast={showToast}
             />
 

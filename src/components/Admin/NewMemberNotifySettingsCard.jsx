@@ -1,5 +1,20 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { BellRing, Plus, X, Save, RefreshCw } from 'lucide-react'
+import { BellRing, Plus, X, Save, RefreshCw, Smartphone } from 'lucide-react'
+
+const VAPID_PUBLIC_KEY =
+  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
+  'BBg7It4T_RIoCuSEazs_7D6QLW4Ye56dBkZCftiKYi_OAi3WUN3DeuK1vVBxidxWhF37yMAKiMMaiy0B8gKvLrE'
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const rawData = window.atob(base64)
+  const outputArray = new Uint8Array(rawData.length)
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i)
+  }
+  return outputArray
+}
 
 function formatKoreanPhone(raw) {
   const digits = String(raw || '').replace(/[^0-9]/g, '')
@@ -37,6 +52,7 @@ export default function NewMemberNotifySettingsCard({
   supabase,
   templeId = 'sowonsa',
   theme = 'light',
+  currentUser = null,
   showToast = () => {},
 }) {
   const [phones, setPhones] = useState(['010-4912-1083'])
@@ -45,6 +61,111 @@ export default function NewMemberNotifySettingsCard({
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [schemaMissing, setSchemaMissing] = useState(false)
+  const [pushSupported, setPushSupported] = useState(false)
+  const [pushSubscribed, setPushSubscribed] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushCount, setPushCount] = useState(0)
+
+  const checkPushStatus = useCallback(async () => {
+    const supported =
+      typeof window !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window
+    setPushSupported(supported)
+
+    if (supported) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration()
+        if (reg) {
+          const sub = await reg.pushManager.getSubscription()
+          setPushSubscribed(!!sub)
+        }
+      } catch (e) {}
+    }
+
+    if (supabase) {
+      try {
+        const { count } = await supabase
+          .from('admin_push_subscriptions')
+          .select('id', { count: 'exact', head: true })
+          .eq('temple_id', templeId)
+        if (typeof count === 'number') setPushCount(count)
+      } catch (e) {}
+    }
+  }, [supabase, templeId])
+
+  useEffect(() => {
+    checkPushStatus()
+  }, [checkPushStatus])
+
+  const handleToggleWebPush = async () => {
+    if (!pushSupported) {
+      showToast('이 브라우저에서는 웹 푸시가 지원되지 않습니다. (아이폰은 Safari 공유 → 홈 화면에 추가 후 이용)')
+      return
+    }
+    if (!supabase) {
+      showToast('DB 연결을 확인할 수 없습니다.')
+      return
+    }
+
+    setPushBusy(true)
+    try {
+      const reg = await navigator.serviceWorker.ready
+      const existingSub = await reg.pushManager.getSubscription()
+
+      if (existingSub) {
+        const endpoint = existingSub.endpoint
+        await existingSub.unsubscribe()
+        await supabase.from('admin_push_subscriptions').delete().eq('endpoint', endpoint)
+        setPushSubscribed(false)
+        await checkPushStatus()
+        showToast('🔕 이 기기의 무료 웹 푸시 알림이 해제되었습니다.')
+        return
+      }
+
+      const permission = await Notification.requestPermission()
+      if (permission !== 'granted') {
+        showToast('브라우저 알림 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.')
+        return
+      }
+
+      const subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      })
+
+      const json = subscription.toJSON()
+      const { error } = await supabase.from('admin_push_subscriptions').upsert(
+        [
+          {
+            temple_id: templeId,
+            member_code: currentUser?.code || null,
+            member_name: currentUser?.name || '관리자',
+            endpoint: json.endpoint,
+            p256dh: json.keys?.p256dh || '',
+            auth: json.keys?.auth || '',
+            user_agent: navigator.userAgent.slice(0, 180),
+            updated_at: new Date().toISOString(),
+          },
+        ],
+        { onConflict: 'endpoint' }
+      )
+
+      if (error) {
+        showToast('푸시 저장 실패: Supabase에 supabase_upgrade_push_subscriptions.sql을 먼저 실행해 주세요.')
+        return
+      }
+
+      setPushSubscribed(true)
+      await checkPushStatus()
+      showToast('🔔 이 기기에서 통신비 0원 무료 웹 푸시 알림이 켜졌습니다!')
+    } catch (err) {
+      showToast(`푸시 설정 중 오류: ${err?.message || '브라우저 권한을 확인해 주세요.'}`)
+    } finally {
+      setPushBusy(false)
+    }
+  }
 
   const loadSettings = useCallback(async () => {
     if (!supabase) return
@@ -153,6 +274,47 @@ export default function NewMemberNotifySettingsCard({
           : 'bg-white rounded-xl border border-[#DDD3BF] p-3.5 shadow-xs space-y-3'
       }
     >
+      {/* 0원 무료 스마트폰·PC 웹 푸시 알림 설정 */}
+      <div
+        className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+          isDark
+            ? 'bg-emerald-950/30 border-emerald-500/30'
+            : 'bg-emerald-50/80 border-emerald-200'
+        }`}
+      >
+        <div className="min-w-0">
+          <div
+            className={`text-xs font-bold flex items-center gap-1.5 ${
+              isDark ? 'text-emerald-300' : 'text-emerald-900'
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5 shrink-0" />
+            <span>무료 웹 푸시 알림 (통신비 0원 · 등록 기기 {pushCount}대)</span>
+          </div>
+          <p className={`text-[10.5px] mt-0.5 ${isDark ? 'text-emerald-200/80' : 'text-emerald-800/80'}`}>
+            앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleToggleWebPush}
+          disabled={pushBusy}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+            pushSubscribed
+              ? isDark
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+              : 'bg-[#C59B27] hover:bg-[#B2891F] text-white'
+          }`}
+        >
+          {pushBusy
+            ? '처리 중...'
+            : pushSubscribed
+              ? '🔔 이 기기 푸시 켜짐 (해제)'
+              : '🔕 이 기기 무료 푸시 켜기'}
+        </button>
+      </div>
+
       <div className="flex items-start justify-between gap-2">
         <div>
           <h4
@@ -161,10 +323,10 @@ export default function NewMemberNotifySettingsCard({
             }`}
           >
             <BellRing className="w-4 h-4 text-[#C59B27] shrink-0" />
-            <span>신규회원 가입 단문(SMS) 알림 수신 번호</span>
+            <span>단문(SMS) 문자 알림 수신 번호 (선택 · 건당 약 20원)</span>
           </h4>
           <p className={`text-[10.5px] mt-0.5 ${isDark ? 'text-[#A69B8D]' : 'text-[#7A6F5D]'}`}>
-            온라인 신규 가입 시 아래 번호들로 90바이트 이하 단문 SMS(약 20원)가 자동 발송됩니다.
+            무료 푸시만 쓰실 경우 아래 스위치를 OFF로 꺼두시면 문자 비용이 나가지 않습니다.
           </p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
