@@ -279,26 +279,26 @@ export default function NewMemberNotifySettingsCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-extrabold">
                 1. 무료 푸시
               </span>
               <h4
-                className={`text-xs sm:text-sm font-bold flex items-center gap-1 ${
+                className={`text-sm sm:text-base font-bold flex items-center gap-1 ${
                   isDark ? 'text-emerald-300' : 'text-[#1E1914] font-serif-kr'
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <Smartphone className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>신규회원 무료 웹 푸시 알림</span>
               </h4>
               <span
-                className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded-full ${
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                   isDark ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-50 text-emerald-700'
                 }`}
               >
                 등록 {pushCount}대
               </span>
             </div>
-            <p className={`text-[11px] mt-1 ${isDark ? 'text-emerald-200/80' : 'text-[#6E655C]'}`}>
+            <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-emerald-200/80' : 'text-[#6E655C]'}`}>
               통신비 0원 · 앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
             </p>
           </div>
@@ -306,7 +306,7 @@ export default function NewMemberNotifySettingsCard({
             type="button"
             onClick={handleToggleWebPush}
             disabled={pushBusy}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
               pushSubscribed
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 : isDark
@@ -330,19 +330,19 @@ export default function NewMemberNotifySettingsCard({
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="px-1.5 py-0.5 rounded bg-[#C59B27] text-white text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded bg-[#C59B27] text-white text-[11px] font-extrabold">
                 2. 유료 SMS
               </span>
               <h4
-                className={`text-xs sm:text-sm font-bold flex items-center gap-1 ${
+                className={`text-sm sm:text-base font-bold flex items-center gap-1 ${
                   isDark ? 'text-[#F5D061]' : 'text-[#2E2214] font-serif-kr'
                 }`}
               >
-                <BellRing className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
+                <BellRing className="w-4 h-4 text-[#C59B27] shrink-0" />
                 <span>단문(SMS) 문자 알림 수신 번호</span>
               </h4>
             </div>
-            <p className={`text-[11px] mt-1 ${isDark ? 'text-[#A69B8D]' : 'text-[#7A6F5D]'}`}>
+            <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-[#A69B8D]' : 'text-[#7A6F5D]'}`}>
               건당 약 20원 · 무료 푸시만 쓰실 경우 오른쪽 스위치를 OFF로 두시면 문자 비용이 나가지 않습니다.
             </p>
           </div>
@@ -364,7 +364,7 @@ export default function NewMemberNotifySettingsCard({
             type="button"
             onClick={handleToggleEnabled}
             disabled={saving}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
               enabled
                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                 : isDark
@@ -394,7 +394,7 @@ export default function NewMemberNotifySettingsCard({
           phones.map((phone) => (
             <span
               key={phone}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-mono font-semibold border ${
                 isDark
                   ? 'bg-[#2A2118] border-[#C59B27]/40 text-[#F5D061]'
                   : 'bg-[#FAF6EE] border-[#D8CBB3] text-[#2E2214]'
@@ -432,7 +432,7 @@ export default function NewMemberNotifySettingsCard({
             }
           }}
           placeholder="추가할 번호 입력 (예: 010-1234-5678)"
-          className={`flex-1 px-3 py-2 rounded-xl text-xs font-mono border focus:outline-none ${
+          className={`flex-1 px-3 py-2.5 rounded-xl text-sm font-mono border focus:outline-none ${
             isDark
               ? 'bg-black/50 border-white/15 text-white focus:border-[#F5D061]'
               : 'bg-[#FAF8F5] border-[#D4CBB8] text-[#1E1914] focus:border-[#C59B27]'
@@ -442,9 +442,9 @@ export default function NewMemberNotifySettingsCard({
           type="button"
           onClick={handleAddPhone}
           disabled={saving || !phoneInput.trim()}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#C59B27] hover:bg-[#B2891F] disabled:opacity-50 text-white font-bold text-xs shadow-xs cursor-pointer transition shrink-0"
+          className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#C59B27] hover:bg-[#B2891F] disabled:opacity-50 text-white font-bold text-sm shadow-xs cursor-pointer transition shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           <span>추가</span>
         </button>
         <button
