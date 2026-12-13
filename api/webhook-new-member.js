@@ -56,19 +56,73 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method Not Allowed' })
   }
 
-  // 1. 웹훅 보안키 검증 (설정되어 있는 경우)
-  const expectedSecret = (process.env.SUPABASE_WEBHOOK_SECRET || '').trim()
-  if (expectedSecret) {
-    const incomingSecret = String(
-      req.headers['x-webhook-secret'] || req.query?.secret || ''
-    ).trim()
-    if (incomingSecret !== expectedSecret) {
-      return res.status(401).json({ ok: false, error: 'Unauthorized webhook secret' })
-    }
-  }
-
   try {
     const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}
+
+    // 0. 관리자 설정 화면에서 호출하는 [테스트 푸시] 모드 (DB에 등록된 endpoint 본인 기기로만 1회 발송)
+    if (payload.action === 'test_push' && payload.endpoint) {
+      const vapidPublic = (
+        process.env.VAPID_PUBLIC_KEY ||
+        process.env.VITE_VAPID_PUBLIC_KEY ||
+        'BBg7It4T_RIoCuSEazs_7D6QLW4Ye56dBkZCftiKYi_OAi3WUN3DeuK1vVBxidxWhF37yMAKiMMaiy0B8gKvLrE'
+      ).trim()
+      const vapidPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim()
+      if (!vapidPublic || !vapidPrivate) {
+        return res.status(200).json({
+          ok: false,
+          error: 'Vercel 환경변수 VAPID_PRIVATE_KEY가 적용되지 않았습니다. (저장 후 Redeploy 필요)',
+        })
+      }
+
+      const supabaseUrl = (
+        process.env.SUPABASE_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        'https://vmaqsnijfiiymhqmmuic.supabase.co'
+      ).trim()
+      const supabaseKey = (
+        process.env.SUPABASE_SERVICE_ROLE_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        ''
+      ).trim()
+      const subHeaders = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+      const subRes = await fetch(
+        `${supabaseUrl}/rest/v1/admin_push_subscriptions?endpoint=eq.${encodeURIComponent(payload.endpoint)}&select=id,endpoint,p256dh,auth&limit=1`,
+        { headers: subHeaders }
+      )
+      const subs = subRes.ok ? await subRes.json() : []
+      const sub = Array.isArray(subs) ? subs[0] : null
+      if (!sub) {
+        return res.status(200).json({
+          ok: false,
+          error: 'DB에서 이 기기의 푸시 구독 정보를 찾지 못했습니다. 푸시를 껐다가 다시 켜주세요.',
+        })
+      }
+
+      webpush.setVapidDetails('mailto:csjeju21@gmail.com', vapidPublic, vapidPrivate)
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify({
+          title: '🔔 [테스트] 제주 소원사 무료 푸시 정상!',
+          body: '신규 회원이 가입하면 이처럼 통신비 0원으로 즉시 알림이 옵니다.',
+          tag: 'sowonsa-test-push',
+          url: '/?openAdmin=members',
+        })
+      )
+      return res.status(200).json({ ok: true, mode: 'test_push_sent' })
+    }
+
+    // 1. 웹훅 보안키 검증 (설정되어 있는 경우)
+    const expectedSecret = (process.env.SUPABASE_WEBHOOK_SECRET || '').trim()
+    if (expectedSecret) {
+      const incomingSecret = String(
+        req.headers['x-webhook-secret'] || req.query?.secret || ''
+      ).trim()
+      if (incomingSecret !== expectedSecret) {
+        return res.status(401).json({ ok: false, error: 'Unauthorized webhook secret' })
+      }
+    }
+
     const eventType = String(payload.type || '').toUpperCase()
     const tableName = String(payload.table || '').toLowerCase()
     const record = payload.record || null
@@ -203,6 +257,7 @@ export default async function handler(req, res) {
               } catch (pushErr) {
                 pushSummary.failed += 1
                 const status = pushErr?.statusCode
+                console.error('webpush send error:', status, pushErr?.body || pushErr?.message)
                 if (status === 404 || status === 410) {
                   await fetch(
                     `${supabaseUrl}/rest/v1/admin_push_subscriptions?id=eq.${encodeURIComponent(sub.id)}`,

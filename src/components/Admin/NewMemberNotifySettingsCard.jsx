@@ -167,6 +167,37 @@ export default function NewMemberNotifySettingsCard({
     }
   }
 
+  const handleTestWebPush = async () => {
+    if (!pushSupported || !pushSubscribed) {
+      showToast('먼저 이 기기 무료 푸시를 ON으로 켜주세요.')
+      return
+    }
+    setPushBusy(true)
+    try {
+      const reg = await navigator.serviceWorker.ready
+      const sub = await reg.pushManager.getSubscription()
+      if (!sub?.endpoint) {
+        showToast('푸시 구독 정보를 찾을 수 없습니다. 푸시를 껐다가 다시 켜주세요.')
+        return
+      }
+      const res = await fetch('/api/webhook-new-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'test_push', endpoint: sub.endpoint }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (data?.ok) {
+        showToast('🔔 테스트 푸시를 발송했습니다! 1-3초 내 알림이 오는지 확인하세요.')
+      } else {
+        showToast(`⚠️ 푸시 발송 실패: ${data?.error || '서버 설정을 확인해 주세요.'}`)
+      }
+    } catch (err) {
+      showToast(`⚠️ 테스트 오류: ${err?.message || '요청 실패'}`)
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
   const loadSettings = useCallback(async () => {
     if (!supabase) return
     setLoading(true)
@@ -302,20 +333,32 @@ export default function NewMemberNotifySettingsCard({
               통신비 0원 · 앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleToggleWebPush}
-            disabled={pushBusy}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
-              pushSubscribed
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : isDark
-                  ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
-                  : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
-            }`}
-          >
-            {pushBusy ? '처리중' : pushSubscribed ? '푸시 ON' : '푸시 OFF'}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {pushSubscribed && (
+              <button
+                type="button"
+                onClick={handleTestWebPush}
+                disabled={pushBusy}
+                className="px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#FAF6EE] hover:bg-[#EFE7D6] text-[#524436] border border-[#D4CBB8] transition cursor-pointer shrink-0"
+              >
+                테스트
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleToggleWebPush}
+              disabled={pushBusy}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                pushSubscribed
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : isDark
+                    ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
+                    : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+              }`}
+            >
+              {pushBusy ? '처리중' : pushSubscribed ? '푸시 ON' : '푸시 OFF'}
+            </button>
+          </div>
         </div>
       </div>
 
