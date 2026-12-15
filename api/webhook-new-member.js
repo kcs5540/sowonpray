@@ -110,7 +110,7 @@ export default async function handler(req, res) {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify({
-          title: '🪔 [소원사 신규회원] 테스트 님',
+          title: '🪔 신규회원: 테스트 님',
           body: '연락처: 01012345678 · 추천: 직접유입',
           tag: `new-member-test-${Date.now()}`,
           url: '/?openAdmin=members',
@@ -244,7 +244,7 @@ export default async function handler(req, res) {
           const subs = await subRes.json()
           const safeName = String(record.name || '신규불자').trim()
           const pushPayload = JSON.stringify({
-            title: `🪔 [소원사 신규회원] ${safeName} 님`,
+            title: `🪔 신규회원: ${safeName} 님`,
             body: `연락처: ${memberPhone} · 추천: ${recommenderLabel}`,
             tag: `new-member-${record.code || Date.now()}`,
             url: '/?openAdmin=members',
@@ -274,6 +274,7 @@ export default async function handler(req, res) {
               }
             })
           )
+          console.log('[webhook-new-member] push result:', safeName, pushSummary)
         }
       } catch (err) {
         console.error('webpush dispatch error:', err)
