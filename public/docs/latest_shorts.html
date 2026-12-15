@@ -3,193 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>제주 소원사 | 모바일 6대 채널 원클릭 발행기</title>
+  <title>제주 소원사 쇼츠 모바일 원클릭 복사기</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      line-height: 1.5;
-      padding-bottom: 60px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #334155;
-      padding: 12px 16px;
-    }
-    .title { font-size: 16px; font-weight: 800; color: #f5d061; }
-    .sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-    .container { max-width: 720px; margin: 14px auto; padding: 0 12px; display: grid; gap: 14px; }
-    .channel-box {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
-    }
-    .channel-box h3 { margin: 0 0 8px; font-size: 15px; color: #38bdf8; }
-    .label { font-size: 11px; font-weight: 700; color: #cbd5e1; margin-top: 8px; display: block; }
-    pre {
-      width: 100%;
-      background: #0b1220;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 12.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin: 4px 0 8px;
-    }
-    button {
-      background: linear-gradient(135deg, #d4af37, #b48811);
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.97); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    #toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #022c22;
-      font-weight: 800;
-      padding: 10px 20px;
-      border-radius: 999px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      display: none;
-      z-index: 99;
-      font-size: 13px;
-    }
+    body { margin: 0; font-family: -apple-system, 'Malgun Gothic', sans-serif; background: #0f172a; color: #f8fafc; padding: 14px 14px 60px; }
+    h1 { font-size: 1.08rem; color: #fcd34d; margin: 0 0 6px; }
+    .sub { font-size: 0.82rem; color: #94a3b8; margin-bottom: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { font-size: 0.98rem; color: #fcd34d; margin: 0 0 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    button { border: none; border-radius: 9px; padding: 9px 12px; font-size: 0.85rem; font-weight: 700; background: #f59e0b; color: #0f172a; cursor: pointer; }
+    button.alt { background: #334155; color: #f8fafc; }
+    pre { background: #0b1220; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 0.82rem; white-space: pre-wrap; word-break: break-word; margin: 0; font-family: inherit; }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #10b981; color: #052e16; font-weight: 800; padding: 10px 18px; border-radius: 999px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title">🪷 제주 소원사 | 6대 채널 원클릭 발행 (동지 쇼츠)</div>
-    <div class="sub">공식 연락처: 064-805-2007 / 010-4912-1083</div>
-  </header>
+  <h1>🪷 제주 소원사 모바일 6대 채널 복사기</h1>
+  <div class="sub">주제: 부모·조상 기일제사 &amp; 영가위패 봉안 · 064-805-2007 / 010-4912-1083</div>
 
-  <div class="container">
-    <div class="channel-box">
-      <h3>🎬 1. 유튜브 쇼츠</h3>
-      <span class="label">제목</span>
-      <pre id="yt-title">동지 팥죽 먹기 전에 이것부터 하세요! 제주 소원사 무료 소원등 켜기</pre>
-      <span class="label">설명</span>
-      <pre id="yt-desc">12월 22일 동지는 예로부터 묵은 액운을 태우고 새해의 복덕을 맞이하는 뜻깊은 날입니다.
-바쁜 일상으로 직접 사찰을 찾기 어려우시다면, 제주 소원사 공식 모바일 법당에서 앱 설치 없이 1분 만에 무료 소원등을 밝혀보세요. 매일 오전 10시 대웅전 사시예불에서 스님께서 직접 불자님의 성함을 불러 정성껏 축원해 드립니다.
-
-🪷 제주 소원사 공식 모바일 법당 (무료 소원등): https://sowonpray.vercel.app
-📞 종무소 직통 문의: 064-805-2007 / 010-4912-1083
-📍 주소: 제주특별자치도 제주시 죽성서길 75 (구주소: 오등동 935번지)
-
-#제주소원사 #모바일법당 #내손안의법당 #동지 #동지기도 #소원등 #사시예불 #불교쇼츠</pre>
-      <span class="label">태그</span>
-      <pre id="yt-tags">소원사, 제주소원사, 제주 소원사, 모바일법당, 온라인법당, 내손안의 법당, 내손안의법당, 동지, 동지기도, 동지팥죽, 액막이, 소원등, 인등, 연등, 천도재, 제사, 기일제사, 위패, 위패봉안, 예수재, 생전예수재, 반려견 천도재, 강아지 49재, 반려동물 천도재, 반려견 49재, 강아지 천도재, 사시예불, 108목탁, 제주사찰, 제주 사찰, 제주절, 제주 절, 제주도절, 제주도 절, 제주도사찰, 제주도 사찰, 불교, 석가모니, 불교쇼츠, 불교명상, 소원성취</pre>
-      <span class="label">첫 고정 댓글</span>
-      <pre id="yt-pin">🪷 동지 전 올해 액운 털어내고, 내일 아침 10시 제주 소원사 대웅전 무료 축원 받으세요!
-👉 모바일 법당 바로가기: https://sowonpray.vercel.app
-📞 종무소 직통 문의: 064-805-2007 / 010-4912-1083</pre>
-      <div class="btn-row">
-        <button onclick="copyEl('yt-title', '유튜브 제목 복사!')">📋 제목</button>
-        <button onclick="copyEl('yt-desc', '유튜브 설명 복사!')">📋 설명</button>
-        <button onclick="copyEl('yt-tags', '유튜브 태그 복사!')">📋 태그</button>
-        <button onclick="copyEl('yt-pin', '유튜브 고정댓글 복사!')">📋 고정댓글</button>
-      </div>
+  <div class="card">
+    <h2>🎬 유튜브 쇼츠</h2>
+    <div class="btns">
+      <button onclick="cp('yt-title','유튜브 제목')">제목</button>
+      <button onclick="cp('yt-desc','유튜브 설명')">설명</button>
+      <button onclick="cp('yt-tags','유튜브 태그')">태그</button>
+      <button class="alt" onclick="cp('yt-pin','고정댓글')">고정댓글</button>
     </div>
+    <pre id="yt-title">부모님 제사 못 모신다고 죄책감 갖지 마세요 | 제주소원사 영가위패 기일제사</pre>
+    <pre id="yt-desc" style="display:none">제주소원사는 바쁜 일상과 거리, 건강 문제로 집에서 기일제사를 모시기 어려우신 분들을 위해 정성껏 영가위패 봉안과 기일제사 축원을 올려드리고 있습니다.
+형식보다 중요한 것은 부모님과 조상님을 기억하고 기리는 마음입니다. 멀리 계셔도 제주소원사 모바일 법당과 종무소 전화로 부담 없이 상담받아 보세요.
 
-    <div class="channel-box">
-      <h3>🟢 2. 네이버 클립 (해시태그 딱 5개!)</h3>
-      <span class="label">본문</span>
-      <pre id="clip-body">12월 22일 동지, 팥죽 드시기 전에 올해 안 풀렸던 액운부터 무료 소원등으로 털어내세요 🪷
-앱 설치 없이 1분이면 내일 아침 10시 제주 소원사 스님이 직접 이름 불러 축원해 드립니다.
-📞 종무소 문의: 064-805-2007 / 010-4912-1083</pre>
-      <span class="label">5태그</span>
-      <pre id="clip-tags">#제주소원사 #모바일법당 #내손안의법당 #동지기도 #소원등</pre>
-      <div class="btn-row">
-        <button onclick="copyEl('clip-body', '클립 본문 복사!')">📋 본문</button>
-        <button onclick="copyEl('clip-tags', '클립 5태그 복사!')">📋 5태그</button>
-      </div>
-    </div>
-
-    <div class="channel-box">
-      <h3>📸 3. 인스타그램 릴스</h3>
-      <span class="label">캡션</span>
-      <pre id="ig-cap">12월 22일 동지, 팥죽만 챙겨 드실 건가요? 🪷
-예로부터 동지는 묵은 액운을 태우고 새 복을 들이는 날입니다.
-
-바빠서 절에 못 가셔도 괜찮아요.
-앱 설치 없이 1분 만에 무료 소원등 켜두시면,
-내일 오전 10시 제주 소원사 대웅전 사시예불에서
-스님께서 직접 성함을 불러 정성껏 축원해 드립니다. 🙏
-
-👉 프로필 상단 링크(@jejusowonsa)에서 바로 무료 소원등을 켜보세요!
-📞 종무소 직통 문의: 064-805-2007 / 010-4912-1083
+🙏 제주소원사 모바일 법당: https://sowonpray.vercel.app
+📞 종무소: 064-805-2007 / 010-4912-1083
 📍 제주시 죽성서길 75 (구주소: 오등동 935번지)
 
-#제주소원사 #모바일법당 #내손안의법당 #동지 #동지기도 #동지팥죽 #소원등 #무료소원등 #사시예불 #액막이 #소원성취 #불교명상 #제주사찰</pre>
-      <span class="label">고정 댓글</span>
-      <pre id="ig-pin">오늘 가장 간절한 새해 소원 하나만 댓글에 남겨주세요 🙏
-무료 소원등은 프로필 상단 링크에서 1분 만에 켜실 수 있습니다!
-(모바일 법당: https://sowonpray.vercel.app)</pre>
-      <div class="btn-row">
-        <button onclick="copyEl('ig-cap', '인스타 캡션 복사!')">📋 캡션</button>
-        <button onclick="copyEl('ig-pin', '인스타 고정댓글 복사!')">📋 고정댓글</button>
-      </div>
-    </div>
-
-    <div class="channel-box">
-      <h3>🧵 4. 스레드</h3>
-      <pre id="threads-copy">12월 22일 동지, 올해 안 풀렸던 일들 털어내고 새 복 들이실 분들 🙏
-앱 설치 없이 1분 만에 무료 소원등 켜두시면, 내일 아침 10시 제주 소원사 스님이 직접 축원해 드립니다.
-👉 https://sowonpray.vercel.app</pre>
-      <button onclick="copyEl('threads-copy', '스레드 복사!')">📋 스레드 복사</button>
-    </div>
-
-    <div class="channel-box">
-      <h3>🥕 5. 당근 비즈프로필</h3>
-      <pre id="carrot-copy">[제주 소원사] 다가오는 12월 22일 동지, 올해 묵은 액운을 털어내는 '무료 소원등' 켜보세요 🪷
-바쁘셔서 도량에 직접 못 오시는 도민분들도 스마트폰으로 1분 만에 소원등을 켜시면 매일 오전 10시 대웅전 사시예불에서 스님이 직접 축원해 드립니다.
-👉 모바일 법당: https://sowonpray.vercel.app
-📞 종무소: 064-805-2007 / 010-4912-1083
+#제주소원사 #영가위패 #기일제사 #조상위패 #모바일법당 #제주사찰 #제사대행 #천도재</pre>
+    <pre id="yt-tags" style="display:none">소원사, 제주소원사, 제주 소원사, 모바일법당, 온라인법당, 내손안의 법당, 내손안의법당, 소원등, 인등, 연등, 천도재, 제사, 기일제사, 위패, 위패봉안, 예수재, 생전예수재, 반려견 천도재, 강아지 49재, 반려동물 천도재, 반려견 49재, 강아지 천도재, 사시예불, 108목탁, 제주사찰, 제주 사찰, 제주절, 제주 절, 제주도절, 제주도 절, 제주도사찰, 제주도 사찰, 불교, 석가모니, 불교쇼츠, 불교명상, 소원성취</pre>
+    <pre id="yt-pin" style="display:none">부모님·조상님 기일제사와 영가위패 봉안, 멀리 계셔도 편하게 상담하실 수 있습니다.
+📞 제주소원사 종무소: 064-805-2007 / 010-4912-1083
+🔍 네이버 검색: 제주 소원사
+🙏 모바일 법당: https://sowonpray.vercel.app
 📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</pre>
-      <button onclick="copyEl('carrot-copy', '당근 복사!')">📋 당근 복사</button>
-    </div>
-
-    <div class="channel-box">
-      <h3>💬 6. 카카오톡 비즈채널 / 단톡방</h3>
-      <pre id="kakao-copy">🪷 [제주 소원사 동지맞이 안내]
-다가오는 12월 22일 동지는 묵은 액운을 태우고 새해 복덕을 들이는 날입니다.
-멀리 계시거나 바쁘셔서 절에 못 오시는 불자님들도 아래 모바일 법당에서 1분 만에 무료 소원등을 밝히고, 내일 오전 10시 스님의 직접 축원과 알림톡을 받아보세요 🙏
-
-👉 무료 소원등 켜기: https://sowonpray.vercel.app
-📞 종무소 문의: 064-805-2007 / 010-4912-1083</pre>
-      <button onclick="copyEl('kakao-copy', '카톡 복사!')">📋 카톡 복사</button>
-    </div>
   </div>
 
-  <div id="toast">복사되었습니다!</div>
+  <div class="card">
+    <h2>🟢 네이버 클립 (5태그 엄수)</h2>
+    <div class="btns">
+      <button onclick="cp('nc-all','네이버 클립 본문+5태그')">본문+5태그</button>
+      <button class="alt" onclick="cp('nc-tags','5대 태그')">5대 태그만</button>
+    </div>
+    <pre id="nc-all">부모님 제사, 집에서 모시기 버겁다고 너무 죄책감 갖지 마세요.
+제주 소원사 영가위패 봉안으로 기일마다 스님께서 정성껏 축원 올려드립니다.
+📞 종무소 상담: 064-805-2007 / 010-4912-1083
+
+#제주소원사 #영가위패 #기일제사 #조상천도 #제주사찰</pre>
+    <pre id="nc-tags" style="display:none">#제주소원사 #영가위패 #기일제사 #조상천도 #제주사찰</pre>
+  </div>
+
+  <div class="card">
+    <h2>📸 인스타그램 릴스</h2>
+    <div class="btns">
+      <button onclick="cp('ig-body','인스타 캡션')">캡션+태그</button>
+      <button class="alt" onclick="cp('ig-pin','인스타 고정댓글')">고정댓글</button>
+    </div>
+    <pre id="ig-body">부모님 제사 못 챙긴다고 너무 죄책감 갖지 마세요 🙏
+
+맞벌이에 건강 문제로 집에서 제사상 차리기 버거운 분들이 정말 많습니다.
+형식보다 중요한 건 부모님과 조상님을 기억하는 마음입니다.
+
+집에서 모시기 힘드실 땐 제주 소원사 영가위패 봉안으로
+기일제사 때마다 스님께서 대웅전에서 정성껏 축원 올려드립니다 🪷
+
+💬 영가위패·기일제사 상담은 프로필 링크 또는 댓글·DM으로 편하게 문의하세요!
+📞 종무소: 064-805-2007 / 010-4912-1083
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)
+
+#제주소원사 #영가위패 #기일제사 #제사 #조상위패 #제주사찰 #부모님 #효도 #모바일법당 #불교 #마음챙김 #제주절</pre>
+    <pre id="ig-pin" style="display:none">영가위패 봉안 및 기일제사 문의는 프로필 상단 링크 또는 전화(064-805-2007 / 010-4912-1083)로 편하게 말씀해 주세요 🙏</pre>
+  </div>
+
+  <div class="card">
+    <h2>🧵 스레드 · 🥕 당근 · 💬 카톡</h2>
+    <div class="btns">
+      <button onclick="cp('th','스레드')">스레드</button>
+      <button class="alt" onclick="cp('dg','당근')">당근</button>
+      <button class="alt" onclick="cp('kk','카톡')">카톡</button>
+    </div>
+    <pre id="th">부모님 제사 못 챙긴다고 너무 죄책감 갖지 마세요.
+제사는 형식이 아니라 기억하는 마음입니다. 집에서 버거우실 땐 스님께 영가위패와 기일제사를 맡겨보시는 것도 좋은 방법입니다 🙏
+👉 https://sowonpray.vercel.app (문의 064-805-2007 / 010-4912-1083)</pre>
+    <pre id="dg" style="display:none">[제주 소원사 안내] 바쁜 일상과 건강 문제로 집에서 부모님·조상님 기일제사 모시기 버거우셨나요?
+제주시 오등동(죽성서길 75) 제주 소원사에서 영가위패를 정성껏 봉안하고 기일마다 스님이 직접 축원을 올려드립니다.
+종무소(064-805-2007 / 010-4912-1083) 또는 모바일 법당(sowonpray.vercel.app)으로 편하게 문의 주세요 🙏</pre>
+    <pre id="kk" style="display:none">🙏 [제주 소원사 안내] 부모·조상 기일제사 &amp; 영가위패 봉안
+
+"제사는 억지로 차리는 형식이 아니라 기억하는 마음입니다."
+바쁜 일상이나 건강·거리 문제로 집에서 제사 모시기 어려우신 불자님들을 위해,
+제주 소원사 대웅전에서 스님께서 기일마다 정성껏 영가위패 축원을 올려드립니다.
+
+📱 모바일 법당: https://sowonpray.vercel.app
+📞 종무소: 064-805-2007 / 010-4912-1083
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</pre>
+  </div>
+
+  <div id="toast">복사 완료!</div>
   <script>
-    function copyEl(id, msg) {
-      const text = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(text).then(() => {
+    function cp(id, label) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
         const t = document.getElementById('toast');
-        t.innerText = msg || '복사되었습니다!';
-        t.style.display = 'block';
-        setTimeout(() => { t.style.display = 'none'; }, 1800);
+        t.textContent = '✅ ' + label + ' 복사됨';
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1600);
       });
     }
   </script>
