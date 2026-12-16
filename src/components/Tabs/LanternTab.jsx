@@ -216,9 +216,22 @@ export default function LanternTab({
   };
   return (
 ﻿          <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
-            {/* 인터랙티브 3D 광명 연등 */}
-            <div id="lantern-top-view" className="rounded-2xl bg-gradient-to-b from-[#16120E] via-[#221C15] to-[#16120E] text-white p-6 text-center relative overflow-hidden border border-[#C59B27]/40 shadow-xl scroll-mt-20">
-              <div className="flex items-center justify-center gap-1.5 text-sm text-[#F5D061] font-semibold mb-1">
+            {/* 인터랙티브 3D 광명 연등 (제주 소원사 야간 연등 도량 은은한 배경 적용) */}
+            <div id="lantern-top-view" className="rounded-2xl bg-[#16120E] text-white p-6 text-center relative overflow-hidden border border-[#C59B27]/40 shadow-xl scroll-mt-20">
+              <img
+                src="/images/sowonsa_night_lanterns.jpg"
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none transition-opacity duration-700 ${
+                  isLanternLit ? 'opacity-35' : 'opacity-20'
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#16120E]/75 via-[#16120E]/55 to-[#16120E]/90 pointer-events-none"
+              />
+              <div className="relative z-10">
+                <div className="flex items-center justify-center gap-1.5 text-sm text-[#F5D061] font-semibold mb-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
                 <span>제주 소원사 대웅전 실시간 연동</span>
               </div>
@@ -454,6 +467,7 @@ export default function LanternTab({
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
                 )}
+              </div>
               </div>
             </div>
 
