@@ -43,20 +43,20 @@ export default function BulsaTab({
                 src="/images/bulsa_hero_bg.jpg"
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none select-none"
+                className="absolute inset-0 w-full h-full object-cover object-right opacity-100 brightness-125 contrast-105 pointer-events-none select-none"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#151210]/95 via-[#151210]/65 to-[#151210]/20 pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-r from-[#151210]/75 via-[#151210]/35 to-transparent pointer-events-none"
               />
               <div className="relative z-10">
-                <span className="block text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-sm">
+                <span className="block text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
                   제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
                 </span>
-                <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep drop-shadow-sm">
+                <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                   현세의 복덕과 자손만대 번창을 발원합니다
                 </h1>
-                <p className="text-[13px] text-[#E6DDD0] mt-1.5 break-keep drop-shadow-sm">
+                <p className="text-[13px] text-[#F3ECE0] mt-1.5 break-keep drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
                   원하시는 불사를 선택하시면 종무소에서 정성껏 축원해 드립니다.
                 </p>
               </div>
