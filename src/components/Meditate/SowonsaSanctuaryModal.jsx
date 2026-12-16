@@ -750,7 +750,7 @@ export default function SowonsaSanctuaryModal({
         isZenMode ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}>
         <div className="flex items-center gap-1.5">
-          <div className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#F5D061]/30 flex items-center gap-1.5 shadow">
+          <div className="h-8 px-3 rounded-full bg-black/60 backdrop-blur-md border border-[#F5D061]/35 flex items-center gap-1.5 shadow">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
             <span className="text-[13px] sm:text-sm font-serif-kr text-[#F5D061] font-bold whitespace-nowrap">대웅전 참배</span>
           </div>
@@ -758,22 +758,28 @@ export default function SowonsaSanctuaryModal({
 
         <div className="flex items-center gap-1.5">
           {/* 제주 소원사 법음/염불 선택 & 토글 버튼 */}
-          <div className="flex items-center rounded-full backdrop-blur-md border border-white/20 bg-black/60 shadow overflow-hidden">
+          <div
+            className={`h-8 flex items-stretch rounded-full backdrop-blur-md border shadow overflow-hidden transition ${
+              isPlayingChant
+                ? 'bg-[#241E16]/85 border-[#F5D061]/70 shadow-[0_0_12px_rgba(245,208,97,0.22)]'
+                : 'bg-black/60 border-white/20'
+            }`}
+          >
             {/* 재생/일시정지 클릭 버튼 */}
             <button
               type="button"
               onClick={toggleChant}
-              className={`pl-2.5 pr-1.5 py-1.5 text-[13px] font-serif-kr flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer ${
+              className={`pl-2.5 pr-2 h-full text-[13px] font-serif-kr flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer ${
                 isPlayingChant
-                  ? 'bg-[#F5D061] text-[#1B1815] font-bold shadow-[0_0_12px_rgba(245,208,97,0.5)]'
+                  ? 'bg-[#F5D061]/15 text-[#F5D061] font-bold'
                   : 'text-[#D6CEC2] hover:text-white'
               }`}
               title={isPlayingChant ? '일시 정지' : `${selectedTrack.title} 듣기`}
             >
               {isPlayingChant ? (
-                <span className="w-3.5 h-3.5 flex items-center justify-center text-sm animate-pulse">🔊</span>
+                <Volume2 className="w-3.5 h-3.5 text-[#F5D061] animate-pulse shrink-0" />
               ) : (
-                <span className="text-sm">{selectedTrack.icon}</span>
+                <span className="text-xs leading-none">{selectedTrack.icon}</span>
               )}
               <span className="whitespace-nowrap tracking-tight font-medium">{selectedTrack.shortTitle}</span>
             </button>
@@ -785,10 +791,10 @@ export default function SowonsaSanctuaryModal({
                 e.stopPropagation()
                 setShowAudioDrawer((prev) => !prev)
               }}
-              className={`px-1.5 py-1.5 border-l border-white/15 text-xs transition cursor-pointer ${
+              className={`px-2 h-full flex items-center justify-center border-l transition cursor-pointer ${
                 isPlayingChant
-                  ? 'bg-[#F5D061]/90 text-[#1B1815] hover:bg-[#F5D061]'
-                  : 'text-[#D6CEC2] hover:text-white bg-black/40'
+                  ? 'border-[#F5D061]/30 bg-[#F5D061]/10 text-[#F5D061] hover:bg-[#F5D061]/20'
+                  : 'border-white/15 text-[#D6CEC2] hover:text-white hover:bg-white/5'
               }`}
               title="염불·법음 곡 바꾸기 (8곡 선택)"
             >
@@ -800,9 +806,9 @@ export default function SowonsaSanctuaryModal({
           <button
             type="button"
             onClick={toggleSound}
-            className={`p-2 rounded-full backdrop-blur-md border transition active:scale-95 ${
+            className={`w-8 h-8 rounded-full backdrop-blur-md border flex items-center justify-center transition active:scale-95 ${
               isPlayingSound
-                ? 'bg-[#F5D061] text-[#1B1815] border-[#F5D061] shadow-[0_0_12px_rgba(245,208,97,0.5)]'
+                ? 'bg-[#F5D061]/15 text-[#F5D061] border-[#F5D061]/70 shadow-[0_0_10px_rgba(245,208,97,0.22)]'
                 : 'bg-black/60 text-[#D6CEC2] border-white/20 hover:text-white'
             }`}
             title="도량 바람/풍경소리"
@@ -817,7 +823,7 @@ export default function SowonsaSanctuaryModal({
               e.stopPropagation()
               setIsZenMode(true)
             }}
-            className="p-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#F5D061] hover:text-white transition active:scale-95"
+            className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#F5D061] hover:border-[#F5D061]/50 hover:text-white flex items-center justify-center transition active:scale-95"
             title="전체화면 고요 멍스테이 (메뉴 숨김)"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -828,7 +834,7 @@ export default function SowonsaSanctuaryModal({
             <button
               type="button"
               onClick={handleExitWithBow}
-              className="p-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#D6CEC2] hover:text-white transition active:scale-95 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[#D6CEC2] hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer"
               title="법당 나가기"
             >
               <X className="w-3.5 h-3.5" />
