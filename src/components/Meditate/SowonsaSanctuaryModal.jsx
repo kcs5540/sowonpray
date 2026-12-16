@@ -193,7 +193,6 @@ export default function SowonsaSanctuaryModal({
   const [isZenMode, setIsZenMode] = useState(false)
 
   // 👥 함께 정진하는 실시간 도량 시뮬레이션 상태
-  const [liveDevoteeCount, setLiveDevoteeCount] = useState(348)
   const [companionLeftState, setCompanionLeftState] = useState('idle') // 'idle' | 'bow' | 'hapjang'
   const [companionRightState, setCompanionRightState] = useState('idle')
   const [liveStreamMsg, setLiveStreamMsg] = useState({
@@ -466,16 +465,10 @@ export default function SowonsaSanctuaryModal({
       setLiveStreamMsg(LIVE_PRAYERS[pIdx])
     }, 5500)
 
-    // 4) 실시간 정진 인원수 자연스러운 숨쉬기 (15초 주기)
-    const countInterval = setInterval(() => {
-      setLiveDevoteeCount(prev => prev + (Math.random() > 0.5 ? 1 : -1))
-    }, 15000)
-
     return () => {
       clearInterval(leftInterval)
       clearInterval(rightInterval)
       clearInterval(feedInterval)
-      clearInterval(countInterval)
     }
   }, [isOpen])
 
@@ -760,9 +753,6 @@ export default function SowonsaSanctuaryModal({
           <div className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#F5D061]/30 flex items-center gap-1.5 shadow">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
             <span className="text-[13px] sm:text-sm font-serif-kr text-[#F5D061] font-bold whitespace-nowrap">대웅전 참배</span>
-            <span className="text-[11px] sm:text-xs text-[#D6CEC2] border-l border-white/20 pl-1.5">
-              실시간 {liveDevoteeCount}명
-            </span>
           </div>
         </div>
 
