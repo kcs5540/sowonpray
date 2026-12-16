@@ -768,15 +768,15 @@ export default function HomeTab({
 
             {/* 따뜻한 차와 도량 참배 온라인 사전예약 카드 (온화한 전통 한지 다실 톤으로 상단 먹색 플레이어와 명암 대비 조화) */}
             <section id="visit-reserve-section" className="rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF3E3] to-[#F3E7CC] text-[#231F1C] p-4 sm:p-5 border-2 border-[#DEC896] shadow-md space-y-3.5 relative overflow-hidden">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2A221A] to-[#1B1612] border border-[#C59B27] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                  <Coffee className="w-5 h-5 text-[#F5D061]" />
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2A221A] to-[#1B1612] border border-[#C59B27] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                  <Coffee className="w-4 h-4 text-[#F5D061]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="inline-block text-xs text-[#8A6510] bg-[#FAF0D7] px-2 py-0.5 rounded-full border border-[#E5D399] font-extrabold break-keep">
                     🍵 도량 참배 · 스님과의 따뜻한 차담(茶談)
                   </span>
-                  <h3 className="font-serif-kr text-lg sm:text-xl font-extrabold text-[#1F1A14] mt-1 break-keep">
+                  <h3 className="font-serif-kr font-bold text-base sm:text-lg text-[#231F1C] mt-1 break-keep">
                     “도량에서 따뜻한 차 한 잔 나누세요”
                   </h3>
                   <p className="text-xs sm:text-sm text-[#574E42] mt-1 leading-relaxed break-keep">
