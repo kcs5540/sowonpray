@@ -66,39 +66,51 @@ export default function SutraTab({
 
   return (
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
-            {/* 상단 나의 공덕장 카드 (전체 너비 최적화 & 싱잉볼 제거) */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#231F1C] to-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/40 shadow-md">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] text-[#F5D061] font-semibold truncate">
-                  {currentUser
-                    ? `${currentUser.name}${currentUser.dharma_name ? `(${currentUser.dharma_name})` : ''}님의 신행 공덕장`
-                    : '나의 온라인 신행 공덕장'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMeritCertType('sutra')
-                    setShowMeritCertModal(true)
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F5D061]/15 hover:bg-[#F5D061]/25 text-[#F5D061] border border-[#F5D061]/40 text-[13px] font-extrabold transition active:scale-95 shrink-0"
-                >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>공덕장 보기 ›</span>
-                </button>
-              </div>
-              <h1 className="font-serif-kr text-2xl sm:text-3xl font-bold mt-1.5 break-keep">
-                누적 수행 공덕 <span className="text-[#F5D061]">{Number(currentMeritCount || 0).toLocaleString()}</span> 공덕
-              </h1>
-              <p className="text-[13px] text-[#BFB6AA] mt-1 break-keep">
-                사경·명언·경전공부·지혜퀴즈로 매일 맑은 복덕을 쌓아보세요.
-              </p>
-              {/* 💰 오늘 사경 공덕 적립 현황 */}
-              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10 text-[13px] flex-wrap">
-                <span className="text-[#BFB6AA]">오늘 사경 공덕:</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#F5D061]/20 border border-[#F5D061]/40 text-[#F5D061] font-bold inline-flex items-center gap-1.5">
-                  <span>✨ {Math.min(1, userMeritReward.todaySutraRewardCount)} / 1회 적립</span>
-                  <span>({todaySutraEarned.toLocaleString()} / {sutraPts.toLocaleString()} 공덕)</span>
-                </span>
+            {/* 상단 나의 공덕장 카드 (전통 사경 두루마리·황금 연꽃 배경 적용) */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md">
+              <img
+                src="/images/sutra_hero_bg.jpg"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none select-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#151210]/95 via-[#151210]/65 to-[#151210]/25 pointer-events-none"
+              />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-sm">
+                    {currentUser
+                      ? `${currentUser.name}${currentUser.dharma_name ? `(${currentUser.dharma_name})` : ''}님의 신행 공덕장`
+                      : '나의 온라인 신행 공덕장'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMeritCertType('sutra')
+                      setShowMeritCertModal(true)
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#151210]/75 hover:bg-[#151210]/90 backdrop-blur-sm text-[#F5D061] border border-[#F5D061]/50 text-[13px] font-extrabold transition active:scale-95 shrink-0 shadow-sm"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span>공덕장 보기 ›</span>
+                  </button>
+                </div>
+                <h1 className="font-serif-kr text-2xl sm:text-3xl font-bold mt-1.5 break-keep drop-shadow-sm">
+                  누적 수행 공덕 <span className="text-[#F5D061]">{Number(currentMeritCount || 0).toLocaleString()}</span> 공덕
+                </h1>
+                <p className="text-[13px] text-[#E6DDD0] mt-1 break-keep drop-shadow-sm">
+                  사경·명언·경전공부·지혜퀴즈로 매일 맑은 복덕을 쌓아보세요.
+                </p>
+                {/* 💰 오늘 사경 공덕 적립 현황 */}
+                <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/15 text-[13px] flex-wrap">
+                  <span className="text-[#D8CFC2]">오늘 사경 공덕:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#151210]/75 backdrop-blur-sm border border-[#F5D061]/45 text-[#F5D061] font-bold inline-flex items-center gap-1.5">
+                    <span>✨ {Math.min(1, userMeritReward.todaySutraRewardCount)} / 1회 적립</span>
+                    <span>({todaySutraEarned.toLocaleString()} / {sutraPts.toLocaleString()} 공덕)</span>
+                  </span>
+                </div>
               </div>
             </div>
             {/* 4대 코너 선택 미니 탭 (한지 크림톤 배경으로 상단 다크 카드와 시각적 대비 강화) */}
