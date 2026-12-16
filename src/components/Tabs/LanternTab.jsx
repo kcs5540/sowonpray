@@ -500,12 +500,12 @@ export default function LanternTab({
                   </div>
                 </div>
 
-                {/* 사찰 원력 안내 문구 (핵심만 간결히) */}
-                <div className="px-3 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#DFC994] text-[13px] sm:text-sm text-[#3B3022] leading-relaxed break-keep font-serif-kr">
+                {/* 사찰 원력 안내 문구 (박스 없이 제목 아래 깔끔한 부제 스타일) */}
+                <p className="text-[13px] sm:text-sm text-[#5A4C3A] leading-relaxed break-keep">
                   올려주신 발원은 매일{' '}
                   <strong className="text-[#8A5A00]">오전 10시 대웅전 사시예불</strong>에서 주지스님께서{' '}
                   <strong className="text-[#8A5A00]">무료로 정성껏 축원</strong>해 드립니다.
-                </div>
+                </p>
 
                 {/* 접이식 상세 안내 (궁금한 분만 터치해서 확인) */}
                 {showLanternGuide && (
