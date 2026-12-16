@@ -567,7 +567,10 @@ export default function App() {
       const saved = localStorage.getItem('sowonpray_notices_v1')
       if (saved) {
         const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const cleaned = parsed.filter((item) => item?.title !== '테스트 공지')
+          return cleaned.length > 0 ? cleaned : INITIAL_NOTICES
+        }
       }
       return INITIAL_NOTICES
     } catch {

@@ -773,12 +773,12 @@ export default function HomeTab({
                   <Coffee className="w-4 h-4 text-[#F5D061]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="inline-block text-xs text-[#8A6510] bg-[#FAF0D7] px-2 py-0.5 rounded-full border border-[#E5D399] font-extrabold break-keep">
-                    🍵 도량 참배 · 스님과의 따뜻한 차담(茶談)
-                  </span>
-                  <h3 className="font-serif-kr font-bold text-base sm:text-lg text-[#231F1C] mt-1 break-keep">
+                  <h3 className="font-serif-kr font-bold text-base sm:text-lg text-[#231F1C] break-keep">
                     “도량에서 따뜻한 차 한 잔 나누세요”
                   </h3>
+                  <span className="inline-block text-xs text-[#8A6510] bg-[#FAF0D7] px-2 py-0.5 rounded-full border border-[#E5D399] font-extrabold mt-1 break-keep">
+                    🍵 도량 참배 · 스님과의 따뜻한 차담(茶談)
+                  </span>
                   <p className="text-xs sm:text-sm text-[#574E42] mt-1 leading-relaxed break-keep">
                     제주 소원사는 모든 불자님께 언제나 열려 있습니다.{' '}
                     <strong className="text-[#7A5608] font-bold">
