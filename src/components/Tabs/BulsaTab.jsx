@@ -37,8 +37,8 @@ export default function BulsaTab({
 
   return (
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
-            {/* 상단 불사안내 헤더 (전통 향로·연등·금연화 배경 적용 & 간결한 문구) */}
-            <section className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md">
+            {/* 상단 불사안내 헤더 (한줄사경 카드와 동일 높이·통일 레이아웃) */}
+            <section className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md min-h-[166px] sm:min-h-[184px] flex flex-col justify-between">
               <img
                 src="/images/bulsa_hero_bg.jpg"
                 alt=""
@@ -49,16 +49,24 @@ export default function BulsaTab({
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-r from-[#151210]/75 via-[#151210]/35 to-transparent pointer-events-none"
               />
-              <div className="relative z-10">
-                <span className="block text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-                  제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
-                </span>
-                <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                  현세의 복덕과 자손만대 번창을 발원합니다
-                </h1>
-                <p className="text-[13px] text-[#F3ECE0] mt-1.5 break-keep drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-                  원하시는 불사를 선택하시면 종무소에서 정성껏 축원해 드립니다.
-                </p>
+              <div className="relative z-10 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="block text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                    제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
+                  </span>
+                  <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                    현세의 복덕과 자손만대 번창을 발원합니다
+                  </h1>
+                  <p className="text-[13px] text-[#F3ECE0] mt-1 break-keep drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                    원하시는 불사를 선택하시면 종무소에서 정성껏 축원해 드립니다.
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/15 text-[13px] flex-wrap">
+                  <span className="text-[#D8CFC2]">상시 기도 · 불사:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#151210]/75 backdrop-blur-sm border border-[#F5D061]/45 text-[#F5D061] font-bold inline-flex items-center gap-1.5">
+                    <span>🪷 매일 오전 10시 사시예불 축원</span>
+                  </span>
+                </div>
               </div>
             </section>
 
