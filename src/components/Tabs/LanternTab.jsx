@@ -793,33 +793,6 @@ export default function LanternTab({
               </button>
             </form>
 
-            {/* 🪔 365일 1년 인등 불사 초슬림 심플 바 */}
-            <div
-              onClick={() => {
-                playMoktakSound()
-                setWishCategory('대웅전 1년 인등(가족등)')
-                setActiveTab('bulsa')
-                setTimeout(() => {
-                  const el = document.getElementById('bulsa-section-1') || document.getElementById('bulsa-application-form')
-                  if (el) {
-                    el.scrollIntoView({ behavior: 'smooth' })
-                  } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }
-                }, 80)
-              }}
-              className="py-3 px-4 rounded-xl bg-[#FAF6EC] border border-[#D5C59B] text-[#7A5B10] hover:bg-[#F5EDD8] cursor-pointer transition flex items-center justify-between text-sm font-bold shadow-xs active:scale-98"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-lg shrink-0">🪔</span>
-                <span className="truncate">365일 대웅전 1년 인등(가족등) 불사 안내</span>
-              </div>
-              <span className="text-[13px] text-[#A67C1E] shrink-0 flex items-center font-extrabold ml-1">
-                <span>자세히 보기</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-
             {/* 하단 전체 축원 리스트 (중복 인물 정리 + 다양한 실제 발원문 매핑 + 5건 요약/더보기) */}
             {(() => {
               const VARIETY_PRAYERS = [
