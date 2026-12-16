@@ -110,6 +110,7 @@ export default function LanternTab({
 }) {
   // 🪷 AI 사주 간지 단일 진실 공급원(Single Source of Truth) 연산
   const [showLanternGuide, setShowLanternGuide] = useState(false)
+  const [visiblePrayerCount, setVisiblePrayerCount] = useState(5)
   // 1) 로그인 회원의 생년월일이 DB에 이미 있으면 -> DB 생년월일 & 양력/음력 기준 고정
   // 2) 로그인 회원인데 DB에 생년월일이 없거나 비회원이면 -> 입력창(wishBirthDate, wishLunarSolar) 실시간 반영
   const hasDbBirth = Boolean(currentUser?.birth_date && String(currentUser.birth_date).trim())
@@ -837,9 +838,15 @@ export default function LanternTab({
                   display_text: isRepeatedDefault ? v.text : p.wish_text,
                 })
               })
-              const visibleList = showAllRecentLanterns ? deduped : deduped.slice(0, 5)
+              const visibleList = deduped.slice(0, visiblePrayerCount)
+              const hasMore = visiblePrayerCount < deduped.length
+              const isExpanded = visiblePrayerCount > 5
+              const collapsePrayers = () => {
+                setVisiblePrayerCount(5)
+                document.getElementById('recent-lanterns-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
               return (
-                <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#E6DEC8]">
+                <section id="recent-lanterns-section" className="bg-white rounded-2xl p-5 shadow-sm border border-[#E6DEC8] scroll-mt-20">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div>
                       <h3 className="font-serif-kr font-bold text-lg text-[#231F1C]">
@@ -850,9 +857,20 @@ export default function LanternTab({
                         개인정보 안심 마스킹 보호 중
                       </span>
                     </div>
-                    <span className="text-[13px] font-bold text-[#8A6510] bg-[#FAF3DF] px-2.5 py-0.5 rounded-full border border-[#E5D399] shrink-0">
-                      실시간 점등중
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {isExpanded && (
+                        <button
+                          type="button"
+                          onClick={collapsePrayers}
+                          className="text-xs font-extrabold text-[#7A5608] bg-[#FAF3DF] hover:bg-[#F3E6C3] px-2.5 py-1 rounded-full border border-[#E5D399] transition cursor-pointer"
+                        >
+                          접기 ▲
+                        </button>
+                      )}
+                      <span className="text-[13px] font-bold text-[#8A6510] bg-[#FAF3DF] px-2.5 py-0.5 rounded-full border border-[#E5D399] shrink-0">
+                        실시간 점등중
+                      </span>
+                    </div>
                   </div>
                   <div className="space-y-3">
                     {visibleList.map((p) => {
@@ -887,13 +905,26 @@ export default function LanternTab({
                     })}
                   </div>
                   {deduped.length > 5 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowAllRecentLanterns((prev) => !prev)}
-                      className="w-full mt-3.5 py-2.5 rounded-xl bg-[#FAF3DF] hover:bg-[#F3E6C3] text-[#7A5608] font-extrabold text-sm border border-[#E5D399] transition flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <span>{showAllRecentLanterns ? '▲ 소원등 목록 접기' : `▼ 대웅전 점등 소원등 전체 더보기 (${deduped.length}위)`}</span>
-                    </button>
+                    <div className="flex items-center gap-2 mt-3.5">
+                      {hasMore && (
+                        <button
+                          type="button"
+                          onClick={() => setVisiblePrayerCount((prev) => Math.min(prev + 5, deduped.length))}
+                          className="flex-1 py-2.5 px-3 rounded-xl bg-[#FAF3DF] hover:bg-[#F3E6C3] text-[#7A5608] font-extrabold text-sm border border-[#E5D399] transition flex items-center justify-center gap-1 cursor-pointer active:scale-98"
+                        >
+                          <span>▼ 5개 더보기 ({Math.min(visiblePrayerCount, deduped.length)} / {deduped.length}위)</span>
+                        </button>
+                      )}
+                      {isExpanded && (
+                        <button
+                          type="button"
+                          onClick={collapsePrayers}
+                          className={`${hasMore ? 'px-4 shrink-0' : 'w-full'} py-2.5 rounded-xl bg-white hover:bg-[#FAF8F5] text-[#7A5608] font-extrabold text-sm border border-[#D5C59B] transition flex items-center justify-center gap-1 cursor-pointer active:scale-98`}
+                        >
+                          <span>▲ 접기</span>
+                        </button>
+                      )}
+                    </div>
                   )}
                 </section>
               )
