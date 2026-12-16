@@ -846,7 +846,7 @@ export default function LanternTab({
                 document.getElementById('recent-lanterns-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
               return (
-                <section id="recent-lanterns-section" className="bg-white rounded-2xl p-5 shadow-sm border border-[#E6DEC8] scroll-mt-20">
+                <section id="recent-lanterns-section" className="rounded-2xl p-5 shadow-sm bg-gradient-to-br from-[#FFFDF8] via-[#FAF3E3] to-[#F4E9D2] border border-[#DFCFA9] scroll-mt-20">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div>
                       <h3 className="font-serif-kr font-bold text-lg text-[#231F1C]">
@@ -885,7 +885,9 @@ export default function LanternTab({
                       return (
                         <div
                           key={p.id}
-                          className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D3] space-y-1.5"
+                          className={`p-3.5 rounded-xl bg-white border space-y-1.5 shadow-2xs ${
+                            isMyPrayer ? 'border-[#C59B27]/70 ring-1 ring-[#F5D061]/40' : 'border-[#E5D7B8]'
+                          }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-[#231F1C] truncate">
