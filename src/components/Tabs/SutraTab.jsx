@@ -616,6 +616,9 @@ export default function SutraTab({
                           type="button"
                           onClick={() => {
                             if (isSelected) {
+                              if (speakingId && speakingId.startsWith('lesson-')) {
+                                toggleSpeech(speakingId, '')
+                              }
                               playMoktakSound()
                               setSelectedLessonIdx(null)
                               return
@@ -761,6 +764,9 @@ export default function SutraTab({
                               <button
                                 type="button"
                                 onClick={() => {
+                                  if (speakingId && speakingId.startsWith('lesson-')) {
+                                    toggleSpeech(speakingId, '')
+                                  }
                                   playMoktakSound()
                                   setSelectedLessonIdx(null)
                                 }}
