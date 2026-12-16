@@ -2084,9 +2084,24 @@ export default function App() {
   // (제거됨) 과거에는 여기서 장부(daily_merits)만 기록하고 누적(merit_count)은 올리지 않아 장부와 누적이 어긋났음.
   // 이제 소원등 공덕은 점등 확인(handleConfirmSubmittedPrayer) 단 한 곳에서만 적립한다.
 
-  // 사경/법문/경전공부/지혜퀴즈 탭 상태
-  const [sutraSubTab, setSutraSubTab] = useState('copy') // 'copy' | 'wisdom' | 'study' | 'quiz'
-  const [selectedSutraIdx, setSelectedSutraIdx] = useState(0)
+  // 사경/법문/경전공부/지혜퀴즈 탭 상태 (마지막으로 펼친 장면 localStorage 복원)
+  const [sutraSubTab, setSutraSubTab] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      return ['copy', 'wisdom', 'study', 'quiz'].includes(saved.sutraSubTab) ? saved.sutraSubTab : 'copy'
+    } catch {
+      return 'copy'
+    }
+  }) // 'copy' | 'wisdom' | 'study' | 'quiz'
+  const [selectedSutraIdx, setSelectedSutraIdx] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      const idx = Number(saved.selectedSutraIdx)
+      return Number.isInteger(idx) && idx >= 0 && idx < SUTRA_LIST.length ? idx : 0
+    } catch {
+      return 0
+    }
+  })
   const [sutraInput, setSutraInput] = useState('')
   const [sutraCompleted, setSutraCompleted] = useState(false)
   const [sutraDailyVersion, setSutraDailyVersion] = useState(0)
@@ -2150,14 +2165,41 @@ export default function App() {
 
   // 불교명언 & 연꽃 말씀 뽑기 상태
   const [selectedLotusIdx, setSelectedLotusIdx] = useState(null)
-  const [selectedMoodId, setSelectedMoodId] = useState('anxious')
+  const [selectedMoodId, setSelectedMoodId] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      if (typeof saved.selectedMoodId === 'string' && Array.isArray(WISDOM_BY_MOOD)) {
+        const exists = WISDOM_BY_MOOD.some((m) => m.id === saved.selectedMoodId)
+        if (exists) return saved.selectedMoodId
+      }
+      return 'anxious'
+    } catch {
+      return 'anxious'
+    }
+  })
 
   // 쉬운 3분 경전공부 상태 (날짜에 따라 오늘의 추천 5강이 자동 순환되며 전체 펼치기도 지원)
   const totalLessonBatches = Math.ceil(SUTRA_STUDY_LESSONS.length / 5)
   const initialDailyBatch = (Math.floor(Date.now() / 86400000) + 1) % totalLessonBatches
-  const [lessonBatchIdx, setLessonBatchIdx] = useState(initialDailyBatch)
+  const [lessonBatchIdx, setLessonBatchIdx] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      const idx = Number(saved.lessonBatchIdx)
+      return Number.isInteger(idx) && idx >= 0 && idx < totalLessonBatches ? idx : initialDailyBatch
+    } catch {
+      return initialDailyBatch
+    }
+  })
   const [showAllLessons, setShowAllLessons] = useState(false)
-  const [selectedLessonIdx, setSelectedLessonIdx] = useState(initialDailyBatch * 5)
+  const [selectedLessonIdx, setSelectedLessonIdx] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      const idx = Number(saved.selectedLessonIdx)
+      return Number.isInteger(idx) && idx >= 0 && idx < SUTRA_STUDY_LESSONS.length ? idx : initialDailyBatch * 5
+    } catch {
+      return initialDailyBatch * 5
+    }
+  })
   const [completedLessons, setCompletedLessons] = useState(() => {
     try {
       const saved = localStorage.getItem('sowonpray_completed_lessons_v1')
@@ -2176,9 +2218,36 @@ export default function App() {
   }, [completedLessons])
 
   // 재미로 푸는 불교 지혜 퀴즈 상태
-  const [quizIndex, setQuizIndex] = useState(0)
+  const [quizIndex, setQuizIndex] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      const idx = Number(saved.quizIndex)
+      return Number.isInteger(idx) && idx >= 0 && idx < BUDDHIST_QUIZZES.length ? idx : 0
+    } catch {
+      return 0
+    }
+  })
   const [quizSelectedOption, setQuizSelectedOption] = useState(null)
   const [solvedQuizIds, setSolvedQuizIds] = useState([])
+
+  // 한줄사경 탭 마지막 펼친 화면(서브탭·경전·명언·경전공부·퀴즈) 자동 저장
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'sowonpray_sutra_last_view_v1',
+        JSON.stringify({
+          sutraSubTab,
+          selectedSutraIdx,
+          selectedMoodId,
+          lessonBatchIdx,
+          selectedLessonIdx,
+          quizIndex,
+        })
+      )
+    } catch {
+      // ignore storage errors
+    }
+  }, [sutraSubTab, selectedSutraIdx, selectedMoodId, lessonBatchIdx, selectedLessonIdx, quizIndex])
 
   // 한국어 음성 낭독 상태 및 오디오 제어 (클라우드 고음질 MP3 + Web Speech 하이브리드)
   // autoVoiceEnabled: 사용자가 🔊 소리를 켜둔 상태를 기억하여 '다른 말씀'이나 다른 경전 클릭 시에도 자동으로 낭독 유지
