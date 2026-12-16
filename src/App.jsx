@@ -2194,6 +2194,7 @@ export default function App() {
   const [selectedLessonIdx, setSelectedLessonIdx] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('sowonpray_sutra_last_view_v1') || '{}')
+      if (saved.selectedLessonIdx === null) return null
       const idx = Number(saved.selectedLessonIdx)
       return Number.isInteger(idx) && idx >= 0 && idx < SUTRA_STUDY_LESSONS.length ? idx : initialDailyBatch * 5
     } catch {
