@@ -599,8 +599,8 @@ export default function SutraTab({
                   </div>
                 </div>
 
-                {/* 추천 5강 (또는 전체 15강) 선택 버튼 리스트 */}
-                <div className="grid grid-cols-1 gap-2">
+                {/* 추천 5강 (또는 전체 15강) 선택 및 인라인 접기/펼치기 아코디언 */}
+                <div className="grid grid-cols-1 gap-2.5">
                   {(showAllLessons
                     ? SUTRA_STUDY_LESSONS.map((lesson, idx) => ({ lesson, idx }))
                     : SUTRA_STUDY_LESSONS.slice(
@@ -611,150 +611,170 @@ export default function SutraTab({
                     const isSelected = selectedLessonIdx === idx
                     const isDone = completedLessons.includes(lesson.id)
                     return (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedLessonIdx(idx)
-                          if (autoVoiceEnabled || (speakingId && speakingId.startsWith('lesson-'))) {
-                            startSpeech(
-                              `lesson-${lesson.id}`,
-                              `${lesson.title}. 핵심 구절, ${lesson.keyPhrase}. ${lesson.content.join(' ')}`
-                            )
-                          } else {
-                            playMoktakSound()
-                          }
-                        }}
-                        className={`p-3.5 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${
-                          isSelected
-                            ? 'bg-[#231F1C] text-white border-[#C59B27] shadow-md'
-                            : 'bg-white text-[#231F1C] border-[#E6DEC8]'
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`text-xs font-extrabold px-2 py-0.5 rounded ${
-                                isSelected
-                                  ? 'bg-[#F5D061] text-[#1B1815]'
-                                  : 'bg-[#FAF3DF] text-[#9A7418]'
-                              }`}
-                            >
-                              {lesson.category}
-                            </span>
-                            {isDone && (
-                              <span className="text-xs text-emerald-400 font-bold">
-                                ✓ 독송완료
-                              </span>
-                            )}
-                          </div>
-                          <div
-                            className={`font-serif-kr text-sm font-bold mt-1 break-keep ${
-                              isSelected ? 'text-[#F5D061]' : 'text-[#231F1C]'
-                            }`}
-                          >
-                            {lesson.title}
-                          </div>
-                        </div>
-                        <ChevronRight
-                          className={`w-4 h-4 shrink-0 ${
-                            isSelected ? 'text-[#F5D061]' : 'text-[#9A7418]'
-                          }`}
-                        />
-                      </button>
-                    )
-                  })}
-                </div>
-
-                {/* 선택된 경전 공부 상세 본문 카드 */}
-                {(() => {
-                  const lesson = SUTRA_STUDY_LESSONS[selectedLessonIdx] || SUTRA_STUDY_LESSONS[0]
-                  const isDone = completedLessons.includes(lesson.id)
-                  return (
-                    <section className="bg-white rounded-2xl p-5 shadow-sm border-2 border-[#C59B27]/50 space-y-4">
-                      <div className="border-b border-[#EFE9DD] pb-3.5 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-bold text-[#9A7418]">
-                            {lesson.category}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              toggleSpeech(
+                      <div key={lesson.id} className="flex flex-col">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isSelected) {
+                              playMoktakSound()
+                              setSelectedLessonIdx(null)
+                              return
+                            }
+                            setSelectedLessonIdx(idx)
+                            if (autoVoiceEnabled || (speakingId && speakingId.startsWith('lesson-'))) {
+                              startSpeech(
                                 `lesson-${lesson.id}`,
                                 `${lesson.title}. 핵심 구절, ${lesson.keyPhrase}. ${lesson.content.join(' ')}`
                               )
+                            } else {
+                              playMoktakSound()
                             }
-                            className={`px-3 py-1.5 rounded-full text-[13px] font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
-                              speakingId === `lesson-${lesson.id}`
-                                ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow'
-                                : 'bg-[#FAF5E6] text-[#8A6510] border-[#E5D399]'
-                            }`}
-                          >
-                            <Volume2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {speakingId === `lesson-${lesson.id}`
-                                ? '⏹ 강의 낭독 멈추기'
-                                : '🔊 강의 전체 음성으로 듣기'}
+                          }}
+                          aria-expanded={isSelected}
+                          className={`p-3.5 text-left transition flex items-center justify-between gap-2 ${
+                            isSelected
+                              ? 'rounded-t-2xl bg-[#231F1C] text-white border border-b-0 border-[#C59B27] shadow-md'
+                              : 'rounded-2xl bg-white text-[#231F1C] border border-[#E6DEC8] hover:border-[#C59B27]/60'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={`text-xs font-extrabold px-2 py-0.5 rounded ${
+                                  isSelected
+                                    ? 'bg-[#F5D061] text-[#1B1815]'
+                                    : 'bg-[#FAF3DF] text-[#9A7418]'
+                                }`}
+                              >
+                                {lesson.category}
+                              </span>
+                              {isDone && (
+                                <span
+                                  className={`text-xs font-bold ${
+                                    isSelected ? 'text-emerald-400' : 'text-emerald-600'
+                                  }`}
+                                >
+                                  ✓ 독송완료
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              className={`font-serif-kr text-sm font-bold mt-1 break-keep ${
+                                isSelected ? 'text-[#F5D061]' : 'text-[#231F1C]'
+                              }`}
+                            >
+                              {lesson.title}
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 shrink-0 text-xs font-bold">
+                            <span className={isSelected ? 'text-[#F5D061]' : 'text-[#9A7418]'}>
+                              {isSelected ? '접기' : '펼치기'}
                             </span>
-                          </button>
-                        </div>
-                        <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#231F1C] break-keep">
-                          {lesson.title}
-                        </h3>
-                        <p className="text-sm text-[#6E655C] break-keep">{lesson.summary}</p>
-                      </div>
+                            <ChevronRight
+                              className={`w-4 h-4 transition-transform duration-200 ${
+                                isSelected ? 'rotate-90 text-[#F5D061]' : 'text-[#9A7418]'
+                              }`}
+                            />
+                          </span>
+                        </button>
 
-                      <div className="p-3.5 rounded-xl bg-[#FAF5E6] border border-[#E5D399] text-center">
-                        <span className="block text-xs text-[#9A7418] font-bold mb-0.5">
-                          핵심 구절 · 명호
-                        </span>
-                        <strong className="font-serif-kr text-base text-[#231F1C] break-keep">
-                          “{lesson.keyPhrase}”
-                        </strong>
-                      </div>
+                        {isSelected && (
+                          <section className="bg-white rounded-b-2xl p-4 sm:p-5 shadow-md border-2 border-t-0 border-[#C59B27] space-y-4">
+                            <div className="border-b border-[#EFE9DD] pb-3.5 space-y-2">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="text-[13px] font-bold text-[#9A7418]">
+                                  {lesson.category}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    toggleSpeech(
+                                      `lesson-${lesson.id}`,
+                                      `${lesson.title}. 핵심 구절, ${lesson.keyPhrase}. ${lesson.content.join(' ')}`
+                                    )
+                                  }
+                                  className={`px-3 py-1.5 rounded-full text-[13px] font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
+                                    speakingId === `lesson-${lesson.id}`
+                                      ? 'bg-[#231F1C] text-[#F5D061] border-[#C59B27] shadow'
+                                      : 'bg-[#FAF5E6] text-[#8A6510] border-[#E5D399]'
+                                  }`}
+                                >
+                                  <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                                  <span>
+                                    {speakingId === `lesson-${lesson.id}`
+                                      ? '⏹ 강의 낭독 멈추기'
+                                      : '🔊 강의 전체 음성으로 듣기'}
+                                  </span>
+                                </button>
+                              </div>
+                              <p className="text-sm text-[#6E655C] break-keep">{lesson.summary}</p>
+                            </div>
 
-                      <div className="space-y-3 text-sm text-[#3D3630] leading-relaxed break-keep">
-                        {lesson.content.map((para, i) => (
-                          <p
-                            key={i}
-                            className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EFE9DD]"
-                          >
-                            {para}
-                          </p>
-                        ))}
-                      </div>
+                            <div className="p-3.5 rounded-xl bg-[#FAF5E6] border border-[#E5D399] text-center">
+                              <span className="block text-xs text-[#9A7418] font-bold mb-0.5">
+                                핵심 구절 · 명호
+                              </span>
+                              <strong className="font-serif-kr text-base text-[#231F1C] break-keep">
+                                “{lesson.keyPhrase}”
+                              </strong>
+                            </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playSingingBowlSound()
-                          if (!isDone) {
-                            setCompletedLessons((prev) => [...prev, lesson.id])
-                            showToast('📖 경전 공부 1강을 완독하셨습니다! 성불하십시오 🙏')
-                          } else {
-                            showToast('🙏 이미 완독한 강의입니다. 다음 강의로 이동합니다!')
-                          }
-                          const nextIdx = (selectedLessonIdx + 1) % SUTRA_STUDY_LESSONS.length
-                          setSelectedLessonIdx(nextIdx)
-                          setLessonBatchIdx(Math.floor(nextIdx / 5))
-                          if (autoVoiceEnabled || (speakingId && speakingId.startsWith('lesson-'))) {
-                            const nextLesson = SUTRA_STUDY_LESSONS[nextIdx]
-                            startSpeech(
-                              `lesson-${nextLesson.id}`,
-                              `${nextLesson.title}. 핵심 구절, ${nextLesson.keyPhrase}. ${nextLesson.content.join(' ')}`
-                            )
-                          }
-                        }}
-                        className="w-full py-3 rounded-xl bg-[#231F1C] text-[#F5D061] font-extrabold text-sm border border-[#C59B27] hover:bg-[#302A24] transition"
-                      >
-                        {isDone
-                          ? '✓ 공부 완료됨 · 다음 강의로 이동 ▶'
-                          : '📖 오늘 경전 공부 완료 (다음 강의로 이동 ▶)'}
-                      </button>
-                    </section>
-                  )
-                })()}
+                            <div className="space-y-3 text-sm text-[#3D3630] leading-relaxed break-keep">
+                              {lesson.content.map((para, i) => (
+                                <p
+                                  key={i}
+                                  className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EFE9DD]"
+                                >
+                                  {para}
+                                </p>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playSingingBowlSound()
+                                  if (!isDone) {
+                                    setCompletedLessons((prev) => [...prev, lesson.id])
+                                    showToast('📖 경전 공부 1강을 완독하셨습니다! 성불하십시오 🙏')
+                                  } else {
+                                    showToast('🙏 이미 완독한 강의입니다. 다음 강의로 이동합니다!')
+                                  }
+                                  const nextIdx = (idx + 1) % SUTRA_STUDY_LESSONS.length
+                                  setSelectedLessonIdx(nextIdx)
+                                  setLessonBatchIdx(Math.floor(nextIdx / 5))
+                                  if (autoVoiceEnabled || (speakingId && speakingId.startsWith('lesson-'))) {
+                                    const nextLesson = SUTRA_STUDY_LESSONS[nextIdx]
+                                    startSpeech(
+                                      `lesson-${nextLesson.id}`,
+                                      `${nextLesson.title}. 핵심 구절, ${nextLesson.keyPhrase}. ${nextLesson.content.join(' ')}`
+                                    )
+                                  }
+                                }}
+                                className="flex-1 py-3 px-3 rounded-xl bg-[#231F1C] text-[#F5D061] font-extrabold text-sm border border-[#C59B27] hover:bg-[#302A24] transition"
+                              >
+                                {isDone
+                                  ? '✓ 공부 완료됨 · 다음 강의로 이동 ▶'
+                                  : '📖 오늘 경전 공부 완료 (다음 강의로 이동 ▶)'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playMoktakSound()
+                                  setSelectedLessonIdx(null)
+                                }}
+                                className="py-3 px-3.5 rounded-xl bg-[#FAF3DF] text-[#8A6510] border border-[#E5D399] font-extrabold text-sm hover:bg-[#F3E7C6] transition shrink-0"
+                              >
+                                접기 ▲
+                              </button>
+                            </div>
+                          </section>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
               </>
             )}
 
