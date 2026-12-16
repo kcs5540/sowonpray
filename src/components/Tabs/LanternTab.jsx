@@ -500,9 +500,9 @@ export default function LanternTab({
                   </div>
                 </div>
 
-                {/* 사찰 원력 안내 문구 (방문이 어려운 분들을 위한 무료 사시예불 축원) */}
+                {/* 사찰 원력 안내 문구 (핵심만 간결히) */}
                 <div className="px-3 py-2.5 rounded-xl bg-[#FAF5E8] border border-[#DFC994] text-[13px] sm:text-sm text-[#3B3022] leading-relaxed break-keep font-serif-kr">
-                  제주 소원사에서는 거리와 일상으로 사찰 방문이 어려운 분들을 위해, 올려주신 간절한 발원을 매일{' '}
+                  올려주신 발원은 매일{' '}
                   <strong className="text-[#8A5A00]">오전 10시 대웅전 사시예불</strong>에서 주지스님께서{' '}
                   <strong className="text-[#8A5A00]">무료로 정성껏 축원</strong>해 드립니다.
                 </div>
