@@ -603,24 +603,7 @@ export default function LanternTab({
                           (사주간지를 넣으면 축원이 더욱 깊어집니다)
                         </span>
                       </label>
-                      {hasDbBirth ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (setActiveTab) setActiveTab('profile')
-                            const scrollToProfileInfo = () => {
-                              const el = document.getElementById('profile-basic-info-section')
-                              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                            }
-                            setTimeout(scrollToProfileInfo, 120)
-                            setTimeout(scrollToProfileInfo, 380)
-                          }}
-                          className="text-xs text-[#B8860B] hover:text-[#8A6510] font-bold underline flex items-center gap-0.5 cursor-pointer shrink-0"
-                        >
-                          <span>내정보 수정</span>
-                          <ChevronRight className="w-3 h-3" />
-                        </button>
-                      ) : (
+                      {!hasDbBirth && (
                         <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399] shrink-0">
                           선택사항
                         </span>
