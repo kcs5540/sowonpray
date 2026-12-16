@@ -915,16 +915,42 @@ export default function ProfileTab({
                       }
 
                       return (
-                        <div className="rounded-2xl p-3.5 bg-gradient-to-r from-[#2A2016] via-[#33271A] to-[#221A12] border-2 border-[#D4AF37]/60 shadow-[0_6px_24px_rgba(212,175,55,0.2)] space-y-3">
-                          {/* 1) 카드 상단: 상태 및 바로가기 버튼 */}
+                        <div className="rounded-2xl p-4 bg-gradient-to-r from-[#2A2016] via-[#33271A] to-[#221A12] border-2 border-[#D4AF37]/60 shadow-[0_6px_24px_rgba(212,175,55,0.2)] space-y-3">
+                          {/* 0) 최상단 항목 제목 (나의 신행 복덕 공덕금 카드와 통일) */}
+                          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="text-xl shrink-0">🪷</span>
+                              <h3 className="font-serif-kr text-lg sm:text-xl font-bold text-[#F5D061] tracking-wide truncate">
+                                나의 소원등 · 불사 봉안 현황
+                              </h3>
+                            </div>
+                          </div>
+
+                          {/* 1) 소원등 상태 및 바로가기 버튼 (점등/소등 모두 소원등 항목 항상 노출) */}
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#E25C2B] to-[#F4B41A] text-white flex items-center justify-center shadow-[0_0_12px_rgba(233,130,39,0.5)] shrink-0">
-                                <Flame className="w-4 h-4 fill-current text-[#FFF7CE] flame-flicker" />
+                              <div
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                  isLanternLit
+                                    ? 'bg-gradient-to-br from-[#E25C2B] to-[#F4B41A] text-white shadow-[0_0_12px_rgba(233,130,39,0.5)]'
+                                    : 'bg-white/10 text-[#BFB6AA] border border-white/15'
+                                }`}
+                              >
+                                <Flame
+                                  className={`w-4 h-4 ${
+                                    isLanternLit
+                                      ? 'fill-current text-[#FFF7CE] flame-flicker'
+                                      : 'text-[#BFB6AA]'
+                                  }`}
+                                />
                               </div>
                               <div className="min-w-0">
-                                <span className="block text-sm sm:text-base font-black text-[#F5D061] tracking-wide">
-                                  {isLanternLit ? '소원등 점등 중' : '나의 등불 & 기도 정진'}
+                                <span
+                                  className={`block text-sm sm:text-base font-black tracking-wide ${
+                                    isLanternLit ? 'text-[#F5D061]' : 'text-[#D6CEC2]'
+                                  }`}
+                                >
+                                  {isLanternLit ? '소원등 점등 중' : '소원등 (현재 소등)'}
                                 </span>
                               </div>
                             </div>
@@ -963,9 +989,21 @@ export default function ProfileTab({
                             </button>
                           </div>
 
-                          {/* 3) 소원등 발원문 본문 (패딩과 line-clamp 분리 + overflow-hidden으로 4번째 줄 완벽 차단) */}
-                          {isLanternLit && (
-                            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 overflow-hidden">
+                          {/* 3) 소원등 발원문 본문 (점등/소등 여부와 관계없이 소원등 영역 항상 표시) */}
+                          <div
+                            onClick={() => {
+                              if (!isLanternLit) {
+                                setActiveTab('lantern')
+                                window.scrollTo({ top: 0, behavior: 'smooth' })
+                              }
+                            }}
+                            className={`p-2.5 rounded-xl border overflow-hidden ${
+                              isLanternLit
+                                ? 'bg-black/35 border-white/10'
+                                : 'bg-black/25 border-white/10 cursor-pointer hover:border-[#F5D061]/40 transition'
+                            }`}
+                          >
+                            {isLanternLit ? (
                               <p className="text-sm text-[#FAF8F5] leading-relaxed line-clamp-3 overflow-hidden break-keep">
                                 <span className="text-[#FFE58A] font-extrabold mr-1">
                                   [{lanternData?.wish_category || '가족건강'}]
@@ -974,8 +1012,17 @@ export default function ProfileTab({
                                   “{lanternData?.wish_text || '지극정성으로 가족 평안과 소원성취를 발원합니다.'}”
                                 </span>
                               </p>
-                            </div>
-                          )}
+                            ) : (
+                              <p className="text-sm text-[#CFC5B6] leading-relaxed break-keep">
+                                <span className="text-[#F5D061] font-extrabold mr-1">
+                                  [소원등 안내]
+                                </span>
+                                <span className="font-serif-kr">
+                                  현재 등불이 꺼져 있습니다. 상단 ‘등불 켜기’를 눌러 대웅전 무료 소원등을 밝혀보세요.
+                                </span>
+                              </p>
+                            )}
+                          </div>
 
                           {/* 4) 장기 기도 (1년 인등 / 100일 기도) 럭셔리 하단 띠배너 */}
                           {/* 4) 장기 기도/위패/불사 봉안 목록 (대표님 지시: 위패나 다른 불사가 있으면 바로 아래 동일하게 표시) */}
