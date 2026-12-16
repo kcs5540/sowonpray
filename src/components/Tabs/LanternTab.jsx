@@ -747,7 +747,7 @@ export default function LanternTab({
               <div className="p-3 rounded-xl bg-[#FAF3DF] border border-[#E5D399] text-[13px] text-[#6E5617] flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-[#9A7418] shrink-0 mt-0.5" />
                 <div className="break-keep">
-                  <strong>제주 소원사 대웅전 매일 축원:</strong> 소원등을 밝히고 남겨주신 발원문은 매일 오전 10시 사시예불마다 부처님 전에 정성껏 축원 올립니다.
+                  <strong>제주 소원사 대웅전 매일 축원:</strong> 소원등을 밝히고 남겨주신 발원문은 명일 오전 10시 사시예불에 부처님 전 정성껏 축원 올립니다.
                 </div>
               </div>
 
