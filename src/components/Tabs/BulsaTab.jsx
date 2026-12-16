@@ -37,17 +37,29 @@ export default function BulsaTab({
 
   return (
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
-            {/* 상단 불사안내 헤더 */}
-            <section className="rounded-2xl bg-gradient-to-br from-[#231F1C] to-[#151210] text-white p-5 border border-[#C59B27]/50 shadow-md">
-              <span className="block text-sm sm:text-base text-[#F5D061] font-bold whitespace-nowrap">
-                제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
-              </span>
-              <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep">
-                현세의 복덕과 자손만대 번창을 발원합니다
-              </h1>
-              <p className="text-base sm:text-lg text-[#E8DFD1] mt-2 leading-relaxed break-keep">
-                원하시는 불사 항목을 터치하여 선택하시고 아래 신청란에 남겨주시면 제주 소원사 종무소에서 정성껏 안내 및 축원을 도와드립니다.
-              </p>
+            {/* 상단 불사안내 헤더 (전통 향로·연등·금연화 배경 적용 & 간결한 문구) */}
+            <section className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md">
+              <img
+                src="/images/bulsa_hero_bg.jpg"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none select-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#151210]/95 via-[#151210]/65 to-[#151210]/20 pointer-events-none"
+              />
+              <div className="relative z-10">
+                <span className="block text-[13px] text-[#F5D061] font-semibold truncate drop-shadow-sm">
+                  제주 소원사 상시 기도 · 영구 위패 · 반려동물 천도
+                </span>
+                <h1 className="font-serif-kr text-xl sm:text-2xl font-bold mt-1.5 break-keep drop-shadow-sm">
+                  현세의 복덕과 자손만대 번창을 발원합니다
+                </h1>
+                <p className="text-[13px] text-[#E6DDD0] mt-1.5 break-keep drop-shadow-sm">
+                  원하시는 불사를 선택하시면 종무소에서 정성껏 축원해 드립니다.
+                </p>
+              </div>
             </section>
 
             {/* 3대 불사 바로가기 퀵 탭 (원터치 앵커 이동) */}
