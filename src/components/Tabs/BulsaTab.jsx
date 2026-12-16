@@ -58,7 +58,7 @@ export default function BulsaTab({
                     현세의 복덕과 자손만대 번창을 발원합니다
                   </h1>
                   <p className="text-[13px] text-[#F3ECE0] mt-1 break-keep drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-                    원하시는 불사를 선택하시면 종무소에서 정성껏 축원해 드립니다.
+                    원하시는 불사를 신청하시면 종무소에서 정성껏 축원해 드립니다.
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/15 text-[13px] flex-wrap">
