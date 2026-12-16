@@ -222,13 +222,13 @@ export default function LanternTab({
                 src="/images/sowonsa_night_lanterns.jpg"
                 alt=""
                 aria-hidden="true"
-                className={`absolute inset-x-0 top-[46%] -translate-y-1/2 w-full h-auto scale-[1.28] origin-center pointer-events-none select-none transition-all duration-700 ${
+                className={`absolute inset-x-0 top-[48%] -translate-y-1/2 w-full h-auto scale-[1.75] origin-center pointer-events-none select-none transition-all duration-700 ${
                   isLanternLit ? 'opacity-60 brightness-110' : 'opacity-30'
                 }`}
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-b from-[#16120E] via-[#16120E]/30 to-[#16120E] pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-b from-[#16120E]/90 via-[#16120E]/25 to-[#16120E]/90 pointer-events-none"
               />
               <div className="relative z-10">
                 <div className="flex items-center justify-center gap-1.5 text-sm text-[#F5D061] font-semibold mb-1">
