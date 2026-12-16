@@ -38,7 +38,7 @@ export default function BulsaTab({
   return (
 <main className="flex-1 flex flex-col gap-4 px-2 py-3.5">
             {/* 상단 불사안내 헤더 (한줄사경 카드와 동일 높이·통일 레이아웃) */}
-            <section className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md min-h-[166px] sm:min-h-[184px] flex flex-col justify-between">
+            <section className="relative overflow-hidden rounded-2xl bg-[#151210] text-white p-4 sm:p-5 border border-[#C59B27]/50 shadow-md min-h-[196px] sm:min-h-[212px] flex flex-col justify-between">
               <img
                 src="/images/bulsa_hero_bg.jpg"
                 alt=""
