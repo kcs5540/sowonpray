@@ -68,6 +68,21 @@ function getIpchunDay(year) {
   return 4
 }
 
+// 1920~2030년 음력 1월 1일(설날)의 양력 MMDD 기준표 (음력 1월 초순 입춘 전 자동 판별용)
+const SEOLLAL_MMDD_1920_2030 = '0220,0208,0128,0216,0205,0124,0213,0202,0123,0210,0130,0217,0206,0126,0214,0204,0124,0211,0131,0219,0208,0127,0215,0205,0125,0213,0202,0122,0210,0129,0217,0206,0127,0214,0204,0124,0212,0131,0218,0208,0128,0215,0205,0125,0213,0202,0121,0209,0130,0217,0206,0127,0215,0203,0123,0211,0131,0218,0207,0128,0216,0205,0125,0213,0202,0220,0209,0129,0217,0206,0127,0215,0204,0123,0210,0131,0219,0207,0128,0216,0205,0124,0212,0201,0122,0209,0129,0218,0207,0126,0214,0203,0123,0210,0131,0219,0208,0128,0216,0205,0125,0212,0201,0122,0210,0129,0217,0207,0126,0213,0202'.split(',')
+
+function isLunarBeforeIpchun(year, lunarMonth, lunarDay, ipchunDay) {
+  if (lunarMonth !== 1 || !lunarDay || year < 1920 || year > 2030) return false
+  const mmdd = SEOLLAL_MMDD_1920_2030[year - 1920]
+  if (!mmdd) return false
+  const sm = parseInt(mmdd.slice(0, 2), 10)
+  const sd = parseInt(mmdd.slice(2, 4), 10)
+  const seollalMs = Date.UTC(year, sm - 1, sd)
+  const approxSolarMs = seollalMs + (lunarDay - 1) * 86400000
+  const ipchunMs = Date.UTC(year, 1, ipchunDay)
+  return approxSolarMs < ipchunMs
+}
+
 // 태어난 연도·월·일로부터 사주 육십간지(예: 1962년 -> 임인생) 및 12간지 띠(호랑이띠) 자동 계산 엔진
 // 4자리(1975), 8자리(19750512), 6자리(750512), 2자리(75), 날짜형(1975-05-12) 등 전 형식 지원
 // 양력 입춘(2월 4일경) 이전 출생자는 전년도 간지로 자동 보정하며, beforeIpchunOverride로 수동 토글 지원
@@ -114,7 +129,11 @@ export function computeZodiacAndGanji(birthYearInput, lunarSolar = '양력', bef
   const ipchunDay = getIpchunDay(year)
   const isEarlyMonth = Boolean(month && (month === 1 || month === 2))
   const isAutoBeforeIpchun = Boolean(
-    month && day && lunarSolar !== '음력' && (month === 1 || (month === 2 && day < ipchunDay))
+    month &&
+      day &&
+      (lunarSolar === '음력'
+        ? isLunarBeforeIpchun(year, month, day, ipchunDay)
+        : month === 1 || (month === 2 && day < ipchunDay))
   )
   const isBeforeIpchun = typeof beforeIpchunOverride === 'boolean' ? beforeIpchunOverride : isAutoBeforeIpchun
   const sajuYear = isBeforeIpchun ? year - 1 : year
