@@ -57,22 +57,50 @@ const CHEONGAN = ['갑', '을', '병', '정', '무', '기', '경', '신', '임',
 const JIJI = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해']
 const ZODIAC_ANIMALS = ['쥐띠', '소띠', '호랑이띠', '토끼띠', '용띠', '뱀띠', '말띠', '양띠', '원숭이띠', '닭띠', '개띠', '돼지띠']
 
-// 태어난 연도로부터 사주 육십간지(예: 1962년 -> 임인생) 및 12간지 띠(호랑이띠) 자동 계산 엔진
+// 양력 입춘(Ipchun) 날짜(2월 N일) 근사 계산 (1900~2099년)
+function getIpchunDay(year) {
+  if (year >= 1900 && year < 2000) {
+    return Math.round(4.15 + 0.2422 * (year - 1900) - Math.floor((year - 1900) / 4))
+  }
+  if (year >= 2000 && year <= 2099) {
+    return Math.round(3.87 + 0.2422 * (year - 2000) - Math.floor((year - 2000) / 4))
+  }
+  return 4
+}
+
+// 태어난 연도·월·일로부터 사주 육십간지(예: 1962년 -> 임인생) 및 12간지 띠(호랑이띠) 자동 계산 엔진
 // 4자리(1975), 8자리(19750512), 6자리(750512), 2자리(75), 날짜형(1975-05-12) 등 전 형식 지원
-export function computeZodiacAndGanji(birthYearInput) {
-  if (!birthYearInput) return { ganji: '', animal: '', label: '', year: null }
+// 양력 입춘(2월 4일경) 이전 출생자는 전년도 간지로 자동 보정하며, beforeIpchunOverride로 수동 토글 지원
+export function computeZodiacAndGanji(birthYearInput, lunarSolar = '양력', beforeIpchunOverride = null) {
+  const empty = { ganji: '', animal: '', label: '', year: null, sajuYear: null, month: null, day: null, isEarlyMonth: false, isBeforeIpchun: false }
+  if (!birthYearInput) return empty
   const cleanStr = String(birthYearInput).replace(/[^0-9]/g, '')
-  if (!cleanStr) return { ganji: '', animal: '', label: '', year: null }
+  if (!cleanStr) return empty
 
   let year = null
+  let month = null
+  let day = null
+
   if (cleanStr.length >= 4) {
     const first4 = parseInt(cleanStr.slice(0, 4), 10)
     if (first4 >= 1900 && first4 <= 2100) {
       year = first4
+      if (cleanStr.length >= 6) {
+        const mm = parseInt(cleanStr.slice(4, 6), 10)
+        if (mm >= 1 && mm <= 12) month = mm
+      }
+      if (cleanStr.length >= 8) {
+        const dd = parseInt(cleanStr.slice(6, 8), 10)
+        if (dd >= 1 && dd <= 31) day = dd
+      }
     } else if (cleanStr.length === 6) {
       // 6자리 주민번호 앞자리 (예: 750512 -> 1975, 050312 -> 2005)
       const yy = parseInt(cleanStr.slice(0, 2), 10)
       year = yy > 30 ? 1900 + yy : 2000 + yy
+      const mm = parseInt(cleanStr.slice(2, 4), 10)
+      const dd = parseInt(cleanStr.slice(4, 6), 10)
+      if (mm >= 1 && mm <= 12) month = mm
+      if (dd >= 1 && dd <= 31) day = dd
     }
   } else if (cleanStr.length === 2) {
     const yy = parseInt(cleanStr, 10)
@@ -80,18 +108,26 @@ export function computeZodiacAndGanji(birthYearInput) {
   }
 
   if (!year || isNaN(year) || year < 1900 || year > 2100) {
-    return { ganji: '', animal: '', label: '', year: null }
+    return empty
   }
 
+  const ipchunDay = getIpchunDay(year)
+  const isEarlyMonth = Boolean(month && (month === 1 || month === 2))
+  const isAutoBeforeIpchun = Boolean(
+    month && day && lunarSolar !== '음력' && (month === 1 || (month === 2 && day < ipchunDay))
+  )
+  const isBeforeIpchun = typeof beforeIpchunOverride === 'boolean' ? beforeIpchunOverride : isAutoBeforeIpchun
+  const sajuYear = isBeforeIpchun ? year - 1 : year
+
   // 서기 4년이 갑자년(甲子年) 기준
-  const ganIndex = (year - 4) % 10
-  const jiIndex = (year - 4) % 12
+  const ganIndex = (sajuYear - 4) % 10
+  const jiIndex = (sajuYear - 4) % 12
   const gan = CHEONGAN[(ganIndex + 10) % 10]
   const ji = JIJI[(jiIndex + 12) % 12]
   const animal = ZODIAC_ANIMALS[(jiIndex + 12) % 12]
   const ganji = `${gan}${ji}생`
   const label = `${ganji} (${animal})`
-  return { ganji, animal, label, year }
+  return { ganji, animal, label, year, sajuYear, month, day, isEarlyMonth, isBeforeIpchun }
 }
 
 // 통합 회원 초기 시드 데이터 (총괄대표 + 소원사본부 + 포교사 + 일반신도)

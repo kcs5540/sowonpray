@@ -1137,6 +1137,7 @@ export default function App() {
   const [wishPhone, setWishPhone] = useState('')
   const [wishBirthDate, setWishBirthDate] = useState('')
   const [wishLunarSolar, setWishLunarSolar] = useState('음력')
+  const [wishBeforeIpchun, setWishBeforeIpchun] = useState(null)
   const [showBulsaCategorySheet, setShowBulsaCategorySheet] = useState(false)
   const [wishCategory, setWishCategory] = useState('가족건강')
   const [wishText, setWishText] = useState(
@@ -3479,6 +3480,7 @@ export default function App() {
       wishPhoneClean: wishPhone.trim(),
       wishBirthDateClean: (wishBirthDate || '').trim(),
       wishLunarSolarClean: wishLunarSolar || '음력',
+      wishBeforeIpchunClean: wishBeforeIpchun,
       finalTarget,
       formattedBelieverName,
       wishCategory,
@@ -3501,6 +3503,7 @@ export default function App() {
         wishPhoneClean,
         wishBirthDateClean,
         wishLunarSolarClean,
+        wishBeforeIpchunClean,
         finalTarget,
         formattedBelieverName,
         wishCategory: cat,
@@ -3510,7 +3513,7 @@ export default function App() {
 
       const effectiveBirth = wishBirthDateClean || currentUser?.birth_date || ''
       const effectiveLunarSolar = wishLunarSolarClean || currentUser?.lunar_solar || '음력'
-      const ganjiResult = computeZodiacAndGanji(effectiveBirth)
+      const ganjiResult = computeZodiacAndGanji(effectiveBirth, effectiveLunarSolar, wishBeforeIpchunClean)
       const effectiveGanji = ganjiResult?.label ? `${ganjiResult.label} · ${effectiveLunarSolar}` : ''
 
       const now = Date.now()
@@ -5857,6 +5860,8 @@ export default function App() {
             setWishBirthDate={setWishBirthDate}
             wishLunarSolar={wishLunarSolar}
             setWishLunarSolar={setWishLunarSolar}
+            wishBeforeIpchun={wishBeforeIpchun}
+            setWishBeforeIpchun={setWishBeforeIpchun}
             currentUser={currentUser}
             prayers={prayers}
             handlePrayerSubmit={handlePrayerSubmit}
