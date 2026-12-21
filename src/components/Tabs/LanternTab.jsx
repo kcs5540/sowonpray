@@ -682,24 +682,9 @@ export default function LanternTab({
                         </div>
                       )}
                     </div>
-                    {!hasDbBirth && liveGanjiInfo.isEarlyMonth && setWishBeforeIpchun && (
-                      <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
-                        <span className="text-[#7A6B58]">
-                          {liveGanjiInfo.isBeforeIpchun
-                            ? '✓ 입춘(2월 4일경) 전 출생으로 전년도 띠·간지가 적용되었습니다.'
-                            : '1~2월생이신가요? 입춘(2월 4일경) 전 출생이면 눌러 주세요.'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setWishBeforeIpchun(!liveGanjiInfo.isBeforeIpchun)}
-                          className={`shrink-0 px-2 py-0.5 rounded-lg font-bold border transition cursor-pointer ${
-                            liveGanjiInfo.isBeforeIpchun
-                              ? 'bg-[#8A6510] text-white border-[#8A6510]'
-                              : 'bg-[#FAF3DF] text-[#8A6510] border-[#E5D399] hover:bg-[#F3E5BD]'
-                          }`}
-                        >
-                          {liveGanjiInfo.isBeforeIpchun ? '입춘 전 보정 해제' : '입춘 전 출생 적용'}
-                        </button>
+                    {!hasDbBirth && liveGanjiInfo.isEarlyMonth && activeLunarSolar === '음력' && !liveGanjiInfo.isBeforeIpchun && (
+                      <div className="mt-1.5 text-xs text-[#7A6B58]">
+                        💡 신분증상 양력 생일을 입력하셨다면 왼쪽 <button type="button" onClick={() => setWishLunarSolar && setWishLunarSolar('양력')} className="font-bold text-[#8A6510] underline cursor-pointer">[양력]</button>을 선택해 주세요.
                       </div>
                     )}
                   </div>
