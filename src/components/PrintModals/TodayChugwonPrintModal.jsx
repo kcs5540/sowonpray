@@ -67,7 +67,7 @@ function getBelieverSajuText(prayer, members = []) {
 
   if (!rawBirth) return ''
 
-  const { ganji, animal } = computeZodiacAndGanji(rawBirth)
+  const { ganji, animal } = computeZodiacAndGanji(rawBirth, lunarSolar || '양력')
   const cleanDigits = rawBirth.replace(/[^0-9]/g, '')
   const formattedBirth =
     cleanDigits.length === 8
