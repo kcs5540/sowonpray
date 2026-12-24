@@ -755,7 +755,11 @@ export default function SutraTab({
                                     )
                                   }
                                 }}
-                                className="flex-1 py-3 px-3 rounded-xl bg-[#231F1C] text-[#F5D061] font-extrabold text-sm border border-[#C59B27] hover:bg-[#302A24] transition"
+                                className={`flex-1 py-3 px-3 rounded-xl font-extrabold text-sm border shadow-sm transition ${
+                                  isDone
+                                    ? 'bg-emerald-700 text-white border-emerald-600 hover:bg-emerald-800'
+                                    : 'bg-gradient-to-r from-[#C59B27] to-[#9A7418] text-white border-[#B8860B] hover:brightness-105'
+                                }`}
                               >
                                 {isDone
                                   ? '✓ 공부 완료됨 · 다음 강의로 이동 ▶'
