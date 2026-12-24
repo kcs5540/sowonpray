@@ -3,7 +3,7 @@ import {
   Award,
   Volume2,
   Sparkles,
-  ChevronRight,
+  ChevronDown,
 } from 'lucide-react'
 import { getActiveMeritPolicy, subscribeMeritPolicy } from '../../lib/meritSystem'
 
@@ -673,9 +673,9 @@ export default function SutraTab({
                             <span className={isSelected ? 'text-[#F5D061]' : 'text-[#9A7418]'}>
                               {isSelected ? '접기' : '펼치기'}
                             </span>
-                            <ChevronRight
+                            <ChevronDown
                               className={`w-4 h-4 transition-transform duration-200 ${
-                                isSelected ? 'rotate-90 text-[#F5D061]' : 'text-[#9A7418]'
+                                isSelected ? 'rotate-180 text-[#F5D061]' : 'text-[#9A7418]'
                               }`}
                             />
                           </span>
