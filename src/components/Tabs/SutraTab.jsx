@@ -636,7 +636,7 @@ export default function SutraTab({
                           aria-expanded={isSelected}
                           className={`p-3.5 text-left transition flex items-center justify-between gap-2 ${
                             isSelected
-                              ? 'rounded-t-2xl bg-[#231F1C] text-white border border-b-0 border-[#C59B27] shadow-md'
+                              ? 'rounded-t-2xl bg-gradient-to-r from-[#FAF0D4] to-[#F4DFB0] text-[#1B1815] border-2 border-b border-[#C59B27] shadow-sm'
                               : 'rounded-2xl bg-white text-[#231F1C] border border-[#E6DEC8] hover:border-[#C59B27]/60'
                           }`}
                         >
@@ -645,7 +645,7 @@ export default function SutraTab({
                               <span
                                 className={`text-xs font-extrabold px-2 py-0.5 rounded ${
                                   isSelected
-                                    ? 'bg-[#F5D061] text-[#1B1815]'
+                                    ? 'bg-[#9A7418] text-white'
                                     : 'bg-[#FAF3DF] text-[#9A7418]'
                                 }`}
                               >
@@ -654,7 +654,7 @@ export default function SutraTab({
                               {isDone && (
                                 <span
                                   className={`text-xs font-bold ${
-                                    isSelected ? 'text-emerald-400' : 'text-emerald-600'
+                                    isSelected ? 'text-emerald-700' : 'text-emerald-600'
                                   }`}
                                 >
                                   ✓ 독송완료
@@ -663,19 +663,19 @@ export default function SutraTab({
                             </div>
                             <div
                               className={`font-serif-kr text-sm font-bold mt-1 break-keep ${
-                                isSelected ? 'text-[#F5D061]' : 'text-[#231F1C]'
+                                isSelected ? 'text-[#1B1815]' : 'text-[#231F1C]'
                               }`}
                             >
                               {lesson.title}
                             </div>
                           </div>
                           <span className="inline-flex items-center gap-1 shrink-0 text-xs font-bold">
-                            <span className={isSelected ? 'text-[#F5D061]' : 'text-[#9A7418]'}>
+                            <span className={isSelected ? 'text-[#8C6214]' : 'text-[#9A7418]'}>
                               {isSelected ? '접기' : '펼치기'}
                             </span>
                             <ChevronDown
                               className={`w-4 h-4 transition-transform duration-200 ${
-                                isSelected ? 'rotate-180 text-[#F5D061]' : 'text-[#9A7418]'
+                                isSelected ? 'rotate-180 text-[#8C6214]' : 'text-[#9A7418]'
                               }`}
                             />
                           </span>
