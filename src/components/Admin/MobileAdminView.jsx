@@ -3320,7 +3320,7 @@ ${m.name} 불자님, 안녕하십니까.`
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => handleSelectNoticeCategory(item.id)}
+                          onClick={() => setNoticeCategory(item.id)}
                           className={`py-2 px-1 rounded-lg text-center font-bold text-xs transition cursor-pointer border ${
                             noticeCategory === item.id
                               ? 'bg-[#2E2214] text-[#F5D061] border-[#2E2214] shadow-xs'
