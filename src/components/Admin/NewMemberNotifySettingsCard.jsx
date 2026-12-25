@@ -69,6 +69,17 @@ export default function NewMemberNotifySettingsCard({
   const [pushBusy, setPushBusy] = useState(false)
   const [memberPushCount, setMemberPushCount] = useState(0)
   const [lanternPushCount, setLanternPushCount] = useState(0)
+  const [memberSubscribers, setMemberSubscribers] = useState([])
+  const [lanternSubscribers, setLanternSubscribers] = useState([])
+
+  const getDeviceLabel = (ua) => {
+    const s = String(ua || '')
+    if (s.includes('iPhone') || s.includes('iPad')) return 'iPhone'
+    if (s.includes('Android')) return 'Android'
+    if (s.includes('Windows')) return 'PC'
+    if (s.includes('Mac')) return 'Mac'
+    return '기기'
+  }
 
   const encodeUserAgentFlags = (mOn, lOn) => {
     const baseUa = String(navigator.userAgent || '').replace(/\|push_m=[01],push_l=[01]/g, '').slice(0, 150)
@@ -98,12 +109,26 @@ export default function NewMemberNotifySettingsCard({
       try {
         const { data: rows } = await supabase
           .from('admin_push_subscriptions')
-          .select('endpoint, user_agent')
+          .select('endpoint, user_agent, member_name, member_code')
           .eq('temple_id', templeId)
 
         const list = Array.isArray(rows) ? rows : []
-        setMemberPushCount(list.filter((r) => !String(r.user_agent || '').includes('push_m=0')).length)
-        setLanternPushCount(list.filter((r) => !String(r.user_agent || '').includes('push_l=0')).length)
+        const mList = list.filter((r) => !String(r.user_agent || '').includes('push_m=0'))
+        const lList = list.filter((r) => !String(r.user_agent || '').includes('push_l=0'))
+        setMemberPushCount(mList.length)
+        setLanternPushCount(lList.length)
+        setMemberSubscribers(
+          mList.map((r) => ({
+            name: r.member_name || '관리자',
+            device: getDeviceLabel(r.user_agent),
+          }))
+        )
+        setLanternSubscribers(
+          lList.map((r) => ({
+            name: r.member_name || '관리자',
+            device: getDeviceLabel(r.user_agent),
+          }))
+        )
 
         if (currentEndpoint) {
           const mine = list.find((r) => r.endpoint === currentEndpoint)
@@ -408,6 +433,20 @@ export default function NewMemberNotifySettingsCard({
             <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-amber-200/80' : 'text-[#6E655C]'}`}>
               불자님이 온라인 소원등을 접수하면 즉시 알림이 옵니다. (신규회원 알림과 별도로 ON/OFF 설정 가능)
             </p>
+            {canManageSms && lanternSubscribers.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1.5">
+                {lanternSubscribers.map((sub, i) => (
+                  <span
+                    key={`${sub.name}-${sub.device}-${i}`}
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                      isDark ? 'bg-amber-900/50 text-amber-200' : 'bg-[#FAF6EE] text-[#6E5636] border border-[#E6DAC0]'
+                    }`}
+                  >
+                    {sub.name} ({sub.device})
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {lanternPushOn && (
@@ -471,6 +510,20 @@ export default function NewMemberNotifySettingsCard({
             <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-emerald-200/80' : 'text-[#6E655C]'}`}>
               통신비 0원 · 앱을 꺼두어도 카톡처럼 즉시 알림이 옵니다. (아이폰은 Safari 홈 화면 추가 후 허용)
             </p>
+            {canManageSms && memberSubscribers.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1.5">
+                {memberSubscribers.map((sub, i) => (
+                  <span
+                    key={`${sub.name}-${sub.device}-${i}`}
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                      isDark ? 'bg-emerald-900/50 text-emerald-200' : 'bg-emerald-50/80 text-emerald-800 border border-emerald-200'
+                    }`}
+                  >
+                    {sub.name} ({sub.device})
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {memberPushOn && (
