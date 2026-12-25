@@ -1198,9 +1198,9 @@ export default function App() {
   const [wishLunarSolar, setWishLunarSolar] = useState('음력')
   const [wishBeforeIpchun, setWishBeforeIpchun] = useState(null)
   const [showBulsaCategorySheet, setShowBulsaCategorySheet] = useState(false)
-  const [wishCategory, setWishCategory] = useState('가족건강')
+  const [wishCategory, setWishCategory] = useState('가내평안·소원성취·만사형통')
   const [wishText, setWishText] = useState(
-    () => PRAYER_CATEGORY_TEMPLATES['가족건강'] || ''
+    () => PRAYER_CATEGORY_TEMPLATES['가내평안·소원성취·만사형통'] || ''
   )
   const [showSuccessModal, setShowSuccessModal] = useState(false)
   const [latestSubmittedPrayerId, setLatestSubmittedPrayerId] = useState(null)
@@ -1438,7 +1438,7 @@ export default function App() {
         setWishText(PRAYER_CATEGORY_TEMPLATES[defaultBulsa] || '')
       }
     } else if (activeTab === 'lantern' && !lanternCats.includes(wishCategory)) {
-      const defaultLantern = '가족건강'
+      const defaultLantern = '가내평안·소원성취·만사형통'
       setWishCategory(defaultLantern)
       if (!wishText.trim() || allTemplates.includes(wishText.trim())) {
         setWishText(PRAYER_CATEGORY_TEMPLATES[defaultLantern] || '')
