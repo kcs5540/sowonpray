@@ -561,8 +561,8 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_VISITS
   })
 
-  // 소원사 도량 공지사항 상태 (LocalStorage + 초기공지 3선 연동)
-  const [notices, setNotices] = useState(() => {
+  // 소원사 도량 공지사항 상태 (Supabase 클라우드 실시간 동기화 + LocalStorage 백업)
+  const [notices, setNoticesState] = useState(() => {
     try {
       const saved = localStorage.getItem('sowonpray_notices_v1')
       if (saved) {
@@ -577,6 +577,35 @@ export default function App() {
       return INITIAL_NOTICES
     }
   })
+
+  // 공지사항 변경 시 로컬 + Supabase DB에 즉시 동기화 (PC ↔ 모바일 전 기기 실시간 공유)
+  const setNotices = React.useCallback(
+    (updater) => {
+      setNoticesState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater
+        const safeNext = Array.isArray(next) && next.length > 0 ? next : INITIAL_NOTICES
+        try {
+          localStorage.setItem('sowonpray_notices_v1', JSON.stringify(safeNext))
+        } catch (e) {}
+        if (supabase) {
+          supabase
+            .from('consultation_logs')
+            .insert({
+              temple_id: DEFAULT_TEMPLE_ID,
+              prayer_id: 'SYSTEM_NOTICES_V1',
+              author_code: 'SYSTEM',
+              author_name: '도량공지동기화',
+              action_type: 'temple_notices',
+              memo: JSON.stringify(safeNext),
+            })
+            .then()
+            .catch(() => {})
+        }
+        return safeNext
+      })
+    },
+    [supabase]
+  )
   const [activeNoticeIdx, setActiveNoticeIdx] = useState(0) // 롤링 공지 인덱스
   const [selectedNotice, setSelectedNotice] = useState(null) // 상세 모달용 선택된 공지
   const [showNoticeModal, setShowNoticeModal] = useState(false) // 공지사항 상세 모달 열림 여부
@@ -932,6 +961,35 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('sowonpray_notices_v1', JSON.stringify(notices))
   }, [notices])
+
+  // 앱 시작 시 Supabase에서 최신 도량 공지사항 불러오기 (모든 기기 실시간 일치)
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    ;(async () => {
+      try {
+        const { data, error } = await supabase
+          .from('consultation_logs')
+          .select('memo')
+          .eq('temple_id', DEFAULT_TEMPLE_ID)
+          .eq('prayer_id', 'SYSTEM_NOTICES_V1')
+          .eq('action_type', 'temple_notices')
+          .order('created_at', { ascending: false })
+          .limit(1)
+        if (!active || error || !Array.isArray(data) || data.length === 0) return
+        const parsed = JSON.parse(data[0].memo || '[]')
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setNoticesState(parsed)
+          try {
+            localStorage.setItem('sowonpray_notices_v1', JSON.stringify(parsed))
+          } catch (e) {}
+        }
+      } catch (e) {}
+    })()
+    return () => {
+      active = false
+    }
+  }, [supabase])
 
   // 공지사항 롤링 타이머 (5초마다 다음 공지 순환)
   useEffect(() => {
