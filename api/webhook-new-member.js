@@ -12,6 +12,13 @@ function cleanPhone(p) {
   return String(p || '').replace(/[^0-9]/g, '')
 }
 
+function isPushTypeEnabled(userAgent, type) {
+  const ua = String(userAgent || '')
+  if (type === 'member') return !ua.includes('push_m=0')
+  if (type === 'lantern') return !ua.includes('push_l=0')
+  return true
+}
+
 function getEucKrByteLength(str) {
   let bytes = 0
   for (const ch of String(str || '')) {
@@ -205,13 +212,13 @@ export default async function handler(req, res) {
       ).trim()
       const subHeaders = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
       const subRes = await fetch(
-        `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth`,
+        `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth,user_agent`,
         { headers: subHeaders }
       )
       if (!subRes.ok) {
         return res.status(200).json({ ok: false, reason: 'sub_fetch_failed' })
       }
-      const subs = await subRes.json()
+      const subs = (await subRes.json()).filter((s) => isPushTypeEnabled(s.user_agent, 'lantern'))
       const safeName = String(payload.believerName || '불자').trim().slice(0, 20)
       const safePhone = cleanPhone(payload.believerPhone)
       const safeCategory = String(payload.wishCategory || '소원등').trim().slice(0, 24)
@@ -369,11 +376,11 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${supabaseKey}`,
         }
         const subRes = await fetch(
-          `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth`,
+          `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth,user_agent`,
           { headers: subHeaders }
         )
         if (subRes.ok) {
-          const subs = await subRes.json()
+          const subs = (await subRes.json()).filter((s) => isPushTypeEnabled(s.user_agent, 'member'))
           const safeName = String(record.name || '신규불자').trim()
           const pushPayload = JSON.stringify({
             title: `🪔 신규회원: ${safeName} 님`,

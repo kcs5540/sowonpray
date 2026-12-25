@@ -64,9 +64,16 @@ export default function NewMemberNotifySettingsCard({
   const [saving, setSaving] = useState(false)
   const [schemaMissing, setSchemaMissing] = useState(false)
   const [pushSupported, setPushSupported] = useState(false)
-  const [pushSubscribed, setPushSubscribed] = useState(false)
+  const [memberPushOn, setMemberPushOn] = useState(false)
+  const [lanternPushOn, setLanternPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
-  const [pushCount, setPushCount] = useState(0)
+  const [memberPushCount, setMemberPushCount] = useState(0)
+  const [lanternPushCount, setLanternPushCount] = useState(0)
+
+  const encodeUserAgentFlags = (mOn, lOn) => {
+    const baseUa = String(navigator.userAgent || '').replace(/\|push_m=[01],push_l=[01]/g, '').slice(0, 150)
+    return `${baseUa}|push_m=${mOn ? 1 : 0},push_l=${lOn ? 1 : 0}`
+  }
 
   const checkPushStatus = useCallback(async () => {
     const supported =
@@ -76,23 +83,42 @@ export default function NewMemberNotifySettingsCard({
       'Notification' in window
     setPushSupported(supported)
 
+    let currentEndpoint = ''
     if (supported) {
       try {
         const reg = await navigator.serviceWorker.getRegistration()
         if (reg) {
           const sub = await reg.pushManager.getSubscription()
-          setPushSubscribed(!!sub)
+          currentEndpoint = sub?.endpoint || ''
         }
       } catch (e) {}
     }
 
     if (supabase) {
       try {
-        const { count } = await supabase
+        const { data: rows } = await supabase
           .from('admin_push_subscriptions')
-          .select('id', { count: 'exact', head: true })
+          .select('endpoint, user_agent')
           .eq('temple_id', templeId)
-        if (typeof count === 'number') setPushCount(count)
+
+        const list = Array.isArray(rows) ? rows : []
+        setMemberPushCount(list.filter((r) => !String(r.user_agent || '').includes('push_m=0')).length)
+        setLanternPushCount(list.filter((r) => !String(r.user_agent || '').includes('push_l=0')).length)
+
+        if (currentEndpoint) {
+          const mine = list.find((r) => r.endpoint === currentEndpoint)
+          if (mine) {
+            const ua = String(mine.user_agent || '')
+            setMemberPushOn(!ua.includes('push_m=0'))
+            setLanternPushOn(!ua.includes('push_l=0'))
+          } else {
+            setMemberPushOn(false)
+            setLanternPushOn(false)
+          }
+        } else {
+          setMemberPushOn(false)
+          setLanternPushOn(false)
+        }
       } catch (e) {}
     }
   }, [supabase, templeId])
@@ -101,7 +127,7 @@ export default function NewMemberNotifySettingsCard({
     checkPushStatus()
   }, [checkPushStatus])
 
-  const handleToggleWebPush = async () => {
+  const handleTogglePushType = async (targetType) => {
     if (!pushSupported) {
       showToast('이 브라우저에서는 웹 푸시가 지원되지 않습니다. (아이폰은 Safari 공유 → 홈 화면에 추가 후 이용)')
       return
@@ -111,33 +137,41 @@ export default function NewMemberNotifySettingsCard({
       return
     }
 
+    const nextMember = targetType === 'member' ? !memberPushOn : memberPushOn
+    const nextLantern = targetType === 'lantern' ? !lanternPushOn : lanternPushOn
+    const label = targetType === 'member' ? '신규회원' : '소원등 접수'
+
     setPushBusy(true)
     try {
       const reg = await navigator.serviceWorker.ready
-      const existingSub = await reg.pushManager.getSubscription()
+      let sub = await reg.pushManager.getSubscription()
 
-      if (existingSub) {
-        const endpoint = existingSub.endpoint
-        await existingSub.unsubscribe()
-        await supabase.from('admin_push_subscriptions').delete().eq('endpoint', endpoint)
-        setPushSubscribed(false)
+      if (!nextMember && !nextLantern) {
+        if (sub) {
+          const endpoint = sub.endpoint
+          await sub.unsubscribe()
+          await supabase.from('admin_push_subscriptions').delete().eq('endpoint', endpoint)
+        }
+        setMemberPushOn(false)
+        setLanternPushOn(false)
         await checkPushStatus()
-        showToast('🔕 이 기기의 무료 웹 푸시 알림이 해제되었습니다.')
+        showToast(`🔕 이 기기의 ${label} 푸시 알림이 해제되었습니다.`)
         return
       }
 
-      const permission = await Notification.requestPermission()
-      if (permission !== 'granted') {
-        showToast('브라우저 알림 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.')
-        return
+      if (!sub) {
+        const permission = await Notification.requestPermission()
+        if (permission !== 'granted') {
+          showToast('브라우저 알림 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.')
+          return
+        }
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        })
       }
 
-      const subscription = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      })
-
-      const json = subscription.toJSON()
+      const json = sub.toJSON()
       const { error } = await supabase.from('admin_push_subscriptions').upsert(
         [
           {
@@ -147,7 +181,7 @@ export default function NewMemberNotifySettingsCard({
             endpoint: json.endpoint,
             p256dh: json.keys?.p256dh || '',
             auth: json.keys?.auth || '',
-            user_agent: navigator.userAgent.slice(0, 180),
+            user_agent: encodeUserAgentFlags(nextMember, nextLantern),
             updated_at: new Date().toISOString(),
           },
         ],
@@ -159,9 +193,15 @@ export default function NewMemberNotifySettingsCard({
         return
       }
 
-      setPushSubscribed(true)
+      setMemberPushOn(nextMember)
+      setLanternPushOn(nextLantern)
       await checkPushStatus()
-      showToast('🔔 이 기기에서 통신비 0원 무료 웹 푸시 알림이 켜졌습니다!')
+      const turnedOn = targetType === 'member' ? nextMember : nextLantern
+      showToast(
+        turnedOn
+          ? `🔔 이 기기의 [${label}] 무료 웹 푸시 알림이 켜졌습니다!`
+          : `🔕 이 기기의 [${label}] 푸시 알림만 꺼졌습니다.`
+      )
     } catch (err) {
       showToast(`푸시 설정 중 오류: ${err?.message || '브라우저 권한을 확인해 주세요.'}`)
     } finally {
@@ -170,8 +210,8 @@ export default function NewMemberNotifySettingsCard({
   }
 
   const handleTestWebPush = async () => {
-    if (!pushSupported || !pushSubscribed) {
-      showToast('먼저 이 기기 무료 푸시를 ON으로 켜주세요.')
+    if (!pushSupported || !memberPushOn) {
+      showToast('먼저 1번 신규회원 푸시를 ON으로 켜주세요.')
       return
     }
     setPushBusy(true)
@@ -201,8 +241,8 @@ export default function NewMemberNotifySettingsCard({
   }
 
   const handleTestLanternPush = async () => {
-    if (!pushSupported || !pushSubscribed) {
-      showToast('먼저 위 무료 푸시를 ON으로 켜주세요.')
+    if (!pushSupported || !lanternPushOn) {
+      showToast('먼저 2번 소원등 접수 푸시를 ON으로 켜주세요.')
       return
     }
     setPushBusy(true)
@@ -363,7 +403,7 @@ export default function NewMemberNotifySettingsCard({
                   isDark ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-50 text-emerald-700'
                 }`}
               >
-                등록 {pushCount}대
+                등록 {memberPushCount}대
               </span>
             </div>
             <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-emerald-200/80' : 'text-[#6E655C]'}`}>
@@ -371,7 +411,7 @@ export default function NewMemberNotifySettingsCard({
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {pushSubscribed && (
+            {memberPushOn && (
               <button
                 type="button"
                 onClick={handleTestWebPush}
@@ -383,17 +423,17 @@ export default function NewMemberNotifySettingsCard({
             )}
             <button
               type="button"
-              onClick={handleToggleWebPush}
+              onClick={() => handleTogglePushType('member')}
               disabled={pushBusy}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
-                pushSubscribed
+                memberPushOn
                   ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                   : isDark
                     ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
                     : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
               }`}
             >
-              {pushBusy ? '처리중' : pushSubscribed ? '푸시 ON' : '푸시 OFF'}
+              {pushBusy ? '처리중' : memberPushOn ? '푸시 ON' : '푸시 OFF'}
             </button>
           </div>
         </div>
@@ -425,15 +465,15 @@ export default function NewMemberNotifySettingsCard({
                   isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-50 text-amber-800'
                 }`}
               >
-                등록 {pushCount}대 연동
+                등록 {lanternPushCount}대
               </span>
             </div>
             <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-amber-200/80' : 'text-[#6E655C]'}`}>
-              불자님이 온라인 소원등을 접수하면 등록된 직원 기기로 즉시 알림이 옵니다. (별도 기기 추가 등록 불필요)
+              불자님이 온라인 소원등을 접수하면 즉시 알림이 옵니다. (신규회원 알림과 별도로 ON/OFF 설정 가능)
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {pushSubscribed && (
+            {lanternPushOn && (
               <button
                 type="button"
                 onClick={handleTestLanternPush}
@@ -445,17 +485,17 @@ export default function NewMemberNotifySettingsCard({
             )}
             <button
               type="button"
-              onClick={handleToggleWebPush}
+              onClick={() => handleTogglePushType('lantern')}
               disabled={pushBusy}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
-                pushSubscribed
+                lanternPushOn
                   ? 'bg-amber-600 hover:bg-amber-700 text-white'
                   : isDark
                     ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
                     : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
               }`}
             >
-              {pushBusy ? '처리중' : pushSubscribed ? '푸시 ON' : '푸시 OFF'}
+              {pushBusy ? '처리중' : lanternPushOn ? '푸시 ON' : '푸시 OFF'}
             </button>
           </div>
         </div>
