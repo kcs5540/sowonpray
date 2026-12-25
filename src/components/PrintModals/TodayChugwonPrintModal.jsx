@@ -421,7 +421,7 @@ export default function TodayChugwonPrintModal({
                       key={p.id || p.db_id || idx}
                       className="break-inside-avoid rounded-xl border border-[#C8BEA8] bg-white px-4 py-3 print:px-3.5 print:py-2.5 shadow-2xs space-y-1.5"
                     >
-                      {/* 1줄: 번호 · 성함(대상) | 우측: 기원분야 · 접수일시 · 축원 체크박스 */}
+                      {/* 1줄: 번호 · 성함(대상) | 우측: 접수일시 · 축원 체크박스 */}
                       <div className="flex items-start justify-between gap-2 pb-1.5 border-b border-[#EFE9DD]">
                         <div className="flex items-baseline gap-2 min-w-0">
                           <span
@@ -434,11 +434,6 @@ export default function TodayChugwonPrintModal({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded-full border border-[#C9B37E] bg-[#FAF4E3] text-[#6E4F0A] font-bold whitespace-nowrap ${rosterSize.badge}`}
-                          >
-                            {p.wish_category || '소원성취'}
-                          </span>
                           {p.created_at && (
                             <span className={`text-[#7A6F60] font-mono whitespace-nowrap ${rosterSize.date}`}>
                               {formatShortReceiptDate(p.created_at)}
@@ -451,16 +446,23 @@ export default function TodayChugwonPrintModal({
                         </div>
                       </div>
 
-                      {/* 2줄: 사주간지 · 생년월일 · 거주지역 (가로 전체 폭 1줄) */}
-                      {sajuText && (
-                        <div>
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399] text-[#6E4F0A] font-bold leading-snug break-keep ${rosterSize.badge}`}
-                          >
-                            {sajuText}
-                          </span>
+                      {/* 2줄: 사주간지 · 생년월일 · 거주지역 (좌) | 기원 분야 배지 (우) */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          {sajuText && (
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399] text-[#6E4F0A] font-bold leading-snug break-keep ${rosterSize.badge}`}
+                            >
+                              {sajuText}
+                            </span>
+                          )}
                         </div>
-                      )}
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full border border-[#C9B37E] bg-[#FAF4E3] text-[#6E4F0A] font-bold whitespace-nowrap shrink-0 ml-auto ${rosterSize.badge}`}
+                        >
+                          {p.wish_category || '소원성취'}
+                        </span>
+                      </div>
 
                       {/* 3줄: 지극지성 발원 내용 (가로 전체 폭으로 시원하게) */}
                       <p className={`text-[#1E1A15] break-keep ${rosterSize.wish}`}>
