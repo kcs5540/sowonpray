@@ -413,67 +413,63 @@ export default function TodayChugwonPrintModal({
                 오늘 오전 10시 사시예불에 배정된 축원 명부가 없습니다.
               </div>
             ) : (
-              <table className="chugwon-roster-table w-full table-fixed border-collapse border-t-2 border-b-2 border-[#1E1914] text-left">
-                <colgroup>
-                  <col style={{ width: '6%' }} />
-                  <col style={{ width: '24%' }} />
-                  <col style={{ width: '15%' }} />
-                  <col style={{ width: '48%' }} />
-                  <col style={{ width: '7%' }} />
-                </colgroup>
-                <thead>
-                  <tr className={`bg-[#F4EFE4] border-b border-[#1E1914] text-[#1A1612] font-bold ${rosterSize.th}`}>
-                    <th className="py-2 px-1 border-r border-[#C8BEA8] text-center whitespace-nowrap">연번</th>
-                    <th className="py-2 px-2.5 border-r border-[#C8BEA8]">축원 불자 (성함·대상)</th>
-                    <th className="py-2 px-1.5 border-r border-[#C8BEA8] text-center whitespace-nowrap">기원 분야</th>
-                    <th className="py-2 px-3 border-r border-[#C8BEA8]">지극지성 발원 내용</th>
-                    <th className="py-2 px-1 text-center whitespace-nowrap">축원</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {todayLanterns.map((p, idx) => {
-                    const sajuText = getBelieverSajuText(p, members)
-                    return (
-                    <tr
+              <div className="space-y-3 print:space-y-2.5">
+                {todayLanterns.map((p, idx) => {
+                  const sajuText = getBelieverSajuText(p, members)
+                  return (
+                    <div
                       key={p.id || p.db_id || idx}
-                      className={`border-b border-[#D5CCBC] align-top ${
-                        idx % 2 === 1 ? 'bg-[#FCFBF8]' : 'bg-white'
-                      }`}
+                      className="break-inside-avoid rounded-xl border border-[#C8BEA8] bg-white px-4 py-3 print:px-3.5 print:py-2.5 shadow-2xs space-y-1.5"
                     >
-                      <td className={`${rosterSize.py} px-1 border-r border-[#D5CCBC] text-center font-mono font-bold text-[#3B3226] ${rosterSize.num}`}>
-                        {idx + 1}
-                      </td>
-                      <td className={`${rosterSize.py} px-2.5 border-r border-[#D5CCBC]`}>
-                        <div className={`font-black text-[#111111] leading-snug break-keep ${rosterSize.name}`}>
-                          {p.believer_name || '불자'}
+                      {/* 1줄: 번호 · 성함(대상) | 우측: 기원분야 · 접수일시 · 축원 체크박스 */}
+                      <div className="flex items-start justify-between gap-2 pb-1.5 border-b border-[#EFE9DD]">
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span
+                            className={`inline-flex items-center justify-center min-w-[24px] px-1.5 py-0.5 rounded-md bg-[#1E1914] text-[#F5D061] font-mono font-black shrink-0 ${rosterSize.num}`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <span className={`font-black text-[#111111] leading-snug break-keep ${rosterSize.name}`}>
+                            {p.believer_name || '불자'}
+                          </span>
                         </div>
-                        {sajuText && (
-                          <div className={`text-[#6E4F0A] font-bold mt-0.5 leading-snug break-keep ${rosterSize.badge}`}>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full border border-[#C9B37E] bg-[#FAF4E3] text-[#6E4F0A] font-bold whitespace-nowrap ${rosterSize.badge}`}
+                          >
+                            {p.wish_category || '소원성취'}
+                          </span>
+                          {p.created_at && (
+                            <span className={`text-[#7A6F60] font-mono whitespace-nowrap ${rosterSize.date}`}>
+                              {formatShortReceiptDate(p.created_at)}
+                            </span>
+                          )}
+                          <div
+                            className={`${rosterSize.box} border-[1.5px] border-[#5C5244] rounded-xs shrink-0`}
+                            title="축원 완료 체크"
+                          />
+                        </div>
+                      </div>
+
+                      {/* 2줄: 사주간지 · 생년월일 · 거주지역 (가로 전체 폭 1줄) */}
+                      {sajuText && (
+                        <div>
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded bg-[#FAF4E3] border border-[#E5D399] text-[#6E4F0A] font-bold leading-snug break-keep ${rosterSize.badge}`}
+                          >
                             {sajuText}
-                          </div>
-                        )}
-                        {p.created_at && (
-                          <div className={`text-[#7A6F60] font-mono mt-0.5 ${rosterSize.date}`}>
-                            접수 {formatShortReceiptDate(p.created_at)}
-                          </div>
-                        )}
-                      </td>
-                      <td className={`${rosterSize.py} px-1.5 border-r border-[#D5CCBC] text-center`}>
-                        <span className={`inline-block px-1.5 py-0.5 rounded border border-[#C9B37E] bg-[#FAF4E3] text-[#6E4F0A] font-bold break-keep leading-tight ${rosterSize.badge}`}>
-                          {p.wish_category || '소원성취'}
-                        </span>
-                      </td>
-                      <td className={`${rosterSize.py} px-3 border-r border-[#D5CCBC] text-[#1E1A15] break-keep ${rosterSize.wish}`}>
+                          </span>
+                        </div>
+                      )}
+
+                      {/* 3줄: 지극지성 발원 내용 (가로 전체 폭으로 시원하게) */}
+                      <p className={`text-[#1E1A15] break-keep ${rosterSize.wish}`}>
                         {p.wish_text ? `“${p.wish_text}”` : '가정평안 및 소원성취 발원'}
-                      </td>
-                      <td className={`${rosterSize.py} px-1 text-center align-middle`}>
-                        <div className={`${rosterSize.box} border-[1.5px] border-[#5C5244] rounded-xs mx-auto`} />
-                      </td>
-                    </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
             )}
 
             {/* 명부 하단 회향 확인 및 스님 서명란 */}

@@ -2847,7 +2847,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                 )}
               </div>
             ) : (
-              currentLanterns.map((p) => {
+              currentLanterns.map((p, idx) => {
                 const phone = p.believer_phone || ''
                 const cleanPhone = phone.replace(/[^0-9]/g, '')
 
@@ -2859,7 +2859,7 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                 const isTodaySasiLit = !isNaN(pTimeMs) && !isAfterToday11AM && pTimeMs >= yesterday9AM && pTimeMs < today9AM
                 const isTodayPrayer = isNextSasiLit || isTodaySasiLit
 
-                // 신도 장부 연동 사주 간지·생년월일 표기 (있는 경우에만 표시)
+                // 신도 장부 연동 사주 간지·생년월일·거주지역 표기 (있는 경우에만 표시)
                 const matchedMember = (members || []).find((m) => {
                   if (!m) return false
                   if (p.member_code && m.code === p.member_code) return true
@@ -2867,23 +2867,26 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                   return cleanPhone.length >= 8 && mPhone && mPhone.slice(-8) === cleanPhone.slice(-8)
                 })
                 const rawBirth = String(p.birth_date || matchedMember?.birth_date || '').trim()
+                const regionText = String(p.address || matchedMember?.address || '').trim()
                 let sajuBadgeText = ''
-                if (rawBirth) {
-                  const { ganji, animal } = computeZodiacAndGanji(rawBirth)
-                  const bDigits = rawBirth.replace(/[^0-9]/g, '')
-                  const fBirth =
-                    bDigits.length === 8
-                      ? `${bDigits.slice(0, 4)}.${bDigits.slice(4, 6)}.${bDigits.slice(6, 8)}`
-                      : rawBirth.replace(/-/g, '.')
-                  const cal = String(p.lunar_solar || matchedMember?.lunar_solar || '').trim()
+                if (rawBirth || regionText) {
+                  let birthPart = ''
+                  let ganjiPart = ''
+                  if (rawBirth) {
+                    const { ganji, animal } = computeZodiacAndGanji(rawBirth)
+                    const bDigits = rawBirth.replace(/[^0-9]/g, '')
+                    const fBirth =
+                      bDigits.length === 8
+                        ? `${bDigits.slice(0, 4)}.${bDigits.slice(4, 6)}.${bDigits.slice(6, 8)}`
+                        : rawBirth.replace(/-/g, '.')
+                    const cal = String(p.lunar_solar || matchedMember?.lunar_solar || '').trim()
+                    const ganjiLabel = ganji ? (ganji.endsWith('생') ? ganji : `${ganji}생`) : ''
+                    const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
+                    birthPart = `${cal ? `${cal} ` : ''}${fBirth}`
+                    ganjiPart = ganjiLabel ? `${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}` : ''
+                  }
                   const gender = String(matchedMember?.gender || '').trim()
-                  const ganjiLabel = ganji ? (ganji.endsWith('생') ? ganji : `${ganji}생`) : ''
-                  const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
-                  sajuBadgeText = [
-                    `${cal ? `${cal} ` : ''}${fBirth}`,
-                    ganjiLabel ? `${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}` : '',
-                    gender,
-                  ]
+                  sajuBadgeText = [birthPart, ganjiPart, gender, regionText]
                     .filter(Boolean)
                     .join(' · ')
                 }
@@ -2893,10 +2896,13 @@ ${v.visitor_name} 불자님, ${v.visit_date} ${v.visit_time} 사찰 방문 및 �
                     key={p.id || p.db_id}
                     className="rounded-2xl p-3.5 bg-white border border-[#E8DEC8] space-y-2 shadow-xs"
                   >
-                    {/* 상단: 1줄(좌: 성함 / 우: 접수 날짜), 2줄(좌: 사주 간지 / 우: 기원 분야) */}
+                    {/* 상단: 1줄(좌: 번호 + 성함 / 우: 접수 날짜), 2줄(좌: 사주 간지·지역 / 우: 기원 분야) */}
                     <div className="border-b border-[#F5EFE6] pb-1.5 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[15px] sm:text-base font-black text-[#2E2214] truncate">
+                          <span className="inline-block mr-1.5 text-xs font-mono font-extrabold px-1.5 py-0.5 rounded bg-[#2E2214] text-[#F5D061] align-middle">
+                            {idx + 1}
+                          </span>
                           🕯️ {p.believer_name}
                         </span>
                         {p.created_at && (
