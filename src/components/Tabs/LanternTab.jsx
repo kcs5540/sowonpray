@@ -539,7 +539,8 @@ export default function LanternTab({
                     <select
                       value={
                         [
-                          '가내평안·소원성취·만사형통',
+                          '가내평안·만사형통',
+                          '소원성취·마음평안',
                           '건강발원·무병장수',
                           '사업번창·매매성취',
                           '승진발원·취업성취',
@@ -549,7 +550,7 @@ export default function LanternTab({
                           '극락왕생·천도발원',
                         ].includes(wishCategory)
                           ? wishCategory
-                          : '가내평안·소원성취·만사형통'
+                          : '가내평안·만사형통'
                       }
                       onChange={(e) => {
                         playMoktakSound()
@@ -557,14 +558,15 @@ export default function LanternTab({
                       }}
                       className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#C59B27] text-sm sm:text-base font-bold text-[#231F1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/40 shadow-sm cursor-pointer transition"
                     >
-                      <option value="가내평안·소원성취·만사형통">🙏 1. 가내평안 · 소원성취 · 만사형통</option>
-                      <option value="건강발원·무병장수">💪 2. 건강발원 · 무병장수</option>
-                      <option value="사업번창·매매성취">💼 3. 사업번창 · 매매성취</option>
-                      <option value="승진발원·취업성취">📈 4. 승진발원 · 취업성취</option>
-                      <option value="학업성취·합격기원">🎓 5. 학업성취 · 합격기원</option>
-                      <option value="순산발원·쾌차발원">🌿 6. 순산발원 · 쾌차발원</option>
-                      <option value="속득귀자·속득인연">💞 7. 속득귀자 · 속득인연</option>
-                      <option value="극락왕생·천도발원">🪷 8. 극락왕생 · 천도발원</option>
+                      <option value="가내평안·만사형통">🙏 1. 가내평안 · 만사형통</option>
+                      <option value="소원성취·마음평안">🪷 2. 소원성취 · 마음평안</option>
+                      <option value="건강발원·무병장수">💪 3. 건강발원 · 무병장수</option>
+                      <option value="사업번창·매매성취">💼 4. 사업번창 · 매매성취</option>
+                      <option value="승진발원·취업성취">📈 5. 승진발원 · 취업성취</option>
+                      <option value="학업성취·합격기원">🎓 6. 학업성취 · 합격기원</option>
+                      <option value="순산발원·쾌차발원">🌿 7. 순산발원 · 쾌차발원</option>
+                      <option value="속득귀자·속득인연">💞 8. 속득귀자 · 속득인연</option>
+                      <option value="극락왕생·천도발원">🕯️ 9. 극락왕생 · 천도발원</option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#9A7418]">
                       <ChevronDown className="w-5 h-5 text-[#9A7418]" />
