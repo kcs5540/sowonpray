@@ -697,7 +697,7 @@ export default function LanternTab({
                   <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
-                      <span>거주 지역 (스님 축원 시 함께 올려드립니다)</span>
+                      <span>거주 지역</span>
                     </span>
                     <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399] shrink-0">
                       선택사항
@@ -710,6 +710,7 @@ export default function LanternTab({
                     placeholder="예: 제주시 아라동, 서울 강남구 (시/구/동까지만 적으셔도 됩니다)"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner transition"
                   />
+                  <p className="mt-1 text-xs text-[#7A6B58]">- 스님 축원 시 함께 올려드립니다</p>
                 </div>
 
                 {/* 4. 축원 대상란 (소원발원 대상) */}
@@ -717,7 +718,7 @@ export default function LanternTab({
                   <label className="block text-sm font-bold text-[#3D3630] mb-1 flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
-                      <span>소원발원 대상 (이름·생년/사주간지 기재 시 축원이 깊어집니다)</span>
+                      <span>소원발원 대상 (축원 대상자)</span>
                     </span>
                     <span className="text-xs font-semibold text-[#8A6510] bg-[#FAF3DF] px-1.5 py-0.5 rounded border border-[#E5D399] shrink-0">
                       선택사항
@@ -730,6 +731,7 @@ export default function LanternTab({
                     placeholder="예: 아들 김○○(98년생), 가족 전체 (비워두시면 본인 축원)"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border-2 border-[#D5C59B] focus:bg-white focus:border-[#C59B27] focus:outline-none text-base font-bold text-[#231F1C] shadow-inner transition"
                   />
+                  <p className="mt-1 text-xs text-[#7A6B58]">- 이름·생년/사주간지 기재 시 축원이 깊어집니다</p>
                 </div>
 
                 {/* 5. 부처님께 올리는 한 줄 소원 (발원문) */}
