@@ -119,6 +119,138 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, mode: 'test_push_sent' })
     }
 
+    // 0-1. 관리자 설정 화면에서 호출하는 [소원등 테스트 푸시] 모드
+    if (payload.action === 'test_lantern_push' && payload.endpoint) {
+      const vapidPublic = (
+        process.env.VAPID_PUBLIC_KEY ||
+        process.env.VITE_VAPID_PUBLIC_KEY ||
+        'BBg7It4T_RIoCuSEazs_7D6QLW4Ye56dBkZCftiKYi_OAi3WUN3DeuK1vVBxidxWhF37yMAKiMMaiy0B8gKvLrE'
+      ).trim()
+      const vapidPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim()
+      if (!vapidPublic || !vapidPrivate) {
+        return res.status(200).json({
+          ok: false,
+          error: 'Vercel 환경변수 VAPID_PRIVATE_KEY가 적용되지 않았습니다. (저장 후 Redeploy 필요)',
+        })
+      }
+
+      const supabaseUrl = (
+        process.env.SUPABASE_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        'https://vmaqsnijfiiymhqmmuic.supabase.co'
+      ).trim()
+      const supabaseKey = (
+        process.env.SUPABASE_SERVICE_ROLE_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        'sb_publishable_mqpyqG_37CW8lVIs4FDLXw_0ZzNvSHz'
+      ).trim()
+      const subHeaders = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+      const subRes = await fetch(
+        `${supabaseUrl}/rest/v1/admin_push_subscriptions?endpoint=eq.${encodeURIComponent(payload.endpoint)}&select=id,endpoint,p256dh,auth&limit=1`,
+        { headers: subHeaders }
+      )
+      if (!subRes.ok) {
+        const errText = await subRes.text().catch(() => '')
+        return res.status(200).json({
+          ok: false,
+          error: `DB 조회 실패 (${subRes.status}): ${errText.slice(0, 120)}`,
+        })
+      }
+      const subs = await subRes.json()
+      const sub = Array.isArray(subs) ? subs[0] : null
+      if (!sub) {
+        return res.status(200).json({
+          ok: false,
+          error: 'DB에서 이 기기의 푸시 구독 정보를 찾지 못했습니다. 푸시를 껐다가 다시 켜주세요.',
+        })
+      }
+
+      webpush.setVapidDetails('mailto:csjeju21@gmail.com', vapidPublic, vapidPrivate)
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify({
+          title: '🕯️ 새 소원등 접수: 테스트 님',
+          body: '가족건강 · 01012345678 · 온 가족 무병장수와 평안을 발원합니다',
+          tag: `lantern-test-${Date.now()}`,
+          url: '/?openAdmin=prayers',
+        })
+      )
+      return res.status(200).json({ ok: true, mode: 'test_lantern_push_sent' })
+    }
+
+    // 0-2. 온라인 소원등 접수 시 등록된 모든 관리자 기기에 무료 웹 푸시 발송
+    if (payload.action === 'lantern_push') {
+      const vapidPublic = (
+        process.env.VAPID_PUBLIC_KEY ||
+        process.env.VITE_VAPID_PUBLIC_KEY ||
+        'BBg7It4T_RIoCuSEazs_7D6QLW4Ye56dBkZCftiKYi_OAi3WUN3DeuK1vVBxidxWhF37yMAKiMMaiy0B8gKvLrE'
+      ).trim()
+      const vapidPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim()
+      if (!vapidPublic || !vapidPrivate) {
+        return res.status(200).json({ ok: false, reason: 'missing_vapid_private_key' })
+      }
+
+      const templeId = String(payload.templeId || 'sowonsa').trim()
+      const supabaseUrl = (
+        process.env.SUPABASE_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        'https://vmaqsnijfiiymhqmmuic.supabase.co'
+      ).trim()
+      const supabaseKey = (
+        process.env.SUPABASE_SERVICE_ROLE_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        'sb_publishable_mqpyqG_37CW8lVIs4FDLXw_0ZzNvSHz'
+      ).trim()
+      const subHeaders = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+      const subRes = await fetch(
+        `${supabaseUrl}/rest/v1/admin_push_subscriptions?temple_id=eq.${encodeURIComponent(templeId)}&select=id,endpoint,p256dh,auth`,
+        { headers: subHeaders }
+      )
+      if (!subRes.ok) {
+        return res.status(200).json({ ok: false, reason: 'sub_fetch_failed' })
+      }
+      const subs = await subRes.json()
+      const safeName = String(payload.believerName || '불자').trim().slice(0, 20)
+      const safePhone = cleanPhone(payload.believerPhone)
+      const safeCategory = String(payload.wishCategory || '소원등').trim().slice(0, 24)
+      const safeWish = String(payload.wishText || '').trim().replace(/\s+/g, ' ').slice(0, 42)
+      const isPaid = Boolean(payload.isPaid)
+
+      const pushPayload = JSON.stringify({
+        title: isPaid ? `🔥 유료 불사/소원등 접수: ${safeName} 님` : `🕯️ 새 소원등 접수: ${safeName} 님`,
+        body: `${safeCategory}${safePhone ? ` · ${safePhone}` : ''}${safeWish ? ` · ${safeWish}` : ''}`,
+        tag: `lantern-${Date.now()}`,
+        url: '/?openAdmin=prayers',
+      })
+
+      webpush.setVapidDetails('mailto:csjeju21@gmail.com', vapidPublic, vapidPrivate)
+      let sent = 0
+      let failed = 0
+      await Promise.all(
+        (Array.isArray(subs) ? subs : []).map(async (sub) => {
+          try {
+            await webpush.sendNotification(
+              { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+              pushPayload
+            )
+            sent += 1
+          } catch (pushErr) {
+            failed += 1
+            const status = pushErr?.statusCode
+            if (status === 404 || status === 410) {
+              await fetch(
+                `${supabaseUrl}/rest/v1/admin_push_subscriptions?id=eq.${encodeURIComponent(sub.id)}`,
+                { method: 'DELETE', headers: subHeaders }
+              ).catch(() => {})
+            }
+          }
+        })
+      )
+      return res.status(200).json({ ok: true, mode: 'lantern_push_sent', sent, failed })
+    }
+
     // 1. 웹훅 보안키 검증 (설정되어 있는 경우)
     const expectedSecret = (process.env.SUPABASE_WEBHOOK_SECRET || '').trim()
     if (expectedSecret) {

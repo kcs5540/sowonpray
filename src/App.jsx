@@ -3613,6 +3613,21 @@ export default function App() {
             }
           })
           .catch(() => {})
+
+        // 등록된 관리자·직원 기기에 소원등 접수 무료 웹 푸시 즉시 발송
+        fetch('/api/webhook-new-member', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'lantern_push',
+            templeId: DEFAULT_TEMPLE_ID,
+            believerName: formattedBelieverName,
+            believerPhone: wishPhoneClean,
+            wishCategory: cat,
+            wishText: finalWishText,
+            isPaid: Boolean(paidFlag),
+          }),
+        }).catch(() => {})
       }
 
       // 신규 신청자 전산 자동 등록 처리 (신규 불자 DB 등재)
