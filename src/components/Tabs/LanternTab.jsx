@@ -528,7 +528,7 @@ export default function LanternTab({
                   <label className="block text-sm font-bold text-[#3D3630] mb-1.5 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <span className="w-1.5 h-3.5 rounded-full bg-[#C59B27]" />
-                      <span>기원 분야 선택</span>
+                      <span>축원 분야 선택</span>
                       <span className="text-[#B8860B]">*</span>
                     </span>
                     <span className="text-xs font-medium text-[#8A6510]">
