@@ -64,26 +64,30 @@ function getBelieverSajuText(prayer, members = []) {
   const rawBirth = String(prayer.birth_date || matchedMember?.birth_date || '').trim()
   const lunarSolar = String(prayer.lunar_solar || matchedMember?.lunar_solar || '').trim()
   const gender = String(matchedMember?.gender || '').trim()
+  const region = String(prayer.address || matchedMember?.address || '').trim()
 
-  if (!rawBirth) return ''
+  if (!rawBirth && !region) return ''
 
-  const { ganji, animal } = computeZodiacAndGanji(rawBirth, lunarSolar || '양력')
-  const cleanDigits = rawBirth.replace(/[^0-9]/g, '')
-  const formattedBirth =
-    cleanDigits.length === 8
-      ? `${cleanDigits.slice(0, 4)}.${cleanDigits.slice(4, 6)}.${cleanDigits.slice(6, 8)}`
-      : rawBirth.replace(/-/g, '.')
   const parts = []
-  if (formattedBirth) {
-    const cal = lunarSolar ? `${lunarSolar} ` : ''
-    parts.push(`${cal}${formattedBirth}`)
-  }
-  if (ganji) {
-    const ganjiLabel = ganji.endsWith('생') ? ganji : `${ganji}생`
-    const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
-    parts.push(`${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}`)
+  if (rawBirth) {
+    const { ganji, animal } = computeZodiacAndGanji(rawBirth, lunarSolar || '양력')
+    const cleanDigits = rawBirth.replace(/[^0-9]/g, '')
+    const formattedBirth =
+      cleanDigits.length === 8
+        ? `${cleanDigits.slice(0, 4)}.${cleanDigits.slice(4, 6)}.${cleanDigits.slice(6, 8)}`
+        : rawBirth.replace(/-/g, '.')
+    if (formattedBirth) {
+      const cal = lunarSolar ? `${lunarSolar} ` : ''
+      parts.push(`${cal}${formattedBirth}`)
+    }
+    if (ganji) {
+      const ganjiLabel = ganji.endsWith('생') ? ganji : `${ganji}생`
+      const animalLabel = animal ? (animal.endsWith('띠') ? animal : `${animal}띠`) : ''
+      parts.push(`${ganjiLabel}${animalLabel ? `(${animalLabel})` : ''}`)
+    }
   }
   if (gender) parts.push(gender)
+  if (region) parts.push(region)
 
   return parts.join(' · ')
 }

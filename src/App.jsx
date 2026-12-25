@@ -1192,6 +1192,7 @@ export default function App() {
 
   const [wishName, setWishName] = useState('')
   const [wishTarget, setWishTarget] = useState('')
+  const [wishAddress, setWishAddress] = useState('')
   const [wishPhone, setWishPhone] = useState('')
   const [wishBirthDate, setWishBirthDate] = useState('')
   const [wishLunarSolar, setWishLunarSolar] = useState('음력')
@@ -3673,6 +3674,7 @@ export default function App() {
           .catch(() => {})
 
         // 등록된 관리자·직원 기기에 소원등 접수 무료 웹 푸시 즉시 발송
+        const pushAddress = (wishAddress || '').trim() || String(currentUser?.address || '').trim()
         fetch('/api/webhook-new-member', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3682,7 +3684,7 @@ export default function App() {
             believerName: formattedBelieverName,
             believerPhone: wishPhoneClean,
             wishCategory: cat,
-            wishText: finalWishText,
+            wishText: `${pushAddress ? `[${pushAddress}] ` : ''}${finalWishText}`,
             isPaid: Boolean(paidFlag),
           }),
         }).catch(() => {})
@@ -3697,6 +3699,7 @@ export default function App() {
       const referrerCode = assignedAgentCode && assignedAgentCode !== prayerCode8 ? assignedAgentCode : null
 
       const formattedBirth = effectiveBirth ? (effectiveBirth.length === 4 ? `${effectiveBirth}-01-01` : effectiveBirth) : ''
+      const finalAddress = (wishAddress || '').trim() || String(currentUser?.address || '').trim()
 
       // 🏦 공덕 적립은 서버 장부(grant_merit) 단일 통로로만 처리한다!
       // 1) 신규 가입 불자의 첫 점등 시: 소원등(1,000) + 신규회원공덕(5,000) + 추천인 인연전달(5,000)
@@ -3739,7 +3742,7 @@ export default function App() {
           dharma_name: parsedDharma,
           birth_date: formattedBirth,
           lunar_solar: effectiveLunarSolar,
-          address: '',
+          address: finalAddress,
           family_memo: isBulsaReg
             ? `불사안내(${cat}) 상담 신청으로 전산 자동 등록됨`
             : `대웅전 소원등(${cat}) 신청으로 전산 자동 등록됨`,
@@ -3772,11 +3775,13 @@ export default function App() {
         })().catch((err) => console.error('merit bundle error:', err))
       } else {
         const needsBirthUpdate = !existingPrayerMember.birth_date && formattedBirth
+        const needsAddressUpdate = Boolean(finalAddress) && finalAddress !== (existingPrayerMember.address || '')
         const updatedMember = {
           ...existingPrayerMember,
           dharma_name: (!existingPrayerMember.dharma_name && parsedDharma) ? parsedDharma : existingPrayerMember.dharma_name,
           birth_date: needsBirthUpdate ? formattedBirth : existingPrayerMember.birth_date,
           lunar_solar: needsBirthUpdate ? effectiveLunarSolar : (existingPrayerMember.lunar_solar || '음력'),
+          address: needsAddressUpdate ? finalAddress : existingPrayerMember.address,
         }
         setMembers((prev) =>
           prev.map((m) => (m.code === existingPrayerMember.code ? updatedMember : m))
@@ -3787,6 +3792,9 @@ export default function App() {
           if (needsBirthUpdate) {
             updatePayload.birth_date = formattedBirth
             updatePayload.lunar_solar = effectiveLunarSolar
+          }
+          if (needsAddressUpdate) {
+            updatePayload.address = finalAddress
           }
           supabase.from('members').update(updatePayload).eq('code', existingPrayerMember.code).then()
         }
@@ -5927,6 +5935,8 @@ export default function App() {
             setWishCategory={setWishCategory}
             wishTarget={wishTarget}
             setWishTarget={setWishTarget}
+            wishAddress={wishAddress}
+            setWishAddress={setWishAddress}
             wishText={wishText}
             setWishText={setWishText}
             wishBirthDate={wishBirthDate}
