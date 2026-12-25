@@ -376,7 +376,69 @@ export default function NewMemberNotifySettingsCard({
 
   return (
     <div className="space-y-3">
-      {/* 1. 무료 웹 푸시 알림 카드 */}
+      {/* 1. 소원등 접수 무료 웹 푸시 알림 카드 */}
+      <div
+        className={`rounded-xl border p-3.5 shadow-xs ${
+          isDark
+            ? 'bg-amber-950/25 border-amber-500/35'
+            : 'bg-white border-amber-200 border-l-4 border-l-amber-600'
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-extrabold">
+                1. 무료 푸시
+              </span>
+              <h4
+                className={`text-sm sm:text-base font-bold flex items-center gap-1 ${
+                  isDark ? 'text-amber-300' : 'text-[#1E1914] font-serif-kr'
+                }`}
+              >
+                <span>🕯️ 소원등 접수 무료 웹 푸시 알림</span>
+              </h4>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                  isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-50 text-amber-800'
+                }`}
+              >
+                등록 {lanternPushCount}대
+              </span>
+            </div>
+            <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-amber-200/80' : 'text-[#6E655C]'}`}>
+              불자님이 온라인 소원등을 접수하면 즉시 알림이 옵니다. (신규회원 알림과 별도로 ON/OFF 설정 가능)
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {lanternPushOn && (
+              <button
+                type="button"
+                onClick={handleTestLanternPush}
+                disabled={pushBusy}
+                className="px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#FAF6EE] hover:bg-[#EFE7D6] text-[#524436] border border-[#D4CBB8] transition cursor-pointer shrink-0"
+              >
+                테스트
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleTogglePushType('lantern')}
+              disabled={pushBusy}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                lanternPushOn
+                  ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                  : isDark
+                    ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
+                    : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+              }`}
+            >
+              {pushBusy ? '처리중' : lanternPushOn ? '푸시 ON' : '푸시 OFF'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. 신규회원 무료 웹 푸시 알림 카드 */}
       <div
         className={`rounded-xl border p-3.5 shadow-xs ${
           isDark
@@ -388,7 +450,7 @@ export default function NewMemberNotifySettingsCard({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-extrabold">
-                1. 무료 푸시
+                2. 무료 푸시
               </span>
               <h4
                 className={`text-sm sm:text-base font-bold flex items-center gap-1 ${
@@ -434,68 +496,6 @@ export default function NewMemberNotifySettingsCard({
               }`}
             >
               {pushBusy ? '처리중' : memberPushOn ? '푸시 ON' : '푸시 OFF'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. 소원등 접수 무료 웹 푸시 알림 카드 */}
-      <div
-        className={`rounded-xl border p-3.5 shadow-xs ${
-          isDark
-            ? 'bg-amber-950/25 border-amber-500/35'
-            : 'bg-white border-amber-200 border-l-4 border-l-amber-600'
-        }`}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-extrabold">
-                2. 무료 푸시
-              </span>
-              <h4
-                className={`text-sm sm:text-base font-bold flex items-center gap-1 ${
-                  isDark ? 'text-amber-300' : 'text-[#1E1914] font-serif-kr'
-                }`}
-              >
-                <span>🕯️ 소원등 접수 무료 웹 푸시 알림</span>
-              </h4>
-              <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                  isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-50 text-amber-800'
-                }`}
-              >
-                등록 {lanternPushCount}대
-              </span>
-            </div>
-            <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-amber-200/80' : 'text-[#6E655C]'}`}>
-              불자님이 온라인 소원등을 접수하면 즉시 알림이 옵니다. (신규회원 알림과 별도로 ON/OFF 설정 가능)
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {lanternPushOn && (
-              <button
-                type="button"
-                onClick={handleTestLanternPush}
-                disabled={pushBusy}
-                className="px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#FAF6EE] hover:bg-[#EFE7D6] text-[#524436] border border-[#D4CBB8] transition cursor-pointer shrink-0"
-              >
-                테스트
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => handleTogglePushType('lantern')}
-              disabled={pushBusy}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
-                lanternPushOn
-                  ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                  : isDark
-                    ? 'bg-white/10 text-[#A69B8D] hover:bg-white/20'
-                    : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
-              }`}
-            >
-              {pushBusy ? '처리중' : lanternPushOn ? '푸시 ON' : '푸시 OFF'}
             </button>
           </div>
         </div>
