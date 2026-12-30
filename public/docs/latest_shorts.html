@@ -3,158 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>제주 소원사 모바일 원클릭 발행기 | 삼존불 12초 신비 릴스</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>제주 소원사 모바일 6대 채널 발행기 — 500명 돌파 무료 소원등</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --border: #334155;
-      --text: #f8fafc; --gold: #fcc800; --emerald: #10b981;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #162032;
+      --border: #334155;
+      --gold: #f5c443;
+      --text: #f8fafc;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 16px 14px 70px;
-      font-family: 'Pretendard', -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.55;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 60px;
+      line-height: 1.5;
     }
-    h1 { font-size: 1.15rem; color: var(--gold); margin: 0 0 14px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+    .sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 10px;
     }
-    .card-title { font-weight: 800; color: var(--gold); margin-bottom: 10px; font-size: 1rem; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .btn {
-      flex: 1 1 auto; border: none; border-radius: 8px; padding: 10px 12px;
-      font-weight: 700; font-size: 0.85rem; background: var(--gold); color: #0f172a; cursor: pointer;
+      flex: 1 1 45%;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: var(--gold);
+      color: #0f172a;
     }
-    .btn.sec { background: #334155; color: var(--text); }
-    pre {
-      margin: 8px 0 0; white-space: pre-wrap; word-break: break-word;
-      font-family: inherit; font-size: 0.84rem; color: #cbd5e1;
-      background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    .btn-sub {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
     }
-    #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--emerald); color: #052e16; font-weight: 800;
-      padding: 10px 18px; border-radius: 999px; opacity: 0; transition: 0.2s; pointer-events: none;
+    textarea {
+      width: 100%;
+      background: var(--card2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
     }
-    #toast.show { opacity: 1; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--gold);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <h1>🙏 제주 소원사 6대 채널 모바일 발행기 (삼존불 12초)</h1>
+  <header>
+    <h1>🪷 제주 소원사 모바일 발행기 (STEP 4)</h1>
+    <div class="sub">2026-12-30 · 500명 돌파! 무료 소원등 켜기</div>
+  </header>
 
   <div class="card">
-    <div class="card-title">🎬 1. 유튜브 쇼츠</div>
+    <div class="card-head"><span>🎬 1. 유튜브 쇼츠</span><label><input type="checkbox" /> 완료</label></div>
     <div class="btn-row">
-      <button class="btn" onclick="cp('yt-t')">제목</button>
-      <button class="btn" onclick="cp('yt-d')">설명</button>
-      <button class="btn sec" onclick="cp('yt-g')">태그</button>
-      <button class="btn sec" onclick="cp('yt-c')">고정댓글</button>
+      <button class="btn" onclick="copyById('yt-title', '유튜브 제목 복사!')">제목 복사</button>
+      <button class="btn btn-sub" onclick="copyById('yt-desc', '유튜브 설명 복사!')">설명 복사</button>
+      <button class="btn btn-sub" onclick="copyById('yt-tags', '유튜브 태그 복사!')">태그 복사</button>
+      <button class="btn btn-sub" onclick="copyById('yt-pin', '유튜브 고정댓글 복사!')">고정댓글 복사</button>
     </div>
-    <pre id="yt-t">이 빛을 보신 오늘, 제주 소원사 삼존불의 평안이 함께하길 🙏</pre>
-    <pre id="yt-d">제주 소원사 대웅전에 모셔진 삼존불상의 거룩하고 평온한 모습을 12초의 짧은 명상 영상으로 담았습니다.
-바쁜 일상 속에서 잠시 멈추어 숨을 고르시고, 마음속 소원 하나를 조용히 발원해 보세요.
+    <textarea id="yt-title" rows="2" readonly>어느새 500명 돌파! 제주소원사 무료 소원등 켜고 매일 오전 10시 축원받으세요</textarea>
+    <textarea id="yt-desc" rows="4" readonly>어느새 500분이 제주 소원사 모바일 법당과 귀한 인연을 맺어주셨습니다.
+멀리 제주까지 직접 오시기 어렵더라도, 내손안의 법당에서 무료 소원등을 켜두시면 매일 오전 10시 제주 소원사 주지스님이 직접 이름을 불러 사시예불 축원을 올려드립니다.
 
-🙏 내손안의 법당 (모바일 법당): https://sowonpray.vercel.app
+🕯️ 무료 소원등 켜기 (모바일 법당): https://sowonpray.vercel.app/lantern
+🏯 제주 소원사 공식 홈페이지: https://sowonsa.vercel.app
 📞 종무소 상담: 064-805-2007 / 010-4912-1083
-📍 오시는 길: 제주시 죽성서길 75 (구주소: 오등동 935번지)
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)
 
-#제주소원사 #모바일법당 #내손안의법당 #삼존불 #소원등 #사시예불 #불교명상 #불교쇼츠</pre>
-    <pre id="yt-g">소원사, 제주소원사, 제주 소원사, 모바일법당, 온라인법당, 내손안의 법당, 내손안의법당, 소원등, 인등, 연등, 천도재, 제사, 기일제사, 위패, 위패봉안, 예수재, 생전예수재, 반려견 천도재, 강아지 49재, 반려동물 천도재, 반려견 49재, 강아지 천도재, 사시예불, 108목탁, 제주사찰, 제주 사찰, 제주절, 제주 절, 제주도절, 제주도 절, 제주도사찰, 제주도 사찰, 불교, 석가모니, 불교쇼츠, 불교명상, 소원성취</pre>
-    <pre id="yt-c">🙏 지금 마음속으로 꼭 이루고 싶은 소원 한 가지만 댓글로 남겨보세요.
-제주 소원사 대웅전 삼존불전과 매일 사시예불을 통해 함께 축원 올리겠습니다.
+#제주소원사 #모바일법당 #내손안의법당 #무료소원등 #소원등 #사시예불 #온라인사찰 #비대면불공 #제주사찰 #소원성취 #불교쇼츠 #제사대행</textarea>
+    <textarea id="yt-tags" rows="2" readonly>소원사,제주소원사,제주 소원사,모바일법당,온라인사찰,사이버사찰,비대면불공,인터넷예불,내손안의 법당,소원등,무료소원등,인등,연등,천도재,제사,기일제사,위패,위패봉안,예수재,생전예수재,반려견 천도재,강아지 49재,반려동물 천도재,사시예불,108목탁,제주사찰,제주 사찰,제주절,제주도절,불교쇼츠,소원성취</textarea>
+    <textarea id="yt-pin" rows="3" readonly>📞 전화·불사 상담: 064-805-2007 / 010-4912-1083
+🔍 네이버에서 '제주 소원사' 또는 '모바일법당'을 검색해 보세요!
 
-📞 종무소 직통 문의: 064-805-2007 / 010-4912-1083
-🔍 네이버 검색: "제주 소원사 모바일법당"
-🌐 내손안의 법당: https://sowonpray.vercel.app</pre>
+🕯️ 30초 무료 소원등 켜기: https://sowonpray.vercel.app/lantern
+💬 지금 댓글에 올해 꼭 풀렸으면 하는 소원 한 단어만 적어두고 가세요 🙏</textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">🟢 2. 네이버 클립 (5태그)</div>
+    <div class="card-head"><span>🟢 2. 네이버 클립 (5태그)</span><label><input type="checkbox" /> 완료</label></div>
     <div class="btn-row">
-      <button class="btn" onclick="cp('nc-b')">본문+5태그</button>
-      <button class="btn sec" onclick="cp('nc-t')">5태그만</button>
+      <button class="btn" onclick="copyById('clip-body', '클립 본문+5태그 복사!')">압축 본문 + 5태그 복사</button>
+      <button class="btn btn-sub" onclick="copyById('clip-tags', '5대 태그 복사!')">5대 태그만 복사</button>
     </div>
-    <pre id="nc-b">제주도 사찰 제주 소원사 대웅전 삼존불상의 평온한 빛을 12초로 담았습니다 🙏
-잠시 멈춰 마음속 소원을 빌어보세요.
-📞 종무소: 064-805-2007 / 010-4912-1083
+    <textarea id="clip-body" rows="4" readonly>어느새 500분이 함께 밝혀주신 제주 소원사 무료 소원등 🕯️
+매일 오전 10시 주지스님이 이름 불러 직접 축원해 드립니다.
+종무소 문의: 064-805-2007 / 010-4912-1083
 
-#제주소원사 #제주도사찰 #모바일법당 #내손안의법당 #소원성취</pre>
-    <pre id="nc-t">#제주소원사 #제주도사찰 #모바일법당 #내손안의법당 #소원성취</pre>
+#제주소원사 #모바일법당 #무료소원등 #사시예불 #제주사찰</textarea>
+    <textarea id="clip-tags" rows="2" readonly>#제주소원사 #모바일법당 #무료소원등 #사시예불 #제주사찰</textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">📸 3. 인스타그램 릴스</div>
+    <div class="card-head"><span>📸 3. 인스타그램 릴스</span><label><input type="checkbox" /> 완료</label></div>
     <div class="btn-row">
-      <button class="btn" onclick="cp('ig-b')">캡션+해시태그</button>
-      <button class="btn sec" onclick="cp('ig-c')">고정댓글</button>
+      <button class="btn" onclick="copyById('ig-body', '인스타 캡션 복사!')">후킹 캡션 + 해시태그 복사</button>
+      <button class="btn btn-sub" onclick="copyById('ig-pin', '인스타 고정댓글 복사!')">📌 고정댓글 복사</button>
     </div>
-    <pre id="ig-b">이 영상을 보신 오늘, 당신의 마음에도 고요한 평안이 머물기를 바랍니다 🙏
+    <textarea id="ig-body" rows="5" readonly>어느새 500분이 함께 불을 밝히셨습니다 🕯️
 
-세상이 어지럽고 마음이 지칠수록
-우리 안에 이미 깃든 고요함을 기억해야 합니다.
+멀리 계셔도 괜찮습니다.
+내손안의 법당에서 무료 소원등 하나만 켜두시면
+매일 오전 10시, 제주 소원사 주지스님이
+한 분 한 분 이름을 불러 직접 축원해 드립니다 🙏
 
-제주 소원사 대웅전 삼존불상의 자비로운 빛이
-오늘 하루 당신의 가정과 일터에
-따뜻한 위로와 가피로 닿기를 발원합니다.
-
-마음이 힘들고 의지할 곳이 필요할 때,
-소중한 분의 평안을 함께 빌어주고 싶을 때
-이 영상을 저장해 두셨다가 꺼내 보시고 DM으로 공유해 주세요 🕊️
-
-📍 제주 소원사: 제주시 죽성서길 75 (구주소: 오등동 935번지)
+👉 프로필 링크에서 무료 소원등 바로 켜기
 📞 종무소 상담: 064-805-2007 / 010-4912-1083
-🔗 프로필 링크에서 '내손안의 법당' 바로 접속
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)
 
-#제주소원사 #내손안의법당 #모바일법당 #삼존불 #불교명상 #마음평안 #힐링릴스 #제주사찰 #사시예불 #소원성취 #명상 #위로 #부처님 #제주도절</pre>
-    <pre id="ig-c">오늘 꼭 이루어졌으면 하는 소원 한 줄만 댓글에 적어두고 가세요 🙏
-매일 사시예불 시간에 정성껏 축원하겠습니다. (상담: 064-805-2007 / 010-4912-1083)</pre>
+#제주소원사 #모바일법당 #내손안의법당 #무료소원등 #소원등 #사시예불 #온라인사찰 #비대면불공 #소원성취 #제주사찰 #새해소원 #가족건강기도</textarea>
+    <textarea id="ig-pin" rows="3" readonly>💬 댓글에 새해 꼭 풀렸으면 하는 소원 한 단어(건강·재물·평안·합격)만 적어두고 가세요!
+내일 오전 10시 제주 소원사 대웅전 사시예불 때 함께 기도 올리겠습니다 🙏
+(무료 소원등 직접 켜기 👉 프로필 링크 클릭!)</textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">🥕 4. 당근 비즈프로필</div>
+    <div class="card-head"><span>🥕 4. 당근 비즈프로필/소식</span><label><input type="checkbox" /> 완료</label></div>
     <div class="btn-row">
-      <button class="btn" onclick="cp('dg-t')">제목</button>
-      <button class="btn sec" onclick="cp('dg-b')">본문</button>
+      <button class="btn" onclick="copyById('dg-title', '당근 제목 복사!')">제목 복사</button>
+      <button class="btn btn-sub" onclick="copyById('dg-body', '당근 본문 복사!')">본문 복사</button>
     </div>
-    <pre id="dg-t">🙏 12초만 바라보세요, 제주 소원사 대웅전 삼존불의 평안한 빛</pre>
-    <pre id="dg-b">바쁜 하루 속 마음이 복잡할 때, 잠시 멈춰 제주 소원사 삼존불상의 고요한 빛을 마주해 보세요.
-직접 방문이 어려우신 분들도 '내손안의 법당'으로 언제든 소원등 접수와 사시예불 축원을 함께하실 수 있습니다.
+    <textarea id="dg-title" rows="2" readonly>제주 소원사 모바일 법당 신도 500명 돌파! 무료 소원등 켜고 오전 10시 축원받으세요</textarea>
+    <textarea id="dg-body" rows="4" readonly>안녕하세요, 제주 소원사입니다 🙏
+어느새 500분이 넘는 신도분들이 '내손안의 법당(모바일 법당)'에 귀한 인연을 맺어주셨습니다.
 
-📍 주소: 제주시 죽성서길 75 (구주소: 오등동 935번지)
+절에 직접 오시기 어려운 날에도 스마트폰으로 무료 소원등을 켜두시면, 매일 오전 10시 제주 소원사 주지스님이 대웅전에서 직접 이름을 불러 사시예불 축원을 올려드립니다.
+
+🕯️ 무료 소원등 켜기: https://sowonpray.vercel.app/lantern
 📞 종무소 문의: 064-805-2007 / 010-4912-1083
-🌐 모바일 법당: https://sowonpray.vercel.app</pre>
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">💬 5. 카카오톡 비즈채널</div>
+    <div class="card-head"><span>💬 5. 카카오톡 비즈채널/소식</span><label><input type="checkbox" /> 완료</label></div>
     <div class="btn-row">
-      <button class="btn" onclick="cp('kk-t')">제목</button>
-      <button class="btn sec" onclick="cp('kk-b')">본문</button>
+      <button class="btn" onclick="copyById('kk-title', '카카오 제목 복사!')">제목 복사</button>
+      <button class="btn btn-sub" onclick="copyById('kk-body', '카카오 본문 복사!')">본문 복사</button>
     </div>
-    <pre id="kk-t">이 빛을 보신 오늘, 삼존불의 평안이 함께하길 🙏</pre>
-    <pre id="kk-b">제주 소원사 대웅전 삼존불상의 거룩한 모습을 짧은 12초 명상 영상으로 전합니다.
-오늘 하루도 근심은 내려놓으시고 평안과 행복이 가득하시길 발원합니다.
+    <textarea id="kk-title" rows="2" readonly>어느새 500분과 함께! 제주 소원사 무료 소원등 안내 🕯️</textarea>
+    <textarea id="kk-body" rows="4" readonly>제주 소원사 모바일 법당 누적 신도수 500명을 돌파했습니다 🙏
+감사의 마음을 담아, 아직 소원등을 켜보지 못하신 분들을 위해 무료 소원등 참여 방법을 영상으로 정리해 드립니다.
 
-▶ 내손안의 법당 바로가기: https://sowonpray.vercel.app
-▶ 종무소 전화상담: 064-805-2007 / 010-4912-1083
-▶ 오시는 길: 제주시 죽성서길 75 (구주소: 오등동 935번지)</pre>
+카카오톡 1초 가입 후 30초 만에 무료 소원등을 켜두시면,
+매일 오전 10시 주지스님이 직접 이름을 불러 축원해 드립니다.
+
+👉 무료 소원등 바로 켜기: https://sowonpray.vercel.app/lantern
+📞 종무소 상담: 064-805-2007 / 010-4912-1083
+📍 제주시 죽성서길 75 (구주소: 오등동 935번지)</textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">🧵 6. 스레드 (Threads)</div>
-    <div class="btn-row"><button class="btn" onclick="cp('th-b')">2줄 글 복사</button></div>
-    <pre id="th-b">오늘 이 빛을 마주하신 모든 분들,
-근심은 잠시 내려놓고 마음속 소원 하나만 떠올려 보세요 🙏</pre>
+    <div class="card-head"><span>🧵 6. 스레드 (Threads)</span><label><input type="checkbox" /> 완료</label></div>
+    <div class="btn-row">
+      <button class="btn" onclick="copyById('th-post', '스레드 본문 복사!')">본문(1/2) 복사</button>
+      <button class="btn btn-sub" onclick="copyById('th-reply', '스레드 답글 복사!')">답글 링크(2/2) 복사</button>
+    </div>
+    <textarea id="th-post" rows="4" readonly>어느새 500분이 함께 불을 밝히셨습니다.
+단돈 1원도 받지 않고 매일 오전 10시 스님이 직접 이름 불러 축원해 드리는 이유,
+오늘 영상에서 짧게 담아봤습니다.
+
+새해에는 꼭 풀렸으면 하는 소원 딱 한 단어만 댓글에 적어두고 가세요 🙏</textarea>
+    <textarea id="th-reply" rows="3" readonly>댓글 말고 내 이름으로 직접 소원등을 켜두시면 매일 오전 10시 스님이 이름을 불러 축원해 드립니다 🕯️
+부담 없이 무료로 신청하실 수 있어요 👉 https://sowonpray.vercel.app/lantern</textarea>
   </div>
 
-  <div id="toast">✅ 복사 완료!</div>
+  <div id="toast" class="toast">복사되었습니다!</div>
   <script>
-    function cp(id) {
-      navigator.clipboard.writeText(document.getElementById(id).innerText).then(() => {
+    function copyById(id, msg) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value).then(() => {
         const t = document.getElementById('toast');
+        t.textContent = msg || '복사되었습니다!';
         t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 1800);
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
       });
     }
   </script>
