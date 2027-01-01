@@ -540,7 +540,7 @@ export default function LanternTab({
                       value={
                         [
                           '가내평안·만사형통',
-                          '소원성취·마음평안',
+                          '소원성취·마음평안·자녀축복·건강성장',
                           '건강발원·무병장수',
                           '사업번창·매매성취',
                           '승진발원·취업성취',
@@ -559,7 +559,7 @@ export default function LanternTab({
                       className="w-full appearance-none pl-3.5 pr-10 py-3 rounded-xl bg-[#FAF8F5] border-2 border-[#C59B27] text-sm sm:text-base font-bold text-[#231F1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/40 shadow-sm cursor-pointer transition"
                     >
                       <option value="가내평안·만사형통">🙏 1. 가내평안 · 만사형통</option>
-                      <option value="소원성취·마음평안">🪷 2. 소원성취 · 마음평안</option>
+                      <option value="소원성취·마음평안·자녀축복·건강성장">🪷 2. 소원성취 · 마음평안 · 자녀축복 · 건강성장</option>
                       <option value="건강발원·무병장수">💪 3. 건강발원 · 무병장수</option>
                       <option value="사업번창·매매성취">💼 4. 사업번창 · 매매성취</option>
                       <option value="승진발원·취업성취">📈 5. 승진발원 · 취업성취</option>
